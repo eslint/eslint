@@ -17,7 +17,12 @@ const {
 	normalizeDocsRoute,
 } = require("../../docs/src/assets/js/docs-page-index");
 const {
+	isInternalDocsRoute,
+	parseArgs,
 	routeForContentFile,
+	routesForVersionItem,
+	versionBranchForCheckout,
+	versionBranchFromEnv,
 } = require("../../docs/tools/update-docs-page-index");
 
 //------------------------------------------------------------------------------
@@ -69,6 +74,10 @@ describe("docs page index", () => {
 			assert.strictEqual(normalizeDocsRoute("/index.html"), "");
 			assert.strictEqual(
 				normalizeDocsRoute("rules/no-undef?x=1#rule-details"),
+				"rules/no-undef",
+			);
+			assert.strictEqual(
+				normalizeDocsRoute("rules/no%2Dundef?x=1#rule-details"),
 				"rules/no-undef",
 			);
 		});
@@ -207,6 +216,195 @@ describe("docs page index", () => {
 		});
 	});
 
+	describe("versionBranchForCheckout()", () => {
+		const branches = ["main", "latest", "v9.x"];
+
+		it("uses the checkout when it is already a version branch", () => {
+			assert.strictEqual(
+				versionBranchForCheckout("v9.x", branches, {
+					main: 500,
+					latest: 400,
+					"v9.x": 100,
+				}),
+				"v9.x",
+			);
+		});
+
+		it("uses the version branch this checkout was cut from", () => {
+			assert.strictEqual(
+				versionBranchForCheckout("fix-docs", branches, {
+					main: 300,
+					latest: 200,
+					"v9.x": 100,
+				}),
+				"main",
+			);
+			assert.strictEqual(
+				versionBranchForCheckout("maint", branches, {
+					main: 100,
+					latest: 150,
+					"v9.x": 400,
+				}),
+				"v9.x",
+			);
+		});
+
+		it("keeps the earlier version branch when merge-bases tie", () => {
+			assert.strictEqual(
+				versionBranchForCheckout("fix-docs", branches, {
+					main: 200,
+					latest: 200,
+					"v9.x": 50,
+				}),
+				"main",
+			);
+		});
+
+		it("supplies main when history is unavailable", () => {
+			assert.strictEqual(
+				versionBranchForCheckout("", branches, {
+					main: null,
+					latest: null,
+					"v9.x": null,
+				}),
+				"main",
+			);
+			assert.strictEqual(
+				versionBranchForCheckout("topic", ["v9.x", "v8.x"], {
+					"v9.x": null,
+					"v8.x": null,
+				}),
+				null,
+			);
+		});
+	});
+
+	describe("isInternalDocsRoute()", () => {
+		it("matches the component library and its pages", () => {
+			assert.strictEqual(isInternalDocsRoute("component-library"), true);
+			assert.strictEqual(
+				isInternalDocsRoute("component-library/buttons"),
+				true,
+			);
+			assert.strictEqual(isInternalDocsRoute("rules/no-undef"), false);
+		});
+	});
+
+	describe("versionBranchFromEnv()", () => {
+		const branches = ["main", "latest", "v9.x"];
+
+		it("uses a deploy branch only when it is a published version", () => {
+			assert.strictEqual(
+				versionBranchFromEnv(branches, { BRANCH: "latest" }),
+				"latest",
+			);
+			assert.strictEqual(
+				versionBranchFromEnv(branches, { GITHUB_REF_NAME: "main" }),
+				"main",
+			);
+			assert.strictEqual(
+				versionBranchFromEnv(branches, {
+					BRANCH: "fix-docs-20509",
+					GITHUB_REF_NAME: "20671/merge",
+				}),
+				null,
+			);
+		});
+	});
+
+	describe("routesForVersionItem()", () => {
+		const headRoutes = ["", "rules/no-undef"];
+		const saved = {
+			"/docs/latest/": [
+				"",
+				"component-library/buttons",
+				"rules/no-undef",
+			],
+			"/docs/v9.x/": ["", "rules/no-undef", "use"],
+		};
+
+		it("reads an owned version from the checkout and keeps saved versions", () => {
+			assert.deepStrictEqual(
+				routesForVersionItem(
+					{ branch: "main", path: "/docs/head/" },
+					saved,
+					["main"],
+					headRoutes,
+				),
+				headRoutes,
+			);
+			assert.deepStrictEqual(
+				routesForVersionItem(
+					{ branch: "v9.x", path: "/docs/v9.x/" },
+					saved,
+					["main"],
+					headRoutes,
+				),
+				["", "rules/no-undef", "use"],
+			);
+		});
+
+		it("drops internal routes from a saved version", () => {
+			assert.deepStrictEqual(
+				routesForVersionItem(
+					{ branch: "latest", path: "/docs/latest/" },
+					saved,
+					["main"],
+					headRoutes,
+				),
+				["", "rules/no-undef"],
+			);
+		});
+
+		it("keeps the previous latest snapshot when that version becomes vN.x", () => {
+			assert.deepStrictEqual(
+				routesForVersionItem(
+					{ branch: "v10.x", path: "/docs/v10.x/" },
+					saved,
+					["main", "latest"],
+					headRoutes,
+				),
+				["", "rules/no-undef"],
+			);
+		});
+
+		it("throws when a version has never been indexed", () => {
+			assert.throws(() => {
+				routesForVersionItem(
+					{ branch: "v8.x", path: "/docs/v8.x/" },
+					saved,
+					["main"],
+					headRoutes,
+				);
+			}, /No saved page index for \/docs\/v8\.x\//u);
+		});
+	});
+
+	describe("parseArgs()", () => {
+		it("reads the check and branch flags", () => {
+			assert.deepStrictEqual(parseArgs([]), {
+				check: false,
+				asBranch: null,
+			});
+			assert.deepStrictEqual(
+				parseArgs(["--check", "--as-branch", "latest"]),
+				{
+					check: true,
+					asBranch: "latest",
+				},
+			);
+		});
+
+		it("rejects incomplete and unknown arguments", () => {
+			assert.throws(() => {
+				parseArgs(["--as-branch"]);
+			}, /Missing branch name after --as-branch/u);
+			assert.throws(() => {
+				parseArgs(["--nope"]);
+			}, /Unknown argument "--nope"/u);
+		});
+	});
+
 	describe("generated page index", () => {
 		const generated = loadGeneratedPages();
 
@@ -250,6 +448,18 @@ describe("docs page index", () => {
 			assert.strictEqual(
 				docsPageExists(generated, "/docs/latest/", "flags"),
 				true,
+			);
+			assert.strictEqual(
+				docsPageExists(
+					generated,
+					"/docs/head/",
+					"component-library/buttons",
+				),
+				false,
+			);
+			assert.strictEqual(
+				docsPageExists(generated, "/docs/v8.x/", "component-library"),
+				false,
 			);
 		});
 	});

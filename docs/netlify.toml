@@ -1,2 +1,2 @@
 [build]
-command = "cd .. && npm install && cd ./docs && npm run build"
+command = "cd .. && node docs/tools/update-docs-page-index.js --check && npm install && cd ./docs && npm run build"

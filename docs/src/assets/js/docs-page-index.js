@@ -6,6 +6,28 @@
 
 (function (root) {
 	const routeSets = new WeakMap();
+	const DOCS_ROUTE_BASE = "https://eslint.org/";
+
+	/**
+	 * Parses a route with `URL.parse` when the runtime provides it.
+	 * @param {string} value Route or URL.
+	 * @returns {URL|null} Parsed URL, or `null` when it cannot be parsed.
+	 */
+	function parseDocsUrl(value) {
+		if (typeof URL.parse === "function") {
+			return URL.parse(value, DOCS_ROUTE_BASE);
+		}
+
+		try {
+			return new URL(value, DOCS_ROUTE_BASE);
+		} catch (error) {
+			if (error instanceof TypeError) {
+				return null;
+			}
+
+			throw error;
+		}
+	}
 
 	/**
 	 * Normalizes a docs route so lookups ignore trailing slashes, `index`,
@@ -14,17 +36,22 @@
 	 * @returns {string} Normalized route. The version root is an empty string.
 	 */
 	function normalizeDocsRoute(route) {
-		let value = String(route ?? "");
-		const hashIndex = value.indexOf("#");
+		const raw = String(route ?? "");
+		const parsed = parseDocsUrl(raw);
+		let value = parsed ? parsed.pathname : raw;
 
-		if (hashIndex !== -1) {
-			value = value.slice(0, hashIndex);
-		}
+		if (!parsed) {
+			const hashIndex = value.indexOf("#");
 
-		const queryIndex = value.indexOf("?");
+			if (hashIndex !== -1) {
+				value = value.slice(0, hashIndex);
+			}
 
-		if (queryIndex !== -1) {
-			value = value.slice(0, queryIndex);
+			const queryIndex = value.indexOf("?");
+
+			if (queryIndex !== -1) {
+				value = value.slice(0, queryIndex);
+			}
 		}
 
 		if (value.includes("%")) {

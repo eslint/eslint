@@ -105,42 +105,52 @@ function getCurrentVersionPath() {
 }
 
 /**
+ * Parses a result URL. `URL.parse` reports invalid URLs as `null`.
+ * @param {string} url Absolute or relative URL.
+ * @param {string} base Base URL for relative values.
+ * @returns {URL|null} Parsed URL, or `null` when it cannot be parsed.
+ */
+function parseResultUrl(url, base) {
+	if (typeof URL.parse === "function") {
+		return URL.parse(url, base);
+	}
+
+	try {
+		return new URL(url, base);
+	} catch (error) {
+		if (error instanceof TypeError) {
+			return null;
+		}
+
+		throw error;
+	}
+}
+
+/**
  * Returns the path of `url` that follows `versionPath`.
  * @param {string} url Absolute or relative URL.
  * @param {string} versionPath Version base path such as `/docs/v8.x/`.
  * @returns {string|null} The remainder, or `null` when the version path is absent.
  */
 function routeAfterVersionPath(url, versionPath) {
-	const hashless = url.split("#")[0].split("?")[0];
-	const index = hashless.indexOf(versionPath);
+	const parsed = parseResultUrl(url, window.location.href);
+
+	if (!parsed) {
+		return null;
+	}
+
+	const index = parsed.pathname.indexOf(versionPath);
 
 	if (index === -1) {
 		return null;
 	}
 
-	return hashless.slice(index + versionPath.length);
-}
-
-/**
- * Builds the selected version's docs root from a result URL.
- * @param {string} url Absolute or relative result URL.
- * @param {string} versionPath Version base path such as `/docs/v8.x/`.
- * @returns {string} Absolute docs root for that version.
- */
-function versionRootUrl(url, versionPath) {
-	const base = window.getSafeHref(url, window.location.href);
-
-	if (!base) {
-		return versionPath;
-	}
-
-	return window.getSafeHref(versionPath, new URL(base).origin) || versionPath;
+	return parsed.pathname.slice(index + versionPath.length);
 }
 
 /**
  * Rewrites an Algolia search result URL to point to the currently
  * selected docs version instead of the indexed version (typically "latest").
- * Missing pages link to that version's docs root, without the old query or hash.
  * @param {string} url The original result URL from Algolia.
  * @returns {string} The adjusted URL for the current version.
  */
@@ -151,18 +161,32 @@ function adjustSearchResultUrl(url) {
 		return url;
 	}
 
-	const adjusted = url.replace(/\/docs\/[^/]+\//, currentVersionPath);
-	const route = routeAfterVersionPath(adjusted, currentVersionPath);
+	return url.replace(/\/docs\/[^/]+\//, currentVersionPath);
+}
 
-	if (
-		route &&
-		typeof window.docsPageExists === "function" &&
-		window.docsPageExists(currentVersionPath, route) === false
-	) {
-		return versionRootUrl(adjusted, currentVersionPath);
+/**
+ * Reports whether a hit exists in the selected docs version.
+ * Versions that are not indexed stay visible. Indexed versions omit missing pages.
+ * @param {string} url The original result URL from Algolia.
+ * @returns {boolean} `true` when the result should be shown.
+ */
+function isVisibleSearchResult(url) {
+	const currentVersionPath = getCurrentVersionPath();
+
+	if (!currentVersionPath || typeof window.docsPageExists !== "function") {
+		return true;
 	}
 
-	return adjusted;
+	const route = routeAfterVersionPath(
+		adjustSearchResultUrl(url),
+		currentVersionPath,
+	);
+
+	if (!route) {
+		return true;
+	}
+
+	return window.docsPageExists(currentVersionPath, route) !== false;
 }
 
 /**
@@ -171,9 +195,13 @@ function adjustSearchResultUrl(url) {
  * @returns {void}
  */
 function displaySearchResults(results) {
+	const visibleResults = results.filter(result =>
+		isVisibleSearchResult(result.url),
+	);
+
 	clearSearchResults();
 
-	if (results.length) {
+	if (visibleResults.length) {
 		const list = document.createElement("ul");
 		list.setAttribute("role", "list");
 		list.classList.add("search-results__list");
@@ -181,7 +209,7 @@ function displaySearchResults(results) {
 		resultsElement.setAttribute("data-results", "true");
 		activeIndex = -1;
 
-		for (const result of results) {
+		for (const result of visibleResults) {
 			const listItem = document.createElement("li");
 			listItem.classList.add("search-results__item");
 			const maxLvl = Math.max(

@@ -1,5 +1,6 @@
 /**
  * @fileoverview Builds the documentation page index used by version switching and search.
+ * Recomputes the checkout's version. Other versions keep their saved routes.
  * @author Nitin Kumar
  */
 "use strict";
@@ -10,6 +11,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const { spawnSync } = require("node:child_process");
 const { normalizeDocsRoute } = require("../src/assets/js/docs-page-index");
 
@@ -24,16 +26,36 @@ const CONTENT_FILE = /\.(?:md|html|njk)$/u;
 const IGNORED_CONTENT_DIR =
 	/^docs\/src\/(?:_includes|_data|_plugins|assets|static)\//u;
 const FRONT_MATTER_LINE_LIMIT = 40;
+const LATEST_VERSION_PATH = "/docs/latest/";
 
 /**
- * Runs git and returns stdout lines.
- * `git grep` exits with 1 when it finds no matches.
- * @param {string[]} args Git arguments.
- * @param {{ allowNoMatch?: boolean }} [options] Command options.
- * @returns {string[]} Stdout split into non-empty lines.
- * @throws {Error} When git fails or cannot be started.
+ * Reports whether a route is internal documentation.
+ * The component library is authoring material, not a published docs page.
+ * @param {string} route Normalized route.
+ * @returns {boolean} `true` for the component library.
  */
-function gitLines(args, options) {
+function isInternalDocsRoute(route) {
+	return (
+		route === "component-library" || route.startsWith("component-library/")
+	);
+}
+
+/**
+ * Drops internal documentation routes.
+ * @param {string[]} routes Normalized routes.
+ * @returns {string[]} Routes visitors can open.
+ */
+function publishedRoutes(routes) {
+	return routes.filter(route => !isInternalDocsRoute(route));
+}
+
+/**
+ * Runs git.
+ * @param {string[]} args Git arguments.
+ * @returns {import("node:child_process").SpawnSyncReturns<string>} Git result.
+ * @throws {Error} When git cannot be started.
+ */
+function gitResult(args) {
 	const result = spawnSync("git", args, {
 		cwd: repoRoot,
 		encoding: "utf8",
@@ -42,6 +64,20 @@ function gitLines(args, options) {
 	if (result.error) {
 		throw result.error;
 	}
+
+	return result;
+}
+
+/**
+ * Runs git and returns stdout lines.
+ * `git grep` exits with 1 when it finds no matches.
+ * @param {string[]} args Git arguments.
+ * @param {{ allowNoMatch?: boolean }} [options] Command options.
+ * @returns {string[]} Stdout split into non-empty lines.
+ * @throws {Error} When git fails.
+ */
+function gitLines(args, options) {
+	const result = gitResult(args);
 
 	if (result.status === 1 && options && options.allowNoMatch) {
 		return [];
@@ -57,32 +93,208 @@ function gitLines(args, options) {
 }
 
 /**
- * Resolves a branch name to a local or origin ref.
- * @param {string} branch Branch name from `versions.json`.
- * @returns {string} Git ref.
- * @throws {Error} When neither the branch nor its origin ref exists.
+ * Branch names published in `versions.json`.
+ * @returns {string[]} Documentation branches.
  */
-function gitRefForBranch(branch) {
-	const candidates = [`origin/${branch}`, branch];
+function versionBranches() {
+	return versions.items
+		.map(item => item.branch)
+		.filter(branch => typeof branch === "string" && branch !== "");
+}
 
-	for (const candidate of candidates) {
-		const result = spawnSync(
-			"git",
-			["rev-parse", "--verify", "--quiet", `${candidate}^{commit}`],
-			{
-				cwd: repoRoot,
-				encoding: "utf8",
-			},
-		);
+/**
+ * Reports whether a ref points at a commit.
+ * @param {string} ref Git ref.
+ * @returns {boolean} `true` when the ref exists.
+ */
+function refExists(ref) {
+	return (
+		gitResult(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`])
+			.status === 0
+	);
+}
 
-		if (result.status === 0) {
-			return candidate;
+/**
+ * Name of the checked-out branch.
+ * @returns {string} Branch name, or `""` when HEAD is detached.
+ */
+function currentBranchName() {
+	const result = gitResult(["branch", "--show-current"]);
+
+	if (result.status !== 0) {
+		return "";
+	}
+
+	return result.stdout.trim();
+}
+
+/**
+ * Ref used to see which version branch this checkout was cut from.
+ * A fork's published branches are on `upstream`; `origin` is that fork.
+ * @param {string} branch Branch name from `versions.json`.
+ * @returns {string|null} Existing ref, or `null` when none exists.
+ */
+function availableRef(branch) {
+	for (const ref of [`upstream/${branch}`, `origin/${branch}`, branch]) {
+		if (refExists(ref)) {
+			return ref;
 		}
 	}
 
-	throw new Error(
-		`Missing git ref for docs branch "${branch}". Fetch it and rerun this script.`,
+	return null;
+}
+
+/**
+ * Version branch named by a deploy environment, when it is one this repo publishes.
+ * Netlify sets `BRANCH`. GitHub Actions sets `GITHUB_REF_NAME`.
+ * @param {string[]} branches Branch names from `versions.json`.
+ * @param {Object} env Environment variables.
+ * @returns {string|null} Version branch, or `null` when the deploy is some other branch.
+ */
+function versionBranchFromEnv(branches, env) {
+	for (const name of [env.BRANCH, env.GITHUB_REF_NAME]) {
+		if (typeof name === "string" && branches.includes(name)) {
+			return name;
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Commit time of the merge-base between HEAD and a ref.
+ * @param {string} ref Git ref.
+ * @returns {number|null} Unix time, or `null` when the history is unavailable.
+ */
+function mergeBaseTime(ref) {
+	const base = gitResult(["merge-base", "HEAD", ref]);
+
+	if (base.status !== 0) {
+		return null;
+	}
+
+	const time = gitResult(["show", "-s", "--format=%ct", base.stdout.trim()]);
+
+	if (time.status !== 0) {
+		return null;
+	}
+
+	const value = Number(time.stdout.trim());
+
+	return Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Picks the version branch whose pages come from this checkout.
+ * A checkout of a version branch supplies that branch. Otherwise the version
+ * branch with the newest merge-base is the one this checkout was cut from.
+ * When that history is unavailable, a non-version branch supplies `main`.
+ * @param {string} currentBranch Current branch name, or `""` when detached.
+ * @param {string[]} branches Branch names from `versions.json`.
+ * @param {Object<string, number|null>} mergeBaseTimes Unix time of each merge-base, or `null`.
+ * @returns {string|null} Branch supplied by the checkout.
+ */
+function versionBranchForCheckout(currentBranch, branches, mergeBaseTimes) {
+	if (branches.includes(currentBranch)) {
+		return currentBranch;
+	}
+
+	let bestBranch = null;
+	let bestTime = -1;
+
+	for (const branch of branches) {
+		const time = mergeBaseTimes[branch];
+
+		if (typeof time === "number" && time > bestTime) {
+			bestBranch = branch;
+			bestTime = time;
+		}
+	}
+
+	if (bestBranch) {
+		return bestBranch;
+	}
+
+	return branches.includes("main") ? "main" : null;
+}
+
+/**
+ * Version branches whose pages should be read from this checkout.
+ * An explicit version branch (a release `--as-branch`, or a deploy of `latest`
+ * or `v9.x`) is the only snapshot refreshed, plus the checkout when that
+ * checkout is itself a different version branch. Other versions keep the
+ * routes already saved in `docs-pages.js`.
+ * @param {string|null} asBranch Branch the caller is about to publish from HEAD.
+ * @returns {string[]} Branch names.
+ */
+function branchesSuppliedByCheckout(asBranch) {
+	const branches = versionBranches();
+	const currentBranch = currentBranchName();
+	const publishedBranch =
+		asBranch || versionBranchFromEnv(branches, process.env);
+
+	if (publishedBranch && branches.includes(publishedBranch)) {
+		if (
+			currentBranch &&
+			currentBranch !== publishedBranch &&
+			branches.includes(currentBranch)
+		) {
+			return [currentBranch, publishedBranch];
+		}
+
+		return [publishedBranch];
+	}
+
+	/** @type {Object<string, number|null>} */
+	const mergeBaseTimes = {};
+
+	if (!branches.includes(currentBranch)) {
+		for (const branch of branches) {
+			const ref = availableRef(branch);
+
+			mergeBaseTimes[branch] = ref ? mergeBaseTime(ref) : null;
+		}
+	}
+
+	const owned = versionBranchForCheckout(
+		currentBranch,
+		branches,
+		mergeBaseTimes,
 	);
+
+	return owned ? [owned] : [];
+}
+
+/**
+ * Reads CLI flags.
+ * @param {string[]} argv Arguments after the node executable and script path.
+ * @returns {{check: boolean, asBranch: string|null}} Parsed options.
+ * @throws {Error} When a flag is unknown or incomplete.
+ */
+function parseArgs(argv) {
+	/** @type {{check: boolean, asBranch: string|null}} */
+	const options = { check: false, asBranch: null };
+
+	for (let index = 0; index < argv.length; index++) {
+		const arg = argv[index];
+
+		if (arg === "--check") {
+			options.check = true;
+		} else if (arg === "--as-branch") {
+			const branch = argv[index + 1];
+
+			if (!branch || branch.startsWith("-")) {
+				throw new Error("Missing branch name after --as-branch.");
+			}
+
+			options.asBranch = branch;
+			index += 1;
+		} else {
+			throw new Error(`Unknown argument "${arg}".`);
+		}
+	}
+
+	return options;
 }
 
 /**
@@ -360,7 +572,7 @@ function pagesForRef(ref) {
 			directoryPermalinks: frontMatter.directoryPermalinks,
 		});
 
-		if (route !== null) {
+		if (route !== null && !isInternalDocsRoute(route)) {
 			routes.add(route);
 		}
 	}
@@ -409,12 +621,15 @@ function assertIndex(index) {
 		assertHas(versionPath, "rules/no-undef");
 		assertLacks(versionPath, "pages/flags");
 		assertLacks(versionPath, "pages/index");
+		assertLacks(versionPath, "component-library");
+		assertLacks(versionPath, "component-library/buttons");
 	}
 
 	if (index["/docs/head/"]) {
 		assertHas("/docs/head/", "flags");
 		assertHas("/docs/head/", "rules/preserve-caught-error");
-		assertHas("/docs/head/", "component-library/buttons");
+		assertLacks("/docs/head/", "component-library");
+		assertLacks("/docs/head/", "component-library/buttons");
 	}
 
 	if (index["/docs/v8.x/"]) {
@@ -429,10 +644,75 @@ function assertIndex(index) {
 }
 
 /**
+ * Reads the page index already saved in `docs-pages.js`.
+ * @returns {Object<string, string[]>} Version path to routes. Empty when the file is absent.
+ */
+function loadSavedPages() {
+	if (!fs.existsSync(outputPath)) {
+		return {};
+	}
+
+	const context = { window: {} };
+
+	vm.runInNewContext(fs.readFileSync(outputPath, "utf8"), context);
+
+	const saved = context.window.ESLINT_DOCS_PAGES;
+
+	if (!saved || typeof saved !== "object") {
+		return {};
+	}
+
+	return saved;
+}
+
+/**
+ * Routes for one version.
+ * The checkout supplies a version it owns. Every other version keeps its saved
+ * routes. A new `vN.x` path created by promoting `latest` keeps the saved
+ * latest routes, because that snapshot is the previous release.
+ * @param {{branch: string, path: string}} item Version entry from `versions.json`.
+ * @param {Object<string, string[]>} saved Saved version path to routes.
+ * @param {string[]} ownedBranches Branches read from HEAD.
+ * @param {string[]} headRoutes Routes published by HEAD.
+ * @returns {string[]} Routes for `item`.
+ * @throws {Error} When a version has no saved routes and is not read from HEAD.
+ */
+function routesForVersionItem(item, saved, ownedBranches, headRoutes) {
+	if (ownedBranches.includes(item.branch)) {
+		return headRoutes;
+	}
+
+	if (Object.hasOwn(saved, item.path)) {
+		return publishedRoutes(saved[item.path]);
+	}
+
+	if (
+		/^\/docs\/v\d+\.x\/$/u.test(item.path) &&
+		ownedBranches.includes("latest") &&
+		Object.hasOwn(saved, LATEST_VERSION_PATH)
+	) {
+		return publishedRoutes(saved[LATEST_VERSION_PATH]);
+	}
+
+	throw new Error(
+		`No saved page index for ${item.path} (${item.branch}). Check out that branch and run \`node docs/tools/update-docs-page-index.js\` once.`,
+	);
+}
+
+/**
  * Builds the page index for every version in `versions.json`.
+ * Only versions supplied by this checkout are read from git. Older versions
+ * keep the routes saved from the last time that version was indexed.
+ * @param {{ asBranch?: string|null }} [options] Build options.
  * @returns {Object<string, string[]>} Version path to sorted routes.
  */
-function buildPageIndex() {
+function buildPageIndex(options) {
+	const saved = loadSavedPages();
+	const ownedBranches = branchesSuppliedByCheckout(
+		(options && options.asBranch) || null,
+	);
+	const headRoutes = pagesForRef("HEAD");
+
 	/** @type {Object<string, string[]>} */
 	const index = {};
 
@@ -441,7 +721,12 @@ function buildPageIndex() {
 			continue;
 		}
 
-		index[item.path] = pagesForRef(gitRefForBranch(item.branch));
+		index[item.path] = routesForVersionItem(
+			item,
+			saved,
+			ownedBranches,
+			headRoutes,
+		);
 	}
 
 	assertIndex(index);
@@ -478,16 +763,60 @@ function renderPageIndex(index) {
 }
 
 /**
- * Writes `docs/src/assets/js/docs-pages.js`.
- * @returns {void}
+ * Command that rewrites the page index with the same inputs as `options`.
+ * @param {{asBranch: string|null}} options Parsed CLI options.
+ * @returns {string} Shell command without `--check`.
  */
-function main() {
-	const index = buildPageIndex();
+function updateCommand(options) {
+	let command = "node docs/tools/update-docs-page-index.js";
 
-	fs.writeFileSync(outputPath, renderPageIndex(index));
+	if (options.asBranch) {
+		command += ` --as-branch ${options.asBranch}`;
+	}
+
+	return command;
+}
+
+/**
+ * Writes `docs/src/assets/js/docs-pages.js`, or checks that it is current.
+ * @param {{check: boolean, asBranch: string|null}} options Parsed CLI options.
+ * @returns {void}
+ * @throws {Error} When `--check` finds a stale page index.
+ */
+function run(options) {
+	const index = buildPageIndex(options);
+	const rendered = renderPageIndex(index);
 
 	for (const [versionPath, routes] of Object.entries(index)) {
 		console.log(`${versionPath} ${routes.length} pages`);
+	}
+
+	if (options.check) {
+		const current = fs.readFileSync(outputPath, "utf8");
+
+		if (current !== rendered) {
+			throw new Error(
+				`docs/src/assets/js/docs-pages.js is out of date. Run \`${updateCommand(options)}\`.`,
+			);
+		}
+
+		console.log("docs/src/assets/js/docs-pages.js is up to date.");
+		return;
+	}
+
+	fs.writeFileSync(outputPath, rendered);
+}
+
+/**
+ * Writes `docs/src/assets/js/docs-pages.js`, or checks that it is current.
+ * @returns {void}
+ */
+function main() {
+	try {
+		run(parseArgs(process.argv.slice(2)));
+	} catch (error) {
+		console.error(error instanceof Error ? error.message : error);
+		process.exitCode = 1;
 	}
 }
 
@@ -496,5 +825,10 @@ if (require.main === module) {
 }
 
 module.exports = {
+	isInternalDocsRoute,
+	parseArgs,
 	routeForContentFile,
+	routesForVersionItem,
+	versionBranchForCheckout,
+	versionBranchFromEnv,
 };
