@@ -403,5 +403,17 @@ ruleTester.run("no-restricted-syntax", rule, {
 				},
 			],
 		},
+		{
+			code: "if (a) {}",
+			options: ["ifstatement"],
+			errors: [
+				{
+					messageId: "restrictedSyntax",
+					data: {
+						message: "Using 'ifstatement' is not allowed.",
+					},
+				},
+			],
+		},
 	],
 });

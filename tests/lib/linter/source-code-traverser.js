@@ -159,6 +159,48 @@ describe("SourceCodeTraverser", () => {
 			);
 		});
 
+		it("should match custom nodeTypeKey case-insensitively and preserve custom :FUNCTION matching", () => {
+			const matched = [];
+			const customTraverser = new SourceCodeTraverser({
+				...MOCK_LANGUAGE,
+				nodeTypeKey: "customType",
+				matchesSelectorClass: (name, node) =>
+					name === "FUNCTION" && node.customType === "Function",
+			});
+			const customVisitor = new SourceCodeVisitor();
+
+			for (const selector of ["foo", "FOO:exit", ":FUNCTION"]) {
+				customVisitor.add(selector, node =>
+					matched.push([selector, node]),
+				);
+			}
+
+			const fooNode = { customType: "Foo" };
+			const fnNode = { customType: "Function" };
+
+			customTraverser.traverseSync(
+				createMockSourceCode({ type: "Root", a: fooNode, b: fnNode }),
+				customVisitor,
+			);
+			assert.deepStrictEqual(matched, [
+				["foo", fooNode],
+				["FOO:exit", fooNode],
+				[":FUNCTION", fnNode],
+			]);
+		});
+
+		it("should skip node-type buckets cleanly when node type is not a string", () => {
+			const matched = [];
+			const nullVisitor = new SourceCodeVisitor();
+
+			nullVisitor.add("foo", node => matched.push(["foo", node]));
+			nullVisitor.add("*", node => matched.push(["*", node]));
+			const nullNode = { type: null };
+
+			traverser.traverseSync(createMockSourceCode(nullNode), nullVisitor);
+			assert.deepStrictEqual(matched, [["*", nullNode]]);
+		});
+
 		it("should generate events for nested AST nodes", () => {
 			const dummyNode = {
 				type: "Foo",
@@ -768,6 +810,27 @@ describe("SourceCodeTraverser", () => {
 				ast.body[0].declarations[0].id.properties[0].key,
 			],
 		]);
+
+		assertEmissions(
+			"if (a) {} if (b) {} function f() {}",
+			[
+				"ifstatement",
+				"IfStatement",
+				"IFSTATEMENT:exit",
+				"functiondeclaration:function",
+				":FUNCTION",
+			],
+			ast => [
+				["IfStatement", ast.body[0]],
+				["ifstatement", ast.body[0]],
+				["IFSTATEMENT:exit", ast.body[0]],
+				["IfStatement", ast.body[1]],
+				["ifstatement", ast.body[1]],
+				["IFSTATEMENT:exit", ast.body[1]],
+				[":FUNCTION", ast.body[2]],
+				["functiondeclaration:function", ast.body[2]],
+			],
+		);
 	});
 
 	describe("traversing the entire non-standard AST", () => {
