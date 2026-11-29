@@ -49,13 +49,13 @@ Examples of **correct** code for this rule:
 /* exported myVar */
 // https://github.com
 
-/* eslint semi:2 */
+/* eslint no-unused-expressions:2 */
 /* eslint-disable */
-foo
+foo;
 /* eslint-enable */
 // eslint-disable-next-line
-baz
-bar // eslint-disable-line
+baz;
+bar; // eslint-disable-line
 
 ```
 
@@ -127,13 +127,13 @@ Examples of **correct** code for this rule:
 /* exported myVar */
 // https://github.com
 
-/* eslint semi:2 */
+/* eslint no-unused-expressions:2 */
 /* eslint-disable */
-foo
+foo;
 /* eslint-enable */
 // eslint-disable-next-line
-baz
-bar // eslint-disable-line
+baz;
+bar; // eslint-disable-line
 
 ```
 
