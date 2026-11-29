@@ -331,6 +331,21 @@ ruleTester.run("no-unused-vars", rule, {
 			options: [{ vars: "local", varsIgnorePattern: "^_" }],
 		},
 		{
+			// https://github.com/eslint/eslint/issues/21537
+			code: "/* global _DEBUG */",
+			options: [{ vars: "all", varsIgnorePattern: "^_" }],
+		},
+		{
+			// https://github.com/eslint/eslint/issues/21537
+			code: "/* global _DEBUG:writable */",
+			options: [{ vars: "all", varsIgnorePattern: "^_" }],
+		},
+		{
+			// https://github.com/eslint/eslint/issues/21537
+			code: "/* global _DEBUG */ _DEBUG();",
+			options: [{ vars: "all", varsIgnorePattern: "^_" }],
+		},
+		{
 			code: "function foo(_a) { } foo();",
 			options: [{ args: "all", argsIgnorePattern: "^_" }],
 		},
@@ -827,6 +842,35 @@ ruleTester.run("no-unused-vars", rule, {
 		},
 	],
 	invalid: [
+		{
+			// https://github.com/eslint/eslint/issues/21537
+			code: "/* global OTHER */",
+			options: [{ vars: "all", varsIgnorePattern: "^_" }],
+			errors: [
+				{
+					messageId: "unusedVar",
+					data: {
+						varName: "OTHER",
+						action: "defined",
+						additional: "",
+					},
+				},
+			],
+		},
+		{
+			// https://github.com/eslint/eslint/issues/21537
+			code: "/* global _DEBUG */ _DEBUG();",
+			options: [
+				{
+					vars: "all",
+					varsIgnorePattern: "^_",
+					reportUsedIgnorePattern: true,
+				},
+			],
+			errors: [
+				usedIgnoredError("_DEBUG", ". Used vars must not match /^_/u"),
+			],
+		},
 		{
 			code: "function foox() { return foox(); }",
 			errors: [
