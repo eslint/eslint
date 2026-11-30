@@ -7,7 +7,7 @@
 
 const {
 	flatConfigSchema,
-	runInMergeScope,
+	trackMergeResults,
 } = require("../../../lib/config/flat-config-schema");
 const { assert } = require("chai");
 const { ObjectSchema } = require("@eslint/config-array");
@@ -359,8 +359,8 @@ describe("merge", () => {
 	});
 });
 
-describe("runInMergeScope", () => {
-	it("merges rules the same as without a merge scope", () => {
+describe("trackMergeResults", () => {
+	it("merges rules the same as without tracking", () => {
 		const configs = [
 			{ rules: { foo: ["error", { bar: 1 }], baz: "warn" } },
 			{ rules: { foo: "warn", baz: ["error", "always"] } },
@@ -370,12 +370,12 @@ describe("runInMergeScope", () => {
 		];
 
 		assert.deepStrictEqual(
-			runInMergeScope(() => mergeConfigs(configs)),
+			trackMergeResults(() => mergeConfigs(configs)),
 			mergeConfigs(configs),
 		);
 	});
 
-	it("merges languageOptions the same as without a merge scope", () => {
+	it("merges languageOptions the same as without tracking", () => {
 		const parser = { parse() {} };
 		const stubParser = { parseForESLint() {} };
 		const configs = [
@@ -413,7 +413,7 @@ describe("runInMergeScope", () => {
 				},
 			},
 		];
-		const result = runInMergeScope(() => mergeConfigs(configs));
+		const result = trackMergeResults(() => mergeConfigs(configs));
 
 		assert.deepStrictEqual(result, mergeConfigs(configs));
 		assert.strictEqual(result.languageOptions.parser, stubParser);
@@ -433,7 +433,7 @@ describe("runInMergeScope", () => {
 				languageOptions: { sourceType: "module" },
 			},
 		];
-		const result = runInMergeScope(() => mergeConfigs(configs));
+		const result = trackMergeResults(() => mergeConfigs(configs));
 
 		assert.notStrictEqual(result.rules.bar, configs[1].rules.bar);
 		assert.notStrictEqual(result.rules.bar[1], ruleOptions);
@@ -443,7 +443,7 @@ describe("runInMergeScope", () => {
 	it("keeps symbol keys of the first rules object if the second one is a merge result", () => {
 		const { merge } = flatConfigSchema.rules;
 		const key = Symbol.for("foo");
-		const result = runInMergeScope(() =>
+		const result = trackMergeResults(() =>
 			merge({ [key]: "error" }, merge(void 0, { foo: "warn" })),
 		);
 
@@ -453,16 +453,16 @@ describe("runInMergeScope", () => {
 	it("keeps symbol keys of the first languageOptions object if the second one is a merge result", () => {
 		const { merge } = flatConfigSchema.languageOptions;
 		const key = Symbol.for("foo");
-		const result = runInMergeScope(() =>
+		const result = trackMergeResults(() =>
 			merge({ [key]: 1 }, merge(void 0, { sourceType: "module" })),
 		);
 
 		assert.strictEqual(result[key], 1);
 	});
 
-	it("normalizes merge results again after the merge scope ends", () => {
+	it("normalizes merge results again after tracking ends", () => {
 		const { merge } = flatConfigSchema.rules;
-		const rules = runInMergeScope(() =>
+		const rules = trackMergeResults(() =>
 			merge({ foo: ["error", { bar: 1 }] }, { baz: "warn" }),
 		);
 
@@ -487,7 +487,7 @@ describe("runInMergeScope", () => {
 			},
 		};
 		const stubParser = { parse() {}, meta: { name: "stub" } };
-		const result = runInMergeScope(() =>
+		const result = trackMergeResults(() =>
 			mergeConfigs([
 				{ languageOptions: { ecmaVersion: 2020 } },
 				{ languageOptions: { parser } },
