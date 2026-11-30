@@ -440,6 +440,19 @@ describe("trackMergeResults", () => {
 		assert.notStrictEqual(result.languageOptions.globals, globals);
 	});
 
+	it("does not reuse a languageOptions object that replaces an object with methods", () => {
+		const foo = { baz: 2 };
+		const configs = [
+			{ languageOptions: { foo: { bar() {}, baz: 1 } } },
+			{ languageOptions: { foo } },
+			{ languageOptions: { sourceType: "module" } },
+		];
+		const result = trackMergeResults(() => mergeConfigs(configs));
+
+		assert.deepStrictEqual(result.languageOptions.foo, foo);
+		assert.notStrictEqual(result.languageOptions.foo, foo);
+	});
+
 	it("keeps symbol keys of the first rules object if the second one is a merge result", () => {
 		const { merge } = flatConfigSchema.rules;
 		const key = Symbol.for("foo");
