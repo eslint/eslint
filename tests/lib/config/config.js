@@ -911,6 +911,9 @@ describe("Config", () => {
 			// This should not throw
 			config.validateRulesConfig({
 				"error-rule": ["off"],
+				"test-rule": ["off", { invalid: true }],
+				"test-broken-rule": ["off"],
+				"test/missing-rule": ["off"],
 			});
 		});
 
@@ -1146,6 +1149,11 @@ describe("Config", () => {
 				// Should not throw because rule is disabled (severity 0)
 				cfg.validateRulesConfig({
 					"test/other-lang-rule": [0],
+				});
+
+				// Should not throw because rule is disabled (severity "off")
+				cfg.validateRulesConfig({
+					"test/other-lang-rule": ["off"],
 				});
 			});
 

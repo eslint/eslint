@@ -4733,6 +4733,17 @@ describe("Linter with FlatConfigArray", () => {
 						assert.strictEqual(suppressedMessages.length, 0);
 					});
 
+					it('should not report a violation when the config violates a rule\'s schema but the severity is "off"', () => {
+						const messages = linter.verify(
+							'/* eslint no-alert: ["off", {nonExistentPropertyName: true}]*/',
+						);
+						const suppressedMessages =
+							linter.getSuppressedMessages();
+
+						assert.deepStrictEqual(messages, []);
+						assert.strictEqual(suppressedMessages.length, 0);
+					});
+
 					it("should apply valid configuration even if there is an invalid configuration present", () => {
 						const code = [
 							"/* eslint no-unused-vars: [ */ // <-- this one is invalid JSON",
@@ -11891,6 +11902,17 @@ let c; // var a = "test2";
 					/Rule does not support the language "test\/js"/u,
 				);
 				assert.match(messages[0].message, /"files"/u);
+				assert.strictEqual(suppressedMessages.length, 0);
+			});
+
+			it('should not report an error when the rule is disabled inline with "off"', () => {
+				const messages = linter.verify(
+					'/* eslint test/unsupported-lang: "off" */ var x = 1;',
+					config,
+				);
+				const suppressedMessages = linter.getSuppressedMessages();
+
+				assert.deepStrictEqual(messages, []);
 				assert.strictEqual(suppressedMessages.length, 0);
 			});
 		});
