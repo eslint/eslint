@@ -460,6 +460,36 @@ ruleTester.run("no-shadow", rule, {
 			languageOptions: { ecmaVersion: 6 },
 		},
 		{
+			code: "const x = new Promise(x => x);",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "const x = new Foo(x => x);",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "const x = new Foo(function(x) { return x; });",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "const [a = new Foo(a => true)] = dummy",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "const { a = new Foo(a => true) } = dummy",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "function func(a = new Foo(a => true)) {}",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
 			code: "const [x = y => y] = [].map(y => y)",
 			languageOptions: { ecmaVersion: 6 },
 		},
@@ -1491,6 +1521,40 @@ ruleTester.run("no-shadow", rule, {
 					},
 					line: 1,
 					column: 26,
+				},
+			],
+		},
+		{
+			code: "const x = 1; new Foo(x => x);",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "noShadow",
+					data: {
+						name: "x",
+						shadowedLine: 1,
+						shadowedColumn: 7,
+					},
+					line: 1,
+					column: 22,
+				},
+			],
+		},
+		{
+			code: "function x() {} new Promise(x => x);",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "noShadow",
+					data: {
+						name: "x",
+						shadowedLine: 1,
+						shadowedColumn: 10,
+					},
+					line: 1,
+					column: 29,
 				},
 			],
 		},
