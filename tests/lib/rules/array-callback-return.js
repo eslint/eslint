@@ -1362,6 +1362,86 @@ ruleTester.run("array-callback-return", rule, {
 			],
 		},
 		{
+			code: "foo.forEach(x => class Foo {})",
+			options: checkForEachOptions,
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "expectedNoReturnValue",
+					data: {
+						name: "arrow function",
+						arrayMethodName: "Array.prototype.forEach",
+					},
+					suggestions: [
+						{
+							output: "foo.forEach(x => {class Foo {}})",
+							messageId: "wrapBraces",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "foo.forEach(x => class eval {})",
+			options: checkForEachOptions,
+			languageOptions: { ecmaVersion: 6, sourceType: "script" },
+			errors: [
+				{
+					messageId: "expectedNoReturnValue",
+					data: {
+						name: "arrow function",
+						arrayMethodName: "Array.prototype.forEach",
+					},
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "foo.forEach(x => class arguments {})",
+			options: checkForEachOptions,
+			languageOptions: { ecmaVersion: 6, sourceType: "script" },
+			errors: [
+				{
+					messageId: "expectedNoReturnValue",
+					data: {
+						name: "arrow function",
+						arrayMethodName: "Array.prototype.forEach",
+					},
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "foo.forEach(x => let[0])",
+			options: checkForEachOptions,
+			languageOptions: { ecmaVersion: 6, sourceType: "script" },
+			errors: [
+				{
+					messageId: "expectedNoReturnValue",
+					data: {
+						name: "arrow function",
+						arrayMethodName: "Array.prototype.forEach",
+					},
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "foo.forEach(x => async function() {})",
+			options: checkForEachOptions,
+			languageOptions: { ecmaVersion: 2017 },
+			errors: [
+				{
+					messageId: "expectedNoReturnValue",
+					data: {
+						name: "arrow function",
+						arrayMethodName: "Array.prototype.forEach",
+					},
+					suggestions: [],
+				},
+			],
+		},
+		{
 			code: "foo.forEach(x => function foo() {})",
 			options: checkForEachOptions,
 			languageOptions: { ecmaVersion: 6 },
