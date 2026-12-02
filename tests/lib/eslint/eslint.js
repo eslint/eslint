@@ -1728,7 +1728,9 @@ describe("ESLint", () => {
 
 			it("should fail to load a TS config file if jiti is not installed and native type stripping is not enabled", async () => {
 				sinon.stub(ConfigLoader, "loadJiti").rejects();
-				sinon.stub(process.features, "typescript").value(false);
+				if ("typescript" in process.features) {
+					sinon.stub(process.features, "typescript").value(false);
+				}
 
 				const cwd = getFixturePath("ts-config-files", "ts");
 
@@ -7764,7 +7766,9 @@ describe("ESLint", () => {
 
 			it("should fail to load a TS config file if jiti is not installed and native type stripping is not enabled", async () => {
 				sinon.stub(ConfigLoader, "loadJiti").rejects();
-				sinon.stub(process.features, "typescript").value(false);
+				if ("typescript" in process.features) {
+					sinon.stub(process.features, "typescript").value(false);
+				}
 
 				const cwd = getFixturePath("ts-config-files", "ts");
 
