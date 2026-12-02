@@ -74,10 +74,6 @@ When a rule is suppressed for a file, ESLint does not apply fixes for that rule 
 
 A rule is considered suppressed for a file if the suppressions file contains an entry for that file and rule, regardless of the number of violations recorded in that entry. For example, if a file currently has more violations of a suppressed rule than the recorded count, all of these violations are reported, but none of them are fixed.
 
-To autofix a rule in a file where it is suppressed, remove the entry for that file and rule from the suppressions file, and then run ESLint with `--fix`.
-
-When `--fix` is combined with `--suppress-all` or `--suppress-rule`, the fixes to apply are determined by the suppressions file as it exists at the start of the run. Suppressions added during the run don't affect which fixes are applied.
-
 ## Usage with the Node.js API
 
 Suppressions can also be applied when using ESLint programmatically through the [Node.js API](../integrate/nodejs-api). To enable suppressions, set the `applySuppressions` option to `true` in the `ESLint` constructor:
