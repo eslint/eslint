@@ -394,6 +394,27 @@ ruleTester.run("no-shadow", rule, {
 			options: [{ ignoreOnInitialization: true }],
 			languageOptions: { ecmaVersion: 6 },
 		},
+		// https://github.com/eslint/eslint/issues/21572
+		{
+			code: "const x = new Promise(x => x);",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "const x = new Promise(function (x) { return x; });",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "const x = new Promise(resolve => { const x = 1; resolve(x); });",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function f(a = new Promise(a => a)) {}",
+			options: [{ ignoreOnInitialization: true }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
 		{
 			code: "var z = boo(bar(foo(z => z)));",
 			options: [{ ignoreOnInitialization: true }],
