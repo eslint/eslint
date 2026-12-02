@@ -453,6 +453,102 @@ ruleTester.run("no-use-before-define", rule, {
 				parserOptions: { ecmaFeatures: { jsx: true } },
 			},
 		},
+
+		// IIFEs: deferred code inside an IIFE is still a separate execution context
+		{
+			code: "(() => () => a)(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "(() => { function f() { a; } })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "(() => { class C { m() { a; } } })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+
+		// IIFEs: the function's own name is defined inside the function scope
+		"(function fn() { fn(); })();",
+		{
+			code: "(function fn() { fn(); })();",
+			options: [{ variables: false }],
+		},
+
+		// not immediately invoked: the function expression is not the callee
+		{
+			code: "const f = () => { a; }; let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+
+		// calling a function after its declaration but before the referenced variable is initialized is not detected
+		{
+			code: "const f = () => { a; }; f(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "foo(() => { a; }); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+
+		// generators are not immediately invoked: the body is suspended before the first statement
+		{
+			code: "(function* () { a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "(async function* () { a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+
+		/*
+		 * async functions are not immediately invoked: the body can suspend at any
+		 * `await`, and everything that follows it is evaluated in a later job.
+		 */
+		{
+			code: "(async () => { a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "(async () => { await 0; a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "await (async () => { a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+		},
+
+		// `.call()`/`.apply()` are not syntactically IIFEs
+		{
+			code: "(function () { a; }).call(null); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+
+		// IIFEs in an initializer, with the default options
+		{
+			// the generator body isn't evaluated, so `a` is already initialized
+			code: "const a = (function* () { a; })();",
+			options: [{ ignoreSelfReferentialInitializers: true }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			// the async body is not evaluated during the initialization
+			code: "const a = (async () => { a; })();",
+			options: [{ ignoreSelfReferentialInitializers: true }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
 		{
 			code: "const a = test((t) => { console.log(`foo: ${a}`); return t; });",
 			options: [{ ignoreSelfReferentialInitializers: true }],
