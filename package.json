@@ -1,6 +1,6 @@
 {
   "name": "eslint",
-  "version": "10.14.0",
+  "version": "10.16.0",
   "author": "Nicholas C. Zakas <nicholas+npm@nczconsulting.com>",
   "description": "An AST-based pattern checker for JavaScript.",
   "type": "commonjs",
@@ -134,7 +134,7 @@
   "dependencies": {
     "@eslint-community/eslint-utils": "^4.8.0",
     "@eslint-community/regexpp": "^4.12.2",
-    "@eslint/config-array": "^0.23.5",
+    "@eslint/config-array": "^0.23.7",
     "@eslint/config-helpers": "^0.7.0",
     "@eslint/core": "^1.2.1",
     "@eslint/plugin-kit": "^0.7.3",
@@ -159,7 +159,7 @@
     "imurmurhash": "^0.1.4",
     "is-glob": "^4.0.0",
     "json-stable-stringify-without-jsonify": "^1.0.1",
-    "minimatch": "^10.2.6",
+    "minimatch": "^11.0.5",
     "natural-compare": "^1.4.0",
     "optionator": "^0.9.3"
   },
@@ -192,7 +192,6 @@
     "esprima": "^4.0.1",
     "glob": "^10.0.0",
     "globals": "^16.2.0",
-    "got": "^11.8.3",
     "gray-matter": "^4.0.3",
     "jiti": "^2.6.1",
     "knip": "^6.13.1",
@@ -210,7 +209,7 @@
     "mocha": "^11.7.1",
     "node-polyfill-webpack-plugin": "^1.0.3",
     "npm-license": "^0.3.3",
-    "prettier": "3.9.10",
+    "prettier": "3.10.1",
     "progress": "^2.0.3",
     "proxyquire": "^2.0.1",
     "regenerator-runtime": "^0.14.0",

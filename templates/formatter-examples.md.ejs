@@ -76,10 +76,6 @@ npx eslint --format <Add formatter here> fullOfProblems.js
     let output = formatterResults[formatterName].result;
     let outputNote = "Example output:";
 
-    if (output.startsWith("\u003C?xml")) {
-        codeFormat = "xml";
-    }
-
     if (formatterName.includes("json")) {
         codeFormat = "json";
         output = JSON.stringify(JSON.parse(output), null, 4);
@@ -88,9 +84,11 @@ npx eslint --format <Add formatter here> fullOfProblems.js
 %>
 <%= outputNote %>
 
+{% raw %}
 ```<%= codeFormat %>
 <%- output %>
 ```
+{% endraw %}
 <% } else {-%>
 
 Example output:

@@ -846,6 +846,53 @@ describe("Config", () => {
 				config.toJSON();
 			}, "Could not serialize processor object (missing 'meta' object).");
 		});
+
+		it("should preserve arrays and serialize nested values in languageOptions", () => {
+			const project = ["./tsconfig.json", "./tsconfig.test.json"];
+			const config = new Config(
+				createBasicConfigOptions(
+					{
+						languageOptions: {
+							parserOptions: { project },
+							empty: [],
+							nested: [
+								[
+									"a",
+									{ flag: true },
+									{ meta: { name: "named" }, run() {} },
+								],
+							],
+							customList: ["ignored"],
+						},
+					},
+					createMockLanguage({
+						normalizeLanguageOptions(options) {
+							options.customList.toJSON = () => ["from-toJSON"];
+							return options;
+						},
+					}),
+				),
+			);
+
+			assert.deepStrictEqual(config.toJSON().languageOptions, {
+				parserOptions: { project },
+				empty: [],
+				nested: [["a", { flag: true }, "named"]],
+				customList: ["from-toJSON"],
+			});
+		});
+
+		it("should throw an error when an array in languageOptions contains a function", () => {
+			const config = new Config(
+				createBasicConfigOptions({
+					languageOptions: { callbacks: [() => {}] },
+				}),
+			);
+
+			assert.throws(() => {
+				config.toJSON();
+			}, 'Cannot serialize key "0" in "callbacks": Function values are not supported.');
+		});
 	});
 
 	describe("validateRulesConfig", () => {
@@ -928,6 +975,36 @@ describe("Config", () => {
 					"test-rule": ["error", { invalid: true }],
 				});
 			}, /Unexpected property "invalid"/u);
+		});
+
+		it("should format circular rule options when rule options don't match schema", () => {
+			const circularOption = { invalid: true };
+			circularOption.self = circularOption;
+
+			assert.throws(() => {
+				config.validateRulesConfig({
+					"test-rule": ["error", circularOption],
+				});
+			}, /Value \{"invalid":true,"self":"\[Circular\]"\} should NOT have additional properties\.\n\t\tUnexpected property "invalid"\. Expected properties: "valid"\./u);
+
+			const circularArray = [];
+			circularArray.push(circularArray);
+
+			assert.throws(() => {
+				config.validateRulesConfig({
+					"test-rule": ["error", circularArray],
+				});
+			}, /Value \["\[Circular\]"\] should be object\./u);
+		});
+
+		it("should preserve shared non-circular references when rule options don't match schema", () => {
+			const shared = { nested: true };
+
+			assert.throws(() => {
+				config.validateRulesConfig({
+					"test-rule": ["error", { first: shared, second: shared }],
+				});
+			}, /Value \{"first":\{"nested":true\},"second":\{"nested":true\}\} should NOT have additional properties\./u);
 		});
 
 		it("should throw when rule schema is invalid", () => {
