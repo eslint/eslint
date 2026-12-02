@@ -1,6 +1,8 @@
 ---
 title: arrow-parens
 rule_type: layout
+related_rules:
+- arrow-body-style
 further_reading:
 - https://github.com/airbnb/javascript#arrows--one-arg-parens
 ---
