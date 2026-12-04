@@ -136,7 +136,7 @@ export namespace Scope {
 
 		acquire(node: AST.Node, inner?: boolean): Scope | null;
 
-		getDeclaredVariables(node: ESTree.Node): Variable[];
+		getDeclaredVariables(node: AST.Node): Variable[];
 
 		addGlobals(names: ReadonlyArray<string>): void;
 	}
