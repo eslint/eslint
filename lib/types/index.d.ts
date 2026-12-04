@@ -114,8 +114,10 @@ export namespace AST {
 
 	type Range = SourceRange;
 
-	interface Program extends ESTree.Program {
-		comments: ESTree.Comment[];
+	type Node = Exclude<ESTree.Node, ESTree.Program> | Program;
+
+	interface Program extends Omit<ESTree.Program, "comments"> {
+		comments: Comment[];
 		tokens: Token[];
 		loc: SourceLocation;
 		range: Range;

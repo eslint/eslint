@@ -65,19 +65,6 @@ import type {
 
 const SOURCE = `var foo = bar;`;
 
-const AST: AST.Program = {
-	type: "Program",
-	sourceType: "module",
-	body: [],
-	comments: [],
-	tokens: [],
-	loc: {
-		start: { line: 0, column: 0 },
-		end: { line: 0, column: 0 },
-	},
-	range: [0, 0],
-};
-
 const TOKEN: AST.Token = {
 	type: "Identifier",
 	value: "foo",
@@ -91,6 +78,25 @@ const TOKEN: AST.Token = {
 const COMMENT: Comment = {
 	type: "Block",
 	value: "foo",
+	loc: {
+		start: { line: 0, column: 0 },
+		end: { line: 0, column: 0 },
+	},
+	range: [0, 0],
+};
+
+const SHEBANG: AST.Comment = {
+	type: "Shebang",
+	value: "/usr/bin/env node",
+	range: [0, 19],
+};
+
+const AST: AST.Program = {
+	type: "Program",
+	sourceType: "module",
+	body: [],
+	comments: [SHEBANG, COMMENT, { type: "Line", value: "foo" }],
+	tokens: [],
 	loc: {
 		start: { line: 0, column: 0 },
 		end: { line: 0, column: 0 },
