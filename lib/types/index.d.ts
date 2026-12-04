@@ -266,7 +266,7 @@ export class SourceCode implements TextSourceCode<{
 	static splitLines(text: string): string[];
 
 	getLoc(
-		syntaxElement: AST.Token | ESTree.Node | AST.Comment,
+		syntaxElement: AST.Token | AST.Node | AST.Comment,
 	): ESTree.SourceLocation;
 	getRange(syntaxElement: AST.Token | ESTree.Node | AST.Comment): SourceRange;
 

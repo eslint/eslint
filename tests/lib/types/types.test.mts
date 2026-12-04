@@ -25,8 +25,6 @@
  * SOFTWARE
  */
 
-// TODO
-
 import {
 	ESLint,
 	Linter,
@@ -102,7 +100,9 @@ const AST: AST.Program = {
 		end: { line: 0, column: 0 },
 	},
 	range: [0, 0],
-};
+} satisfies AST.Node;
+
+declare const AST_NODE: AST.Node;
 
 // #region SourceCode
 
@@ -175,6 +175,7 @@ sourceCode.getText(AST, 0);
 sourceCode.getText(AST, 0, 0);
 
 sourceCode.getLoc(AST);
+sourceCode.getLoc(AST_NODE);
 sourceCode.getLoc(TOKEN);
 sourceCode.getLoc(COMMENT);
 sourceCode.getLoc({
