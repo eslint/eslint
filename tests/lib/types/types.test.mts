@@ -534,6 +534,7 @@ scopeManager.addGlobals(["Foo", "Bar"]);
 
 const scope = scopeManager.scopes[0];
 
+scope.block satisfies AST.Node;
 scope.implicit;
 scope.implicit?.variables;
 scope.implicit?.set;

@@ -159,7 +159,7 @@ export namespace Scope {
 		upper: Scope | null;
 		childScopes: Scope[];
 		variableScope: Scope;
-		block: ESTree.Node;
+		block: AST.Node;
 		variables: Variable[];
 		set: Map<string, Variable>;
 		references: Reference[];
