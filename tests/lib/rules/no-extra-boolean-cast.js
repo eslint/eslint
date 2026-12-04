@@ -6850,6 +6850,18 @@ function * generator() {
 			errors: [{ messageId: "unexpectedCall" }],
 		},
 		{
+			code: "export default Boolean(class {}) ? b : c;",
+			output: "export default (class {}) ? b : c;",
+			languageOptions: { ecmaVersion: 2015, sourceType: "module" },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "export default Boolean(async function() {}) ? b : c;",
+			output: "export default (async function() {}) ? b : c;",
+			languageOptions: { ecmaVersion: 2017, sourceType: "module" },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
 			code: "const x = 1\nBoolean(/foo/.test(s)) ? a() : b();",
 			output: "const x = 1\n;/foo/.test(s) ? a() : b();",
 			languageOptions: { ecmaVersion: 2015 },
@@ -6925,6 +6937,15 @@ function * generator() {
 			errors: [{ messageId: "unexpectedCall" }],
 		},
 		{
+			code: "a++\nBoolean(<div />) ? b : c",
+			output: "a++\n;<div /> ? b : c",
+			languageOptions: {
+				ecmaVersion: 2015,
+				parserOptions: { ecmaFeatures: { jsx: true } },
+			},
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
 			code: "const x = 1\n!!/foo/.test(s) ? a() : b();",
 			output: "const x = 1\n;/foo/.test(s) ? a() : b();",
 			languageOptions: { ecmaVersion: 2015 },
@@ -6996,6 +7017,57 @@ function * generator() {
 		{
 			code: "a++\n!![1, 2].includes(x) ? b : c;",
 			output: "a++\n[1, 2].includes(x) ? b : c;",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "a++\n!!<div /> ? b : c",
+			output: "a++\n;<div /> ? b : c",
+			languageOptions: {
+				ecmaVersion: 2015,
+				parserOptions: { ecmaFeatures: { jsx: true } },
+			},
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "do\nBoolean(/foo/) ? a : b\nwhile (x)",
+			output: "do\n/foo/ ? a : b\nwhile (x)",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "do\n!!/foo/ ? a : b\nwhile (x)",
+			output: "do\n/foo/ ? a : b\nwhile (x)",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "if (x) y\nelse Boolean({ a: 1 }) ? b : c",
+			output: "if (x) y\nelse ({ a: 1 }) ? b : c",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "if (x) y\nelse !!{ a: 1 } ? b : c",
+			output: "if (x) y\nelse ({ a: 1 }) ? b : c",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "while (x) Boolean(+x) ? a : b",
+			output: "while (x) +x ? a : b",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "while (x) !!+x ? a : b",
+			output: "while (x) +x ? a : b",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "!!!(foo)in obj;",
+			output: "!foo in obj;",
 			languageOptions: { ecmaVersion: 2015 },
 			errors: [{ messageId: "unexpectedNegation" }],
 		},
