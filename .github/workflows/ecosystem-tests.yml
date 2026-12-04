@@ -26,10 +26,10 @@ jobs:
                     - "@eslint/css"
                     - "@eslint/json"
                     - "@eslint/markdown"
+                    - "@eslint/shell"
                     - "@eslint-community/eslint-plugin-eslint-comments"
                     - "@typescript-eslint/typescript-eslint"
-                    # Uncomment when the tests for eslint-plugin-unicorn are passing again.
-                    # - "eslint-plugin-unicorn"
+                    - "eslint-plugin-unicorn"
                     - "eslint-plugin-vue"
 
         steps:
