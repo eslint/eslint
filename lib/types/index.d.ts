@@ -329,7 +329,7 @@ export class SourceCode implements TextSourceCode<{
 	getTokensBetween: SourceCode.BinaryCursorWithCountOptions;
 
 	getTokens: ((
-		node: ESTree.Node,
+		node: AST.Node,
 		beforeCount?: number,
 		afterCount?: number,
 	) => AST.Token[]) &

@@ -475,6 +475,7 @@ sourceCode.getTokensBetween(AST, AST, 0);
 sourceCode.getTokens(AST); // $ExpectType Token[]
 sourceCode.getTokens(AST, 0);
 sourceCode.getTokens(AST, 0, 0);
+sourceCode.getTokens(AST_NODE, 0, 0); // $ExpectType Token[]
 // $ExpectType (Token & { type: "Identifier"; })[]
 sourceCode.getTokens(
 	AST,
