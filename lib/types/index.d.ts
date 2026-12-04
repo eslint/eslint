@@ -800,7 +800,7 @@ export namespace Rule {
 	type ReportDescriptorMessage = ViolationMessage;
 	type ReportDescriptorLocation = ViolationLocation<JSSyntaxElement>;
 
-	type RuleFixer = RuleTextEditor<ESTree.Node | AST.Token>;
+	type RuleFixer = RuleTextEditor<AST.Node | AST.Token | AST.Comment>;
 	type Fix = RuleTextEdit;
 }
 

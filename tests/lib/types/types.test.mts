@@ -807,7 +807,7 @@ rule = {
 		context.report({
 			message: "foo",
 			node: AST,
-			fix: ruleFixer => {
+			fix: (ruleFixer: Rule.RuleFixer) => {
 				ruleFixer.insertTextAfter(AST, "foo");
 				ruleFixer.insertTextAfter(TOKEN, "foo");
 
@@ -820,6 +820,7 @@ rule = {
 
 				ruleFixer.remove(AST);
 				ruleFixer.remove(TOKEN);
+				ruleFixer.remove(SHEBANG);
 
 				ruleFixer.removeRange([0, 0]);
 
