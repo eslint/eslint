@@ -784,6 +784,18 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
+			code: "for (var f = () => { return a in b } in obj);",
+			output: null,
+			languageOptions: { ecmaVersion: 2017, sourceType: "script" },
+			errors: [
+				{
+					line: 1,
+					column: 20,
+					messageId: "unexpectedSingleBlock",
+				},
+			],
+		},
+		{
 			code: "var foo = /* a */ ( /* b */ ) /* c */ => /* d */ { /* e */ return /* f */ 5 /* g */ ; /* h */ } /* i */ ;",
 			output: "var foo = /* a */ ( /* b */ ) /* c */ => /* d */  /* e */  /* f */ 5 /* g */  /* h */  /* i */ ;",
 			options: ["as-needed"],
