@@ -665,9 +665,9 @@ ruleTester.run("arrow-body-style", rule, {
 				},
 			],
 		},
+		// The fix is skipped when the next line or class member would continue the expression.
 		{
-			// Not fixed; fixing would cause ASI issues.
-			code: "var foo = () => { return bar }\n" + "/baz/.test(foo())",
+			code: "var foo = () => { return bar }\n/baz/.test(foo())",
 			output: null,
 			errors: [
 				{
@@ -678,8 +678,7 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Not fixed; fixing would cause ASI issues.
-			code: "var foo = () => { return bar }\n" + "`baz`.split('')",
+			code: "var foo = () => { return bar }\n`baz`.split('')",
 			output: null,
 			errors: [
 				{
@@ -690,8 +689,7 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Not fixed; fixing would cause ASI issues.
-			code: "var foo = () => { return bar }\n" + "`${foo()}`.split('')",
+			code: "var foo = () => { return bar }\n`${foo()}`.split('')",
 			output: null,
 			options: ["never"],
 			errors: [
@@ -703,7 +701,6 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Not fixed; fixing would cause ASI issues.
 			code: "class C {\nfoo = () => { return bar }\n*gen() {}\n}",
 			output: null,
 			languageOptions: { ecmaVersion: 2022 },
@@ -716,7 +713,6 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Not fixed; fixing would cause ASI issues.
 			code: "class C {\nfoo = () => { return bar }\nin = 1\n}",
 			output: null,
 			languageOptions: { ecmaVersion: 2022 },
@@ -729,7 +725,6 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Not fixed; fixing would cause ASI issues.
 			code: "class C {\nfoo = () => { return bar }\ninstanceof() {}\n}",
 			output: null,
 			languageOptions: { ecmaVersion: 2022 },
@@ -742,7 +737,6 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Not fixed; fixing would cause ASI issues.
 			code: "class C {\nfoo = c ? 1 : () => { return bar }\n*gen() {}\n}",
 			output: null,
 			languageOptions: { ecmaVersion: 2022 },
@@ -755,9 +749,8 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Fixing here is ok because the arrow function has a semicolon afterwards.
-			code: "var foo = () => { return bar };\n" + "`baz`.split('')",
-			output: "var foo = () => bar;\n" + "`baz`.split('')",
+			code: "var foo = () => { return bar };\n`baz`.split('')",
+			output: "var foo = () => bar;\n`baz`.split('')",
 			errors: [
 				{
 					line: 1,
@@ -767,7 +760,6 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Fixing here is ok because the class field has a semicolon afterwards.
 			code: "class C {\nfoo = () => { return bar };\n*gen() {}\n}",
 			output: "class C {\nfoo = () => bar;\n*gen() {}\n}",
 			languageOptions: { ecmaVersion: 2022 },
@@ -780,7 +772,6 @@ ruleTester.run("arrow-body-style", rule, {
 			],
 		},
 		{
-			// Fixing here is ok because the next class member doesn't continue the expression.
 			code: "class C {\nfoo = () => { return bar }\nbaz = 1\n}",
 			output: "class C {\nfoo = () => bar\nbaz = 1\n}",
 			languageOptions: { ecmaVersion: 2022 },
