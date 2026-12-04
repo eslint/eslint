@@ -38,7 +38,7 @@ if (obj.getStuff() != undefined) { }
 
 :::
 
-The `--fix` option on the command line automatically fixes some problems reported by this rule. A problem is only fixed if one of the operands is a `typeof` expression, or if both operands are literals with the same type.
+The `--fix` option on the command line automatically fixes some problems reported by this rule. A problem is only fixed if a `typeof` expression is compared with a string literal or another `typeof` expression, or if both operands are literals with the same type.
 
 In other cases a suggestion is offered which can change runtime behavior if the operands have different types.
 

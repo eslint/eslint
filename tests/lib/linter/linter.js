@@ -4785,6 +4785,31 @@ describe("Linter with FlatConfigArray", () => {
 						assert.strictEqual(suppressedMessages.length, 0);
 					});
 
+					it("should not validate options when disabling a rule with 'off' or 0", () => {
+						const config = {
+							rules: {
+								"no-console": ["off", { invalid: true }],
+							},
+						};
+
+						assert.deepStrictEqual(
+							linter.verify(
+								'/* eslint no-alert: ["off", { "invalid": true }], no-console: "off" */ alert("test");',
+								config,
+								filename,
+							),
+							[],
+						);
+						assert.deepStrictEqual(
+							linter.verify(
+								'/* eslint no-alert: [0, { "invalid": true }], no-console: 0 */ alert("test");',
+								config,
+								filename,
+							),
+							[],
+						);
+					});
+
 					it("should report an error when disabling a non-existent rule in inline comment", () => {
 						let code = "/*eslint foo:0*/ ;";
 						let messages = linter.verify(code, {}, filename);
@@ -11892,6 +11917,30 @@ let c; // var a = "test2";
 				);
 				assert.match(messages[0].message, /"files"/u);
 				assert.strictEqual(suppressedMessages.length, 0);
+			});
+
+			it("should not report an error when rule is disabled inline", () => {
+				assert.deepStrictEqual(
+					linter.verify(
+						'/* eslint test/unsupported-lang: "off" */ var x = 1;',
+						config,
+					),
+					[],
+				);
+				assert.deepStrictEqual(
+					linter.verify(
+						'/* eslint test/unsupported-lang: ["off", { "invalid": true }] */ var x = 1;',
+						config,
+					),
+					[],
+				);
+				assert.deepStrictEqual(
+					linter.verify(
+						"/* eslint test/unsupported-lang: 0 */ var x = 1;",
+						config,
+					),
+					[],
+				);
 			});
 		});
 	});

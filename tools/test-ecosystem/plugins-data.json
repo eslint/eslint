@@ -5,7 +5,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "da062e55931b026b7ecd9914838f86101d39958f",
+    "commit": "928b2fd5ee38e40ab72df3b8ba44412637618d1d",
     "repository": "https://github.com/eslint/css"
   },
   "@eslint/json": {
@@ -32,7 +32,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "50397eec4879951c5342b65cb7b5a0fac33ceda3",
+    "commit": "a9abdd5e0ff45e8f533651706c1c95073eebc2d9",
     "repository": "https://github.com/eslint/shell"
   },
   "@eslint-community/eslint-plugin-eslint-comments": {
@@ -49,7 +49,7 @@
       "install": ["pnpm", "install"],
       "test": ["pnpm", "run", "test"]
     },
-    "commit": "6b12469d6142d3c9fb96ffe1cbfd7db2cfee5ca1",
+    "commit": "904973196321a8b480ae4da7414c7dfbd2dbc9ac",
     "repository": "https://github.com/typescript-eslint/typescript-eslint"
   },
   "eslint-plugin-unicorn": {
@@ -57,7 +57,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "b82aeaacc841dcf3b1d908691ba8146af6f6ad72",
+    "commit": "1c3e6786ffde5cd4e8d2db3db78ce6440e77b18d",
     "repository": "https://github.com/sindresorhus/eslint-plugin-unicorn"
   },
   "eslint-plugin-vue": {
@@ -66,7 +66,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "46a1c002b3259abc44a041673d33f4f786fbe7bb",
+    "commit": "7bb5b406cf0748d1ab5f5ca47285376fdc7763d9",
     "repository": "https://github.com/vuejs/eslint-plugin-vue"
   }
 }
