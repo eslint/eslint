@@ -280,7 +280,7 @@ export class SourceCode implements TextSourceCode<{
 
 	getAllComments(): AST.Comment[];
 
-	getAncestors(node: ESTree.Node): ESTree.Node[];
+	getAncestors(node: AST.Node): AST.Node[];
 
 	getDeclaredVariables(node: ESTree.Node): Scope.Variable[];
 

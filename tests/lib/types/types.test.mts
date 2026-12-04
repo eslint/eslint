@@ -510,6 +510,7 @@ sourceCode.markVariableAsUsed("foo", AST);
 sourceCode.getDeclaredVariables(AST); // $ExpectType Variable[]
 
 sourceCode.getAncestors(AST); // $ExpectType Node[]
+sourceCode.getAncestors(AST_NODE); // $ExpectType Node[]
 
 // #endregion
 
