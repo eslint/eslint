@@ -268,7 +268,7 @@ export class SourceCode implements TextSourceCode<{
 	getLoc(
 		syntaxElement: AST.Token | AST.Node | AST.Comment,
 	): ESTree.SourceLocation;
-	getRange(syntaxElement: AST.Token | ESTree.Node | AST.Comment): SourceRange;
+	getRange(syntaxElement: AST.Token | AST.Node | AST.Comment): SourceRange;
 
 	getText(
 		node?: AST.Node | AST.Token | AST.Comment,
