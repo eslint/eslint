@@ -14,14 +14,14 @@ A selector is a string that can be used to match nodes in an Abstract Syntax Tre
 
 The syntax for AST selectors is similar to the syntax for [CSS selectors](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors). If you've used CSS selectors before, the syntax for AST selectors should be easy to understand.
 
-The simplest selector is just a node type. A node type selector will match all nodes with the given type. For example, consider the following program:
+The simplest selector is just a node type. A node type selector will match all nodes with the given type case-insensitively. For example, consider the following program:
 
 ```js
 var foo = 1;
 bar.baz();
 ```
 
-The selector "`Identifier`" will match all `Identifier` nodes in the program. In this case, the selector will match the nodes for `foo`, `bar`, and `baz`.
+The selector "`Identifier`" (or "`identifier`") will match all `Identifier` nodes in the program. In this case, the selector will match the nodes for `foo`, `bar`, and `baz`.
 
 Selectors are not limited to matching against single node types. For example, the selector `VariableDeclarator > Identifier` will match all `Identifier` nodes that have a `VariableDeclarator` as a direct parent. In the program above, this will match the node for `foo`, but not the nodes for `bar` and `baz`.
 
@@ -29,7 +29,7 @@ Selectors are not limited to matching against single node types. For example, th
 
 The following selectors are supported:
 
-- AST node type: `ForStatement`
+- AST node type (matched case-insensitively): `ForStatement`
 - wildcard (matches all nodes): `*`
 - attribute existence: `[attr]`
 - attribute value: `[attr="foo"]` or `[attr=123]`

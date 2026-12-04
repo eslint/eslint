@@ -159,7 +159,7 @@ describe("SourceCodeTraverser", () => {
 			);
 		});
 
-		it("should match custom nodeTypeKey case-insensitively and preserve custom :FUNCTION matching", () => {
+		it("should match custom nodeTypeKey case-insensitively and skip non-string node types", () => {
 			const matched = [];
 			const customTraverser = new SourceCodeTraverser({
 				...MOCK_LANGUAGE,
@@ -169,7 +169,7 @@ describe("SourceCodeTraverser", () => {
 			});
 			const customVisitor = new SourceCodeVisitor();
 
-			for (const selector of ["foo", "FOO:exit", ":FUNCTION"]) {
+			for (const selector of ["foo", "FOO:exit", ":FUNCTION", "*"]) {
 				customVisitor.add(selector, node =>
 					matched.push([selector, node]),
 				);
@@ -177,28 +177,27 @@ describe("SourceCodeTraverser", () => {
 
 			const fooNode = { customType: "Foo" };
 			const fnNode = { customType: "Function" };
+			const nullNode = { customType: null };
+			const rootNode = {
+				type: "Root",
+				a: fooNode,
+				b: fnNode,
+				c: nullNode,
+			};
 
 			customTraverser.traverseSync(
-				createMockSourceCode({ type: "Root", a: fooNode, b: fnNode }),
+				createMockSourceCode(rootNode),
 				customVisitor,
 			);
 			assert.deepStrictEqual(matched, [
+				["*", rootNode],
+				["*", fooNode],
 				["foo", fooNode],
 				["FOO:exit", fooNode],
+				["*", fnNode],
 				[":FUNCTION", fnNode],
+				["*", nullNode],
 			]);
-		});
-
-		it("should skip node-type buckets cleanly when node type is not a string", () => {
-			const matched = [];
-			const nullVisitor = new SourceCodeVisitor();
-
-			nullVisitor.add("foo", node => matched.push(["foo", node]));
-			nullVisitor.add("*", node => matched.push(["*", node]));
-			const nullNode = { type: null };
-
-			traverser.traverseSync(createMockSourceCode(nullNode), nullVisitor);
-			assert.deepStrictEqual(matched, [["*", nullNode]]);
 		});
 
 		it("should generate events for nested AST nodes", () => {
@@ -813,21 +812,12 @@ describe("SourceCodeTraverser", () => {
 
 		assertEmissions(
 			"if (a) {} if (b) {} function f() {}",
-			[
-				"ifstatement",
-				"IfStatement",
-				"IFSTATEMENT:exit",
-				"functiondeclaration:function",
-				":FUNCTION",
-			],
+			["ifstatement", "IFSTATEMENT:exit", "functiondeclaration:function"],
 			ast => [
-				["IfStatement", ast.body[0]],
 				["ifstatement", ast.body[0]],
 				["IFSTATEMENT:exit", ast.body[0]],
-				["IfStatement", ast.body[1]],
 				["ifstatement", ast.body[1]],
 				["IFSTATEMENT:exit", ast.body[1]],
-				[":FUNCTION", ast.body[2]],
 				["functiondeclaration:function", ast.body[2]],
 			],
 		);

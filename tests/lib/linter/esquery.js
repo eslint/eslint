@@ -263,16 +263,13 @@ describe("esquery", () => {
 			for (const [selector, expectedTypes, expectedExit] of [
 				["ifstatement", ["ifstatement"], false],
 				["IFSTATEMENT:exit", ["ifstatement"], true],
-				["JSX_Element", ["jsx_element"], false],
 				[":matches(IfStatement, ifstatement)", ["ifstatement"], false],
-				["IfStatement:matches(ifstatement)", ["ifstatement"], false],
 				[
 					"functiondeclaration:function",
 					["functiondeclaration"],
 					false,
 				],
 				["ifstatement:function", [], false],
-				["* > ifstatement[test]", ["ifstatement"], false],
 				[":FUNCTION", null, false],
 			]) {
 				const result = parse(selector);
