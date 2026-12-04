@@ -169,8 +169,10 @@ SourceCode.splitLines(SOURCE);
 
 sourceCode.getText();
 sourceCode.getText(AST);
+sourceCode.getText(AST_NODE);
 sourceCode.getText(TOKEN);
 sourceCode.getText(COMMENT);
+sourceCode.getText(SHEBANG);
 sourceCode.getText(AST, 0);
 sourceCode.getText(AST, 0, 0);
 

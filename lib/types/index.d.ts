@@ -271,7 +271,7 @@ export class SourceCode implements TextSourceCode<{
 	getRange(syntaxElement: AST.Token | ESTree.Node | AST.Comment): SourceRange;
 
 	getText(
-		node?: ESTree.Node | AST.Token | ESTree.Comment,
+		node?: AST.Node | AST.Token | AST.Comment,
 		beforeCount?: number,
 		afterCount?: number,
 	): string;
