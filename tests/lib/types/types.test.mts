@@ -210,7 +210,8 @@ loc.column; // $ExpectType number
 sourceCode.getIndexFromLoc({ line: 0, column: 0 });
 
 sourceCode.getTokenByRangeStart(0); // $ExpectType Token | null
-sourceCode.getTokenByRangeStart(0, { includeComments: true }); // $ExpectType Comment | Token | null
+sourceCode.getTokenByRangeStart(0, { includeComments: true }) satisfies
+	AST.Comment | AST.Token | null; // $ExpectType Comment | Token | null
 sourceCode.getTokenByRangeStart(0, { includeComments: false }); // $ExpectType Token | null
 sourceCode.getTokenByRangeStart(0, { includeComments: false as boolean }); // $ExpectType Comment | Token | null
 

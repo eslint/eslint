@@ -300,7 +300,7 @@ export class SourceCode implements TextSourceCode<{
 	getTokenByRangeStart(
 		offset: number,
 		options: { includeComments: boolean },
-	): AST.Token | ESTree.Comment | null;
+	): AST.Token | AST.Comment | null;
 
 	getFirstToken: SourceCode.UnaryNodeCursorWithSkipOptions;
 
