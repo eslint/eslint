@@ -171,19 +171,6 @@ sourceCode.getText(AST, 0, 0);
 sourceCode.getLoc(AST);
 sourceCode.getLoc(TOKEN);
 sourceCode.getLoc(COMMENT);
-
-sourceCode.getRange(AST);
-sourceCode.getRange(TOKEN);
-sourceCode.getRange(COMMENT);
-
-// @ts-expect-error SourceCode does not have a `getParent` method
-findParent(AST, sourceCode.getParent);
-
-sourceCode.getLines();
-
-sourceCode.getAllComments();
-sourceCode.getAllComments().filter(comment => comment.type !== "Shebang");
-
 sourceCode.getLoc({
 	type: "Shebang",
 	value: "/usr/bin/env node",
@@ -193,11 +180,22 @@ sourceCode.getLoc({
 	},
 });
 
+sourceCode.getRange(AST);
+sourceCode.getRange(TOKEN);
+sourceCode.getRange(COMMENT);
 sourceCode.getRange({
 	type: "Shebang",
 	value: "/usr/bin/env node",
 	range: [0, 19],
 });
+
+// @ts-expect-error SourceCode does not have a `getParent` method
+findParent(AST, sourceCode.getParent);
+
+sourceCode.getLines();
+
+sourceCode.getAllComments();
+sourceCode.getAllComments().filter(comment => comment.type !== "Shebang");
 
 sourceCode.getNodeByRangeIndex(0);
 
