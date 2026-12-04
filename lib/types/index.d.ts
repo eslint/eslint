@@ -247,7 +247,7 @@ export namespace Scope {
 export class SourceCode implements TextSourceCode<{
 	LangOptions: Linter.LanguageOptions;
 	RootNode: AST.Program;
-	SyntaxElementWithLoc: AST.Token | ESTree.Node | AST.Comment;
+	SyntaxElementWithLoc: AST.Token | AST.Node | AST.Comment;
 	// Uses `ESTree.Comment` instead of `AST.Comment` because `getInlineConfigNodes()`
 	// explicitly excludes shebang comments, which cannot be configuration directives.
 	ConfigNode: ESTree.Comment;
