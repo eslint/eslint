@@ -197,8 +197,7 @@ sourceCode.getAllComments();
 sourceCode.getAllComments().filter(comment => comment.type !== "Shebang");
 
 sourceCode.getNodeByRangeIndex(0);
-
-sourceCode.getNodeByRangeIndex(0);
+sourceCode.getNodeByRangeIndex(0) satisfies AST.Node | null;
 
 sourceCode.isSpaceBetween(TOKEN, TOKEN);
 sourceCode.isSpaceBetween(AST, TOKEN);

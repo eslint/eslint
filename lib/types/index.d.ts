@@ -284,7 +284,7 @@ export class SourceCode implements TextSourceCode<{
 
 	getDeclaredVariables(node: AST.Node): Scope.Variable[];
 
-	getNodeByRangeIndex(index: number): ESTree.Node | null;
+	getNodeByRangeIndex(index: number): AST.Node | null;
 
 	getLocFromIndex(index: number): ESTree.Position;
 
