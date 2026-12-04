@@ -846,6 +846,53 @@ describe("Config", () => {
 				config.toJSON();
 			}, "Could not serialize processor object (missing 'meta' object).");
 		});
+
+		it("should preserve arrays and serialize nested values in languageOptions", () => {
+			const project = ["./tsconfig.json", "./tsconfig.test.json"];
+			const config = new Config(
+				createBasicConfigOptions(
+					{
+						languageOptions: {
+							parserOptions: { project },
+							empty: [],
+							nested: [
+								[
+									"a",
+									{ flag: true },
+									{ meta: { name: "named" }, run() {} },
+								],
+							],
+							customList: ["ignored"],
+						},
+					},
+					createMockLanguage({
+						normalizeLanguageOptions(options) {
+							options.customList.toJSON = () => ["from-toJSON"];
+							return options;
+						},
+					}),
+				),
+			);
+
+			assert.deepStrictEqual(config.toJSON().languageOptions, {
+				parserOptions: { project },
+				empty: [],
+				nested: [["a", { flag: true }, "named"]],
+				customList: ["from-toJSON"],
+			});
+		});
+
+		it("should throw an error when an array in languageOptions contains a function", () => {
+			const config = new Config(
+				createBasicConfigOptions({
+					languageOptions: { callbacks: [() => {}] },
+				}),
+			);
+
+			assert.throws(() => {
+				config.toJSON();
+			}, 'Cannot serialize key "0" in "callbacks": Function values are not supported.');
+		});
 	});
 
 	describe("validateRulesConfig", () => {

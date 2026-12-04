@@ -138,7 +138,6 @@ function foo(d) {
 
 Examples of **correct** code for this rule with the `"tab"` option:
 
-<!-- eslint-disable md/no-tab -->
 ::: correct
 
 ```js
@@ -153,7 +152,6 @@ if (a) {
 ```
 
 :::
-<!-- eslint-enable md/no-tab -->
 
 ### ignoredNodes
 

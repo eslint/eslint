@@ -10,7 +10,6 @@ This rule looks for tabs anywhere inside a file: code, comments or anything else
 
 Examples of **incorrect** code for this rule:
 
-<!-- eslint-disable md/no-tab -->
 ::: incorrect
 
 ```js
@@ -27,7 +26,6 @@ var x = 1; // 	 test
 ```
 
 :::
-<!-- eslint-enable md/no-tab -->
 
 Examples of **correct** code for this rule:
 
@@ -58,7 +56,6 @@ This rule has an optional object option with the following properties:
 
 Examples of **correct** code for this rule with the `allowIndentationTabs: true` option:
 
-<!-- eslint-disable md/no-tab -->
 ::: correct
 
 ```js
@@ -72,7 +69,6 @@ function test() {
 ```
 
 :::
-<!-- eslint-enable md/no-tab -->
 
 ## When Not To Use It
 

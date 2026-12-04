@@ -12,7 +12,6 @@ This rule disallows mixed spaces and tabs for indentation.
 
 Examples of **incorrect** code for this rule:
 
-<!-- eslint-disable md/no-tab -->
 ::: incorrect
 
 ```js
@@ -29,11 +28,9 @@ function main() {
 ```
 
 :::
-<!-- eslint-enable md/no-tab -->
 
 Examples of **correct** code for this rule:
 
-<!-- eslint-disable md/no-tab -->
 ::: correct
 
 ```js
@@ -45,7 +42,6 @@ function add(x, y) {
 ```
 
 :::
-<!-- eslint-enable md/no-tab -->
 
 ## Options
 
@@ -57,7 +53,6 @@ This rule has a string option.
 
 Examples of **correct** code for this rule with the `"smart-tabs"` option:
 
-<!-- eslint-disable md/no-tab -->
 ::: correct
 
 ```js
@@ -70,4 +65,3 @@ function main() {
 ```
 
 :::
-<!-- eslint-enable md/no-tab -->

@@ -26,7 +26,6 @@ const foo = <bar></bar>;
 :::
 
 A test with multiple spaces after 'correct':
-<!-- eslint-disable-next-line no-trailing-spaces -->
 :::correct  
 
 ```js
