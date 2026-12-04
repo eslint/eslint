@@ -282,7 +282,7 @@ export class SourceCode implements TextSourceCode<{
 
 	getAncestors(node: AST.Node): AST.Node[];
 
-	getDeclaredVariables(node: ESTree.Node): Scope.Variable[];
+	getDeclaredVariables(node: AST.Node): Scope.Variable[];
 
 	getNodeByRangeIndex(index: number): ESTree.Node | null;
 

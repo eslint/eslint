@@ -508,6 +508,7 @@ sourceCode.markVariableAsUsed("foo");
 sourceCode.markVariableAsUsed("foo", AST);
 
 sourceCode.getDeclaredVariables(AST); // $ExpectType Variable[]
+sourceCode.getDeclaredVariables(AST_NODE); // $ExpectType Variable[]
 
 sourceCode.getAncestors(AST); // $ExpectType Node[]
 sourceCode.getAncestors(AST_NODE); // $ExpectType Node[]
