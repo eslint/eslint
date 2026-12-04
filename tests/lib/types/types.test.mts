@@ -528,6 +528,7 @@ const scopeManager: Scope.ScopeManager = {
 	addGlobals(names) {},
 };
 
+scopeManager.acquire(AST_NODE);
 scopeManager.addGlobals(["Foo", "Bar"]);
 
 const scope = scopeManager.scopes[0];
