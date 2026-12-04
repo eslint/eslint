@@ -404,6 +404,146 @@ ruleTester.run("require-atomic-updates", rule, {
             `,
 			languageOptions: { ecmaVersion: 2026 },
 		},
+		`
+            let foo = 0;
+            async function f(stream) {
+                const start = foo;
+                for await (const { [foo]: v } of stream) {
+                    foo = start + 1;
+                }
+            }
+        `,
+		`
+            let foo = 0;
+            async function f(stream) {
+                const next = foo + 1;
+                for await (const [x = (foo + 1, foo = next)] of stream) {}
+            }
+        `,
+		`
+            let foo = 0;
+            async function f(stream) {
+                let next = 0;
+                for await (const item of stream) {
+                    if (item) {
+                        next = foo + 1;
+                        continue;
+                    }
+                    const cur = foo;
+                    foo = cur + 1;
+                }
+            }
+        `,
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    try {
+                        await using lock = acquireAsyncLock();
+                        next = foo + 1;
+                        try {
+                            throw 0;
+                        } finally {
+                            foo = next;
+                        }
+                    } catch {}
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    try {
+                        {
+                            using lock = acquireLock();
+                            next = foo + 1;
+                        }
+                        return;
+                    } catch {
+                        foo = next;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    for (await using lock = acquireAsyncLock(); cond(); ) {
+                        if (a) {
+                            next = foo + 1;
+                            continue;
+                        }
+                        foo = next;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+		},
+		{
+			code: `
+                let foo = 0;
+                await using lock = acquireAsyncLock();
+                for await (const chunk of stream) {
+                    foo = chunk;
+                }
+                function syncFn(items) {
+                    try {
+                        for (const item of items) {
+                            foo = item;
+                        }
+                    } catch {
+                        foo = 1;
+                    } finally {
+                        foo = 2;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026, sourceType: "module" },
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(cond) {
+                    let next = 0;
+                    try {
+                        if (cond) {
+                            next = foo + 1;
+                            return;
+                        }
+                    } finally {
+                        try {
+                            await using lock = acquireAsyncLock();
+                        } catch {}
+                    }
+                    foo = 1;
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+		},
+		`
+            let foo = 0;
+            async function f(cond, stream) {
+                let next = 0;
+                try {
+                    if (cond) {
+                        next = foo + 1;
+                        return;
+                    }
+                } finally {
+                    try {
+                        for await (const x of stream) {}
+                    } catch {}
+                }
+                foo = 1;
+            }
+        `,
 	],
 
 	invalid: [
@@ -957,6 +1097,242 @@ ruleTester.run("require-atomic-updates", rule, {
                         }
                     }
                     foo = next;
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    for (await using lock = acquireAsyncLock(); cond(); ) {
+                        next = foo + 1;
+                    }
+                    foo = next;
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    while (cond) {
+                        await using lock = acquireAsyncLock();
+                        next = foo + 1;
+                    }
+                    foo = next;
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(stream) {
+                    const start = foo;
+                    for await (const { v = foo } of stream) {
+                        foo = start + 1;
+                    }
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(stream) {
+                    const next = foo + 1;
+                    for await (const [x = (foo = next)] of stream) {}
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(stream) {
+                    let next = 0;
+                    for await (const item of stream) {
+                        if (item) {
+                            next = foo + 1;
+                            continue;
+                        }
+                        foo = next;
+                    }
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(items) {
+                    let next = 0;
+                    exit: {
+                        await using lock = acquireAsyncLock();
+                        for (const item of items) {
+                            next = foo + 1;
+                            break exit;
+                        }
+                    }
+                    foo = next;
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    try {
+                        await using lock = acquireAsyncLock();
+                        next = foo + 1;
+                        try {
+                            throw 0;
+                        } finally {}
+                    } catch {
+                        foo = next;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    try {
+                        {
+                            await using lock = acquireAsyncLock();
+                            next = foo + 1;
+                        }
+                        return;
+                    } catch {
+                        foo = next;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(locks) {
+                    let next = 0;
+                    for (await using lock of locks) {
+                        if (cond) {
+                            next = foo + 1;
+                            continue;
+                        }
+                        foo = next;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    try {
+                        await using lock = acquireAsyncLock();
+                        next = foo + 1;
+                        return;
+                    } catch {
+                        foo = next;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next = 0;
+                    try {
+                        doWork();
+                    } catch {
+                        {
+                            await using lock = acquireAsyncLock();
+                            next = foo + 1;
+                        }
+                        return;
+                    } finally {
+                        foo = next;
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(stream) {
+                    let next = 0;
+                    try {
+                        for await (const chunk of stream) {
+                            next = foo + 1;
+                        }
+                        return;
+                    } catch {
+                        foo = next;
+                    }
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(cond) {
+                    const start = foo;
+                    outer: {
+                        try {
+                            if (cond) {
+                                return;
+                            }
+                        } finally {
+                            inner: {
+                                try {
+                                    doWork();
+                                } catch {
+                                    for await (const x of []) {}
+                                    break outer;
+                                } finally {
+                                    break inner;
+                                }
+                            }
+                        }
+                        foo = start + 1;
+                    }
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    const start = foo;
+                    for await (const chunk of () => {}) {
+                        foo = start + 1;
+                        return;
+                    }
                 }
             `,
 			errors: [VARIABLE_ERROR],
