@@ -549,6 +549,28 @@ ruleTester.run("no-useless-escape", rule, {
 			],
 		},
 		{
+			code: String.raw`/\𐐨/`,
+			errors: [
+				{
+					message: "Unnecessary escape character: \\𐐨.",
+					line: 1,
+					column: 2,
+					endLine: 1,
+					endColumn: 3,
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: "/𐐨/",
+						},
+						{
+							messageId: "escapeBackslash",
+							output: String.raw`/\\𐐨/`,
+						},
+					],
+				},
+			],
+		},
+		{
 			code: 'var foo = "\\\'";',
 			errors: [
 				{
