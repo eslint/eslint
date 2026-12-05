@@ -103,9 +103,8 @@ export namespace AST {
 		loc: SourceLocation;
 	}
 
-	type Comment = Omit<ESTree.Comment, "type"> & {
-		type: ESTree.Comment["type"] | "Shebang";
-	};
+	type Comment =
+		ESTree.Comment | (Omit<ESTree.Comment, "type"> & { type: "Shebang" });
 
 	interface SourceLocation {
 		start: ESTree.Position;

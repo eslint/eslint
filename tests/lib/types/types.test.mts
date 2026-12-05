@@ -198,6 +198,12 @@ sourceCode.getLines();
 sourceCode.getAllComments();
 sourceCode.getAllComments().filter(comment => comment.type !== "Shebang");
 
+for (const comment of sourceCode.getAllComments()) {
+	if (comment.type === "Line") {
+		comment satisfies Comment;
+	}
+}
+
 sourceCode.getNodeByRangeIndex(0);
 sourceCode.getNodeByRangeIndex(0) satisfies AST.Node | null;
 
