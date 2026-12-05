@@ -382,7 +382,7 @@ export namespace SourceCode {
 
 	interface UnaryNodeCursorWithSkipOptions {
 		<T extends AST.Token>(
-			node: ESTree.Node,
+			node: AST.Node,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -391,18 +391,18 @@ export namespace SourceCode {
 						skip?: number | undefined;
 				  },
 		): T | null;
-		<T extends AST.Token | ESTree.Comment>(
-			node: ESTree.Node,
+		<T extends AST.Token | AST.Comment>(
+			node: AST.Node,
 			options: {
 				filter: (
-					tokenOrComment: AST.Token | ESTree.Comment,
+					tokenOrComment: AST.Token | AST.Comment,
 				) => tokenOrComment is T;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
 		): T | null;
 		(
-			node: ESTree.Node,
+			node: AST.Node,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -413,15 +413,14 @@ export namespace SourceCode {
 				| number,
 		): AST.Token | null;
 		(
-			node: ESTree.Node,
+			node: AST.Node,
 			options: {
 				filter?:
-					| ((token: AST.Token | ESTree.Comment) => boolean)
-					| undefined;
+					((token: AST.Token | AST.Comment) => boolean) | undefined;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
-		): AST.Token | ESTree.Comment | null;
+		): AST.Token | AST.Comment | null;
 	}
 
 	interface UnaryNodeCursorWithCountOptions {

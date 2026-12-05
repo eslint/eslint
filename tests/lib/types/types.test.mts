@@ -242,6 +242,14 @@ sourceCode.getFirstToken(AST, { // $ExpectType (Token & { type: "Identifier"; })
 	skip: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
 });
+sourceCode.getFirstToken(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstToken(AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getFirstTokens(AST); // $ExpectType Token[]
 sourceCode.getFirstTokens(AST, 0); // $ExpectType Token[]
