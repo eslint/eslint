@@ -540,12 +540,61 @@ ruleTester.run("no-use-before-define", rule, {
 		{
 			// the generator body isn't evaluated, so `a` is already initialized
 			code: "const a = (function* () { a; })();",
+			options: [{ ignoreSelfReferentialInitializers: true }],
 			languageOptions: { ecmaVersion: 2022 },
 		},
 		{
 			// the async body is not evaluated during the initialization
 			code: "const a = (async () => { a; })();",
+			options: [{ ignoreSelfReferentialInitializers: true }],
 			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "const a = test((t) => { console.log(`foo: ${a}`); return t; });",
+			options: [{ ignoreSelfReferentialInitializers: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = (() => a)();",
+			options: [{ ignoreSelfReferentialInitializers: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const foo = 'bar'; const a = (() => b)();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = await (async () => a)();",
+			options: [{ ignoreSelfReferentialInitializers: true }],
+			languageOptions: {
+				ecmaVersion: 2023,
+			},
+		},
+		{
+			code: "const a = array.map(x => a.length);",
+			options: [{ ignoreSelfReferentialInitializers: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype.foo();",
+			options: [{ ignoreSelfReferentialInitializers: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { foo() { return C; } bar() {} }.prototype.bar();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
 		},
 	],
 	invalid: [
@@ -1808,12 +1857,9 @@ ruleTester.run("no-use-before-define", rule, {
 				},
 			],
 		},
-
-		// IIFE bodies run in the enclosing execution context
 		{
-			code: "(() => { a; })(); let a;",
-			options: [{ variables: false }],
-			languageOptions: { ecmaVersion: 2022 },
+			code: "const a = test((t) => { console.log(`foo: ${a}`); return t; });",
+			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
 					messageId: "usedBeforeDefined",
@@ -1822,9 +1868,8 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
-			code: "(function () { a; })(); let a;",
-			options: [{ variables: false }],
-			languageOptions: { ecmaVersion: 2022 },
+			code: "const a = test(arr, (t) => { console.log(`foo: ${a}`); return t; });",
+			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
 					messageId: "usedBeforeDefined",
@@ -1833,9 +1878,8 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
-			code: "(function f() { a; })(); let a;",
-			options: [{ variables: false }],
-			languageOptions: { ecmaVersion: 2022 },
+			code: "const a = test(function (t) { console.log(`foo: ${a}`); return t; });",
+			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
 					messageId: "usedBeforeDefined",
@@ -1844,9 +1888,8 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
-			code: "(() => { (() => { a; })(); })(); let a;",
-			options: [{ variables: false }],
-			languageOptions: { ecmaVersion: 2022 },
+			code: "const a = (() => a)();",
+			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
 					messageId: "usedBeforeDefined",
@@ -1855,36 +1898,32 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
-			code: "(() => { new C(); })(); class C {}",
-			options: [{ classes: false }],
-			languageOptions: { ecmaVersion: 2022 },
+			code: "const a = await (async () => a)();",
+			languageOptions: { ecmaVersion: 2023 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = array.map(x => a.length);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype.foo();",
+			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
 					messageId: "usedBeforeDefined",
 					data: { name: "C" },
-				},
-			],
-		},
-		{
-			code: "(() => { a; })?.(); let a;",
-			options: [{ variables: false }],
-			languageOptions: { ecmaVersion: 2022 },
-			errors: [
-				{
-					messageId: "usedBeforeDefined",
-					data: { name: "a" },
-				},
-			],
-		},
-
-		// IIFEs in an initializer are evaluated during the initialization
-		{
-			code: "const a = (() => a)();",
-			languageOptions: { ecmaVersion: 2022 },
-			errors: [
-				{
-					messageId: "usedBeforeDefined",
-					data: { name: "a" },
 				},
 			],
 		},
