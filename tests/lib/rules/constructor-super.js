@@ -154,6 +154,9 @@ ruleTester.run("constructor-super", rule, {
                 }
             }
         `,
+		"class A extends B { constructor(handler) { return new Proxy(super(), handler); } }",
+		"class A extends B { constructor() { try { return {}; } finally { super(); } } }",
+		"class A extends B { constructor() { try { return {}; } finally {} } }",
 	],
 	invalid: [
 		// inherit from non constructors.
@@ -541,6 +544,30 @@ ruleTester.run("constructor-super", rule, {
 			errors: [
 				{
 					messageId: "missingSome",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { return super(super()); } }",
+			errors: [
+				{
+					messageId: "duplicate",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { try { return {}; } finally { super(); super(); } } }",
+			errors: [
+				{
+					messageId: "duplicate",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { try { return super(); } finally { super(); } } }",
+			errors: [
+				{
+					messageId: "duplicate",
 				},
 			],
 		},
