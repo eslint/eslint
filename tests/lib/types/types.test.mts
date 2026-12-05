@@ -49,6 +49,7 @@ import { Linter as ESLinter } from "eslint/universal";
 import { builtinRules, shouldUseFlatConfig } from "eslint/use-at-your-own-risk";
 import type {
 	Comment,
+	Node as ESTreeNode,
 	PrivateIdentifier,
 	PropertyDefinition,
 	StaticBlock,
@@ -103,6 +104,7 @@ const AST: AST.Program = {
 } satisfies AST.Node;
 
 declare const AST_NODE: AST.Node;
+declare const ESTREE_NODE: ESTreeNode;
 
 // #region SourceCode
 
@@ -573,6 +575,7 @@ sourceCode.getDeclaredVariables(AST_NODE); // $ExpectType Variable[]
 
 sourceCode.getAncestors(AST); // $ExpectType Node[]
 sourceCode.getAncestors(AST_NODE); // $ExpectType Node[]
+sourceCode.getAncestors(ESTREE_NODE); // $ExpectType Node[]
 
 // #endregion
 

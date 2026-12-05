@@ -134,9 +134,9 @@ export namespace Scope {
 		scopes: Scope[];
 		globalScope: Scope | null;
 
-		acquire(node: AST.Node, inner?: boolean): Scope | null;
+		acquire(node: ESTree.Node | AST.Node, inner?: boolean): Scope | null;
 
-		getDeclaredVariables(node: AST.Node): Variable[];
+		getDeclaredVariables(node: ESTree.Node | AST.Node): Variable[];
 
 		addGlobals(names: ReadonlyArray<string>): void;
 	}
@@ -247,7 +247,7 @@ export namespace Scope {
 export class SourceCode implements TextSourceCode<{
 	LangOptions: Linter.LanguageOptions;
 	RootNode: AST.Program;
-	SyntaxElementWithLoc: AST.Token | AST.Node | AST.Comment;
+	SyntaxElementWithLoc: AST.Token | ESTree.Node | AST.Node | AST.Comment;
 	// Uses `ESTree.Comment` instead of `AST.Comment` because `getInlineConfigNodes()`
 	// explicitly excludes shebang comments, which cannot be configuration directives.
 	ConfigNode: ESTree.Comment;
@@ -266,12 +266,14 @@ export class SourceCode implements TextSourceCode<{
 	static splitLines(text: string): string[];
 
 	getLoc(
-		syntaxElement: AST.Token | AST.Node | AST.Comment,
+		syntaxElement: AST.Token | ESTree.Node | AST.Node | AST.Comment,
 	): ESTree.SourceLocation;
-	getRange(syntaxElement: AST.Token | AST.Node | AST.Comment): SourceRange;
+	getRange(
+		syntaxElement: AST.Token | ESTree.Node | AST.Node | AST.Comment,
+	): SourceRange;
 
 	getText(
-		node?: AST.Node | AST.Token | AST.Comment,
+		node?: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 		beforeCount?: number,
 		afterCount?: number,
 	): string;
@@ -280,9 +282,9 @@ export class SourceCode implements TextSourceCode<{
 
 	getAllComments(): AST.Comment[];
 
-	getAncestors(node: AST.Node): AST.Node[];
+	getAncestors(node: ESTree.Node | AST.Node): AST.Node[];
 
-	getDeclaredVariables(node: AST.Node): Scope.Variable[];
+	getDeclaredVariables(node: ESTree.Node | AST.Node): Scope.Variable[];
 
 	getNodeByRangeIndex(index: number): AST.Node | null;
 
@@ -329,37 +331,37 @@ export class SourceCode implements TextSourceCode<{
 	getTokensBetween: SourceCode.BinaryCursorWithCountOptions;
 
 	getTokens: ((
-		node: AST.Node,
+		node: ESTree.Node | AST.Node,
 		beforeCount?: number,
 		afterCount?: number,
 	) => AST.Token[]) &
 		SourceCode.UnaryNodeCursorWithCountOptions;
 
 	commentsExistBetween(
-		left: AST.Node | AST.Token | AST.Comment,
-		right: AST.Node | AST.Token | AST.Comment,
+		left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+		right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 	): boolean;
 
 	getCommentsBefore(
-		nodeOrToken: AST.Node | AST.Token | AST.Comment,
+		nodeOrToken: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 	): AST.Comment[];
 
 	getCommentsAfter(
-		nodeOrToken: AST.Node | AST.Token | AST.Comment,
+		nodeOrToken: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 	): AST.Comment[];
 
-	getCommentsInside(node: AST.Node): AST.Comment[];
+	getCommentsInside(node: ESTree.Node | AST.Node): AST.Comment[];
 
-	getScope(node: AST.Node): Scope.Scope;
+	getScope(node: ESTree.Node | AST.Node): Scope.Scope;
 
 	isSpaceBetween(
-		first: AST.Node | AST.Token | AST.Comment,
-		second: AST.Node | AST.Token | AST.Comment,
+		first: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+		second: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 	): boolean;
 
 	isGlobalReference(node: ESTree.Identifier): boolean;
 
-	markVariableAsUsed(name: string, refNode?: AST.Node): boolean;
+	markVariableAsUsed(name: string, refNode?: ESTree.Node | AST.Node): boolean;
 
 	traverse(): Iterable<TraversalStep>;
 }
@@ -382,7 +384,7 @@ export namespace SourceCode {
 
 	interface UnaryNodeCursorWithSkipOptions {
 		<T extends AST.Token>(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -392,7 +394,7 @@ export namespace SourceCode {
 				  },
 		): T | null;
 		<T extends AST.Token | AST.Comment>(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options: {
 				filter: (
 					tokenOrComment: AST.Token | AST.Comment,
@@ -402,7 +404,7 @@ export namespace SourceCode {
 			},
 		): T | null;
 		(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -413,7 +415,7 @@ export namespace SourceCode {
 				| number,
 		): AST.Token | null;
 		(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options: {
 				filter?:
 					((token: AST.Token | AST.Comment) => boolean) | undefined;
@@ -425,7 +427,7 @@ export namespace SourceCode {
 
 	interface UnaryNodeCursorWithCountOptions {
 		<T extends AST.Token>(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -435,7 +437,7 @@ export namespace SourceCode {
 				  },
 		): T[];
 		<T extends AST.Token | AST.Comment>(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options: {
 				filter: (
 					tokenOrComment: AST.Token | AST.Comment,
@@ -445,7 +447,7 @@ export namespace SourceCode {
 			},
 		): T[];
 		(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -456,7 +458,7 @@ export namespace SourceCode {
 				| number,
 		): AST.Token[];
 		(
-			node: AST.Node,
+			node: ESTree.Node | AST.Node,
 			options: {
 				filter?:
 					((token: AST.Token | AST.Comment) => boolean) | undefined;
@@ -468,7 +470,7 @@ export namespace SourceCode {
 
 	interface UnaryCursorWithSkipOptions {
 		<T extends AST.Token>(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -478,7 +480,7 @@ export namespace SourceCode {
 				  },
 		): T | null;
 		<T extends AST.Token | AST.Comment>(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter: (
 					tokenOrComment: AST.Token | AST.Comment,
@@ -488,7 +490,7 @@ export namespace SourceCode {
 			},
 		): T | null;
 		(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -499,7 +501,7 @@ export namespace SourceCode {
 				| number,
 		): AST.Token | null;
 		(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter?:
 					((token: AST.Token | AST.Comment) => boolean) | undefined;
@@ -511,7 +513,7 @@ export namespace SourceCode {
 
 	interface UnaryCursorWithCountOptions {
 		<T extends AST.Token>(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -521,7 +523,7 @@ export namespace SourceCode {
 				  },
 		): T[];
 		<T extends AST.Token | AST.Comment>(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter: (
 					tokenOrComment: AST.Token | AST.Comment,
@@ -531,7 +533,7 @@ export namespace SourceCode {
 			},
 		): T[];
 		(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -542,7 +544,7 @@ export namespace SourceCode {
 				| number,
 		): AST.Token[];
 		(
-			node: AST.Node | AST.Token | AST.Comment,
+			node: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter?:
 					((token: AST.Token | AST.Comment) => boolean) | undefined;
@@ -554,8 +556,8 @@ export namespace SourceCode {
 
 	interface BinaryCursorWithSkipOptions {
 		<T extends AST.Token>(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -565,8 +567,8 @@ export namespace SourceCode {
 				  },
 		): T | null;
 		<T extends AST.Token | AST.Comment>(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter: (
 					tokenOrComment: AST.Token | AST.Comment,
@@ -576,8 +578,8 @@ export namespace SourceCode {
 			},
 		): T | null;
 		(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -588,8 +590,8 @@ export namespace SourceCode {
 				| number,
 		): AST.Token | null;
 		(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter?:
 					((token: AST.Token | AST.Comment) => boolean) | undefined;
@@ -601,8 +603,8 @@ export namespace SourceCode {
 
 	interface BinaryCursorWithCountOptions {
 		<T extends AST.Token>(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -612,8 +614,8 @@ export namespace SourceCode {
 				  },
 		): T[];
 		<T extends AST.Token | AST.Comment>(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter: (
 					tokenOrComment: AST.Token | AST.Comment,
@@ -623,8 +625,8 @@ export namespace SourceCode {
 			},
 		): T[];
 		(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -635,8 +637,8 @@ export namespace SourceCode {
 				| number,
 		): AST.Token[];
 		(
-			left: AST.Node | AST.Token | AST.Comment,
-			right: AST.Node | AST.Token | AST.Comment,
+			left: ESTree.Node | AST.Node | AST.Token | AST.Comment,
+			right: ESTree.Node | AST.Node | AST.Token | AST.Comment,
 			options: {
 				filter?:
 					((token: AST.Token | AST.Comment) => boolean) | undefined;
@@ -798,7 +800,9 @@ export namespace Rule {
 	type ReportDescriptorMessage = ViolationMessage;
 	type ReportDescriptorLocation = ViolationLocation<JSSyntaxElement>;
 
-	type RuleFixer = RuleTextEditor<AST.Node | AST.Token | AST.Comment>;
+	type RuleFixer = RuleTextEditor<
+		ESTree.Node | AST.Node | AST.Token | AST.Comment
+	>;
 	type Fix = RuleTextEdit;
 }
 
