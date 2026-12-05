@@ -47,7 +47,6 @@ import {
 import type { ESLintRules } from "eslint/rules";
 import { Linter as ESLinter } from "eslint/universal";
 import { builtinRules, shouldUseFlatConfig } from "eslint/use-at-your-own-risk";
-import type { ScopeManager } from "eslint-scope";
 import type {
 	Comment,
 	Node as ESTreeNode,
@@ -155,12 +154,6 @@ sourceCode = new SourceCode({
 	},
 });
 sourceCode = new SourceCode({ text: SOURCE, ast: AST, scopeManager: null });
-declare const externalScopeManager: ScopeManager;
-sourceCode = new SourceCode({
-	text: SOURCE,
-	ast: AST,
-	scopeManager: externalScopeManager,
-});
 sourceCode = new SourceCode({
 	text: SOURCE,
 	ast: AST,
@@ -619,6 +612,15 @@ scopeManager.getDeclaredVariables(AST_NODE);
 scopeManager.addGlobals(["Foo", "Bar"]);
 
 const scope = scopeManager.scopes[0];
+
+sourceCode = new SourceCode({
+	text: SOURCE,
+	ast: AST,
+	scopeManager: {
+		...scopeManager,
+		scopes: [{ ...scope, block: ESTREE_NODE }],
+	},
+});
 
 AST_NODE satisfies typeof scope.block;
 scope.implicit;
