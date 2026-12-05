@@ -277,6 +277,14 @@ sourceCode.getFirstTokens(AST, { // $ExpectType (Token & { type: "Identifier"; }
 	count: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
 });
+sourceCode.getFirstTokens(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstTokens(AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getLastToken(AST);
 sourceCode.getLastToken(AST, 0);
@@ -330,6 +338,14 @@ sourceCode.getTokenBefore(AST, {
 });
 sourceCode.getTokenBefore(TOKEN, 0);
 sourceCode.getTokenBefore(COMMENT, 0);
+sourceCode.getTokenBefore(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getTokenBefore(SHEBANG, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getTokensBefore(AST);
 sourceCode.getTokensBefore(AST, 0);
@@ -349,6 +365,14 @@ sourceCode.getTokensBefore(AST, {
 });
 sourceCode.getTokensBefore(TOKEN, 0);
 sourceCode.getTokensBefore(COMMENT, 0);
+sourceCode.getTokensBefore(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getTokensBefore(SHEBANG, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getTokenAfter(AST);
 sourceCode.getTokenAfter(AST, 0);
@@ -414,6 +438,14 @@ sourceCode.getFirstTokenBetween(AST, AST, { // $ExpectType (Token & { type: "Ide
 	skip: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
 });
+sourceCode.getFirstTokenBetween(AST_NODE, SHEBANG, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstTokenBetween(SHEBANG, AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getFirstTokensBetween(AST, AST); // $ExpectType Token[]
 sourceCode.getFirstTokensBetween(AST, AST, 0);
@@ -439,6 +471,14 @@ sourceCode.getFirstTokensBetween(AST, AST, { // $ExpectType (Token & { type: "Id
 	includeComments: true,
 	count: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
+});
+sourceCode.getFirstTokensBetween(AST_NODE, SHEBANG, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstTokensBetween(SHEBANG, AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
 });
 
 sourceCode.getLastTokenBetween(AST, AST);
