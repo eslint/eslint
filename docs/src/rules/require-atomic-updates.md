@@ -49,7 +49,7 @@ This rule aims to report assignments to variables or properties in cases where t
 This rule reports an assignment to a variable when it detects the following execution flow in a generator or async function:
 
 1. The variable is read.
-2. A `yield` or `await` pauses the function.
+2. A `yield` or `await` (including `for await...of` loops and `await using` declarations) pauses the function.
 3. After the function is resumed, a value is assigned to the variable from step 1.
 
 The assignment in step 3 is reported because it may be incorrectly resolved because the value of the variable from step 1 may have changed between steps 2 and 3. In particular, if the variable can be accessed from other execution contexts (for example, if it is not a local variable and therefore other functions can change it), the value of the variable may have changed elsewhere while the function was paused in step 2.
@@ -84,6 +84,23 @@ async function qux() {
     if (!result) {
         result = await initialize();
     }
+}
+
+async function quux(stream) {
+    const start = result;
+    for await (const chunk of stream) {
+        processChunk(chunk);
+    }
+    result = start + 1;
+}
+
+async function corge() {
+    let next;
+    {
+        await using lock = acquireAsyncLock();
+        next = result + 1;
+    }
+    result = next;
 }
 
 function* generator() {
@@ -125,6 +142,19 @@ async function quux() {
     localVariable += await something;
 }
 
+async function corge(stream) {
+    for await (const chunk of stream) {
+        result = result + chunk;
+    }
+}
+
+async function grault() {
+    {
+        await using lock = acquireAsyncLock();
+        result = result + 1;
+    }
+}
+
 function* generator() {
     result = (yield) + result;
 }
@@ -137,7 +167,7 @@ function* generator() {
 This rule reports an assignment to a property through a variable when it detects the following execution flow in a generator or async function:
 
 1. The variable or object property is read.
-2. A `yield` or `await` pauses the function.
+2. A `yield` or `await` (including `for await...of` loops and `await using` declarations) pauses the function.
 3. After the function is resumed, a value is assigned to a property.
 
 This logic is similar to the logic for variables, but stricter because the property in step 3 doesn't have to be the same as the property in step 1. It is assumed that the flow depends on the state of the object as a whole.
