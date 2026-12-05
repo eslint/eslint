@@ -340,13 +340,17 @@ export class SourceCode implements TextSourceCode<{
 		right: AST.Node | AST.Token | AST.Comment,
 	): boolean;
 
-	getCommentsBefore(nodeOrToken: ESTree.Node | AST.Token): ESTree.Comment[];
+	getCommentsBefore(
+		nodeOrToken: AST.Node | AST.Token | AST.Comment,
+	): AST.Comment[];
 
-	getCommentsAfter(nodeOrToken: ESTree.Node | AST.Token): ESTree.Comment[];
+	getCommentsAfter(
+		nodeOrToken: AST.Node | AST.Token | AST.Comment,
+	): AST.Comment[];
 
-	getCommentsInside(node: ESTree.Node): ESTree.Comment[];
+	getCommentsInside(node: AST.Node): AST.Comment[];
 
-	getScope(node: ESTree.Node): Scope.Scope;
+	getScope(node: AST.Node): Scope.Scope;
 
 	isSpaceBetween(
 		first: ESTree.Node | AST.Token,

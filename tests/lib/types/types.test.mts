@@ -500,12 +500,19 @@ sourceCode.commentsExistBetween(COMMENT, COMMENT);
 sourceCode.commentsExistBetween(SHEBANG, SHEBANG);
 
 sourceCode.getCommentsBefore(AST);
+sourceCode.getCommentsBefore(AST_NODE).includes(SHEBANG);
 sourceCode.getCommentsBefore(TOKEN);
+sourceCode.getCommentsBefore(SHEBANG);
 
 sourceCode.getCommentsAfter(AST);
+sourceCode.getCommentsAfter(AST_NODE).includes(SHEBANG);
 sourceCode.getCommentsAfter(TOKEN);
+sourceCode.getCommentsAfter(SHEBANG);
 
 sourceCode.getCommentsInside(AST);
+sourceCode.getCommentsInside(AST_NODE).includes(SHEBANG);
+
+sourceCode.getScope(AST_NODE);
 
 sourceCode.markVariableAsUsed("foo");
 sourceCode.markVariableAsUsed("foo", AST);
