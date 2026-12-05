@@ -31,6 +31,9 @@ ruleTester.run("no-proto", rule, {
 			code: "class C { #__proto__; foo() { this.#__proto__; } }",
 			languageOptions: { ecmaVersion: 2022 },
 		},
+		"const a = { __proto__: test };",
+		"const { a: __proto__ } = test;",
+		"const { [__proto__]: a } = test;",
 	],
 	invalid: [
 		{
@@ -80,6 +83,78 @@ ruleTester.run("no-proto", rule, {
 					column: 1,
 					endLine: 1,
 					endColumn: 18,
+				},
+			],
+		},
+		{
+			code: "const { __proto__ } = test;",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 9,
+					endLine: 1,
+					endColumn: 18,
+				},
+			],
+		},
+		{
+			code: "const { __proto__: a } = test;",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 9,
+					endLine: 1,
+					endColumn: 18,
+				},
+			],
+		},
+		{
+			code: "const { '__proto__': a } = test;",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 9,
+					endLine: 1,
+					endColumn: 20,
+				},
+			],
+		},
+		{
+			code: "const { [`__proto__`]: a } = test;",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 10,
+					endLine: 1,
+					endColumn: 21,
+				},
+			],
+		},
+		{
+			code: "({ __proto__: a } = test);",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 4,
+					endLine: 1,
+					endColumn: 13,
+				},
+			],
+		},
+		{
+			code: "function foo({ __proto__ }) {}",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 16,
+					endLine: 1,
+					endColumn: 25,
 				},
 			],
 		},
