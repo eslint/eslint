@@ -494,8 +494,10 @@ sourceCode.getTokens(AST, { // $ExpectType (Token & { type: "Identifier"; })[]
 });
 
 sourceCode.commentsExistBetween(AST, AST);
+sourceCode.commentsExistBetween(AST_NODE, AST_NODE);
 sourceCode.commentsExistBetween(TOKEN, TOKEN);
 sourceCode.commentsExistBetween(COMMENT, COMMENT);
+sourceCode.commentsExistBetween(SHEBANG, SHEBANG);
 
 sourceCode.getCommentsBefore(AST);
 sourceCode.getCommentsBefore(TOKEN);

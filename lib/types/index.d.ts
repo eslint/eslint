@@ -336,8 +336,8 @@ export class SourceCode implements TextSourceCode<{
 		SourceCode.UnaryNodeCursorWithCountOptions;
 
 	commentsExistBetween(
-		left: ESTree.Node | AST.Token | ESTree.Comment,
-		right: ESTree.Node | AST.Token | ESTree.Comment,
+		left: AST.Node | AST.Token | AST.Comment,
+		right: AST.Node | AST.Token | AST.Comment,
 	): boolean;
 
 	getCommentsBefore(nodeOrToken: ESTree.Node | AST.Token): ESTree.Comment[];
