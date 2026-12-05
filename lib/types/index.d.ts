@@ -104,7 +104,12 @@ export namespace AST {
 	}
 
 	type Comment =
-		ESTree.Comment | (Omit<ESTree.Comment, "type"> & { type: "Shebang" });
+		| ESTree.Comment
+		| (Omit<ESTree.Comment, "type"> & {
+				type: "Shebang";
+				loc: SourceLocation;
+				range: Range;
+		  });
 
 	interface SourceLocation {
 		start: ESTree.Position;
@@ -158,7 +163,7 @@ export namespace Scope {
 		upper: Scope | null;
 		childScopes: Scope[];
 		variableScope: Scope;
-		block: AST.Node;
+		block: ESTree.Node | AST.Node;
 		variables: Variable[];
 		set: Map<string, Variable>;
 		references: Reference[];

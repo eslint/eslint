@@ -47,6 +47,7 @@ import {
 import type { ESLintRules } from "eslint/rules";
 import { Linter as ESLinter } from "eslint/universal";
 import { builtinRules, shouldUseFlatConfig } from "eslint/use-at-your-own-risk";
+import type { ScopeManager } from "eslint-scope";
 import type {
 	Comment,
 	Node as ESTreeNode,
@@ -87,6 +88,10 @@ const COMMENT: Comment = {
 const SHEBANG: AST.Comment = {
 	type: "Shebang",
 	value: "/usr/bin/env node",
+	loc: {
+		start: { line: 1, column: 0 },
+		end: { line: 1, column: 19 },
+	},
 	range: [0, 19],
 };
 
@@ -150,6 +155,12 @@ sourceCode = new SourceCode({
 	},
 });
 sourceCode = new SourceCode({ text: SOURCE, ast: AST, scopeManager: null });
+declare const externalScopeManager: ScopeManager;
+sourceCode = new SourceCode({
+	text: SOURCE,
+	ast: AST,
+	scopeManager: externalScopeManager,
+});
 sourceCode = new SourceCode({
 	text: SOURCE,
 	ast: AST,
@@ -201,6 +212,10 @@ sourceCode.getAllComments().filter(comment => comment.type !== "Shebang");
 for (const comment of sourceCode.getAllComments()) {
 	if (comment.type === "Line") {
 		comment satisfies Comment;
+	}
+	if (comment.type === "Shebang") {
+		comment.range satisfies AST.Range;
+		comment.loc satisfies AST.SourceLocation;
 	}
 }
 
@@ -605,7 +620,7 @@ scopeManager.addGlobals(["Foo", "Bar"]);
 
 const scope = scopeManager.scopes[0];
 
-scope.block satisfies AST.Node;
+AST_NODE satisfies typeof scope.block;
 scope.implicit;
 scope.implicit?.variables;
 scope.implicit?.set;
