@@ -1226,8 +1226,10 @@ type DeprecatedRuleContextKeys =
 				node.type; // $ExpectType "CallExpression"
 			},
 			"*"(node: Rule.Node) {
+				node.type satisfies Rule.NodeTypes;
 				if (node.type === "Program") {
 					node.parent; // $ExpectType null
+					node.comments.includes(SHEBANG);
 				} else {
 					node.parent; // $ExpectType Node
 				}

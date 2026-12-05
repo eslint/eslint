@@ -667,7 +667,7 @@ export namespace Rule {
 		create(context: RuleContext): RuleListener;
 	}
 
-	type NodeTypes = ESTree.Node["type"];
+	type NodeTypes = AST.Node["type"];
 
 	interface NodeListener extends CustomRuleVisitorWithExit<
 		{
@@ -685,7 +685,7 @@ export namespace Rule {
 
 	type Node =
 		| (AST.Program & { parent: null })
-		| (Exclude<ESTree.Node, ESTree.Program> & NodeParentExtension);
+		| (Exclude<AST.Node, AST.Program> & NodeParentExtension);
 
 	interface RuleListener extends NodeListener {
 		onCodePathStart?(codePath: CodePath, node: Node): void;
