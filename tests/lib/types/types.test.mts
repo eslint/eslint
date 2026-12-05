@@ -49,6 +49,7 @@ import { Linter as ESLinter } from "eslint/universal";
 import { builtinRules, shouldUseFlatConfig } from "eslint/use-at-your-own-risk";
 import type {
 	Comment,
+	Node as ESTreeNode,
 	PrivateIdentifier,
 	PropertyDefinition,
 	StaticBlock,
@@ -62,19 +63,6 @@ import type {
 } from "@eslint/core";
 
 const SOURCE = `var foo = bar;`;
-
-const AST: AST.Program = {
-	type: "Program",
-	sourceType: "module",
-	body: [],
-	comments: [],
-	tokens: [],
-	loc: {
-		start: { line: 0, column: 0 },
-		end: { line: 0, column: 0 },
-	},
-	range: [0, 0],
-};
 
 const TOKEN: AST.Token = {
 	type: "Identifier",
@@ -95,6 +83,32 @@ const COMMENT: Comment = {
 	},
 	range: [0, 0],
 };
+
+const SHEBANG: AST.Comment = {
+	type: "Shebang",
+	value: "/usr/bin/env node",
+	loc: {
+		start: { line: 1, column: 0 },
+		end: { line: 1, column: 19 },
+	},
+	range: [0, 19],
+};
+
+const AST: AST.Program = {
+	type: "Program",
+	sourceType: "module",
+	body: [],
+	comments: [SHEBANG, COMMENT, { type: "Line", value: "foo" }],
+	tokens: [],
+	loc: {
+		start: { line: 0, column: 0 },
+		end: { line: 0, column: 0 },
+	},
+	range: [0, 0],
+} satisfies AST.Node;
+
+declare const AST_NODE: AST.Node;
+declare const ESTREE_NODE: ESTreeNode;
 
 // #region SourceCode
 
@@ -161,18 +175,24 @@ SourceCode.splitLines(SOURCE);
 
 sourceCode.getText();
 sourceCode.getText(AST);
+sourceCode.getText(AST_NODE);
 sourceCode.getText(TOKEN);
 sourceCode.getText(COMMENT);
+sourceCode.getText(SHEBANG);
 sourceCode.getText(AST, 0);
 sourceCode.getText(AST, 0, 0);
 
 sourceCode.getLoc(AST);
+sourceCode.getLoc(AST_NODE);
 sourceCode.getLoc(TOKEN);
 sourceCode.getLoc(COMMENT);
+sourceCode.getLoc(SHEBANG);
 
 sourceCode.getRange(AST);
+sourceCode.getRange(AST_NODE);
 sourceCode.getRange(TOKEN);
 sourceCode.getRange(COMMENT);
+sourceCode.getRange(SHEBANG);
 
 // @ts-expect-error SourceCode does not have a `getParent` method
 findParent(AST, sourceCode.getParent);
@@ -180,14 +200,26 @@ findParent(AST, sourceCode.getParent);
 sourceCode.getLines();
 
 sourceCode.getAllComments();
+sourceCode.getAllComments().filter(comment => comment.type !== "Shebang");
+
+for (const comment of sourceCode.getAllComments()) {
+	if (comment.type === "Line") {
+		comment satisfies Comment;
+	}
+	if (comment.type === "Shebang") {
+		comment.range satisfies AST.Range;
+		comment.loc satisfies AST.SourceLocation;
+	}
+}
 
 sourceCode.getNodeByRangeIndex(0);
-
-sourceCode.getNodeByRangeIndex(0);
+sourceCode.getNodeByRangeIndex(0) satisfies AST.Node | null;
 
 sourceCode.isSpaceBetween(TOKEN, TOKEN);
 sourceCode.isSpaceBetween(AST, TOKEN);
 sourceCode.isSpaceBetween(TOKEN, AST);
+sourceCode.isSpaceBetween(AST_NODE, SHEBANG);
+sourceCode.isSpaceBetween(SHEBANG, AST_NODE);
 
 const loc = sourceCode.getLocFromIndex(0);
 loc.line; // $ExpectType number
@@ -196,7 +228,8 @@ loc.column; // $ExpectType number
 sourceCode.getIndexFromLoc({ line: 0, column: 0 });
 
 sourceCode.getTokenByRangeStart(0); // $ExpectType Token | null
-sourceCode.getTokenByRangeStart(0, { includeComments: true }); // $ExpectType Comment | Token | null
+sourceCode.getTokenByRangeStart(0, { includeComments: true }) satisfies
+	AST.Comment | AST.Token | null; // $ExpectType Comment | Token | null
 sourceCode.getTokenByRangeStart(0, { includeComments: false }); // $ExpectType Token | null
 sourceCode.getTokenByRangeStart(0, { includeComments: false as boolean }); // $ExpectType Comment | Token | null
 
@@ -225,6 +258,14 @@ sourceCode.getFirstToken(AST, { // $ExpectType (Token & { type: "Identifier"; })
 	skip: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
 });
+sourceCode.getFirstToken(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstToken(AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getFirstTokens(AST); // $ExpectType Token[]
 sourceCode.getFirstTokens(AST, 0); // $ExpectType Token[]
@@ -251,6 +292,14 @@ sourceCode.getFirstTokens(AST, { // $ExpectType (Token & { type: "Identifier"; }
 	includeComments: true,
 	count: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
+});
+sourceCode.getFirstTokens(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstTokens(AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
 });
 
 sourceCode.getLastToken(AST);
@@ -305,6 +354,14 @@ sourceCode.getTokenBefore(AST, {
 });
 sourceCode.getTokenBefore(TOKEN, 0);
 sourceCode.getTokenBefore(COMMENT, 0);
+sourceCode.getTokenBefore(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getTokenBefore(SHEBANG, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getTokensBefore(AST);
 sourceCode.getTokensBefore(AST, 0);
@@ -324,6 +381,14 @@ sourceCode.getTokensBefore(AST, {
 });
 sourceCode.getTokensBefore(TOKEN, 0);
 sourceCode.getTokensBefore(COMMENT, 0);
+sourceCode.getTokensBefore(AST_NODE, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getTokensBefore(SHEBANG, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getTokenAfter(AST);
 sourceCode.getTokenAfter(AST, 0);
@@ -389,6 +454,14 @@ sourceCode.getFirstTokenBetween(AST, AST, { // $ExpectType (Token & { type: "Ide
 	skip: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
 });
+sourceCode.getFirstTokenBetween(AST_NODE, SHEBANG, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstTokenBetween(SHEBANG, AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
+});
 
 sourceCode.getFirstTokensBetween(AST, AST); // $ExpectType Token[]
 sourceCode.getFirstTokensBetween(AST, AST, 0);
@@ -414,6 +487,14 @@ sourceCode.getFirstTokensBetween(AST, AST, { // $ExpectType (Token & { type: "Id
 	includeComments: true,
 	count: 0,
 	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
+});
+sourceCode.getFirstTokensBetween(AST_NODE, SHEBANG, {
+	includeComments: true,
+	filter: t => t.type === "Shebang",
+});
+sourceCode.getFirstTokensBetween(SHEBANG, AST_NODE, {
+	includeComments: true,
+	filter: (t): t is AST.Comment & { type: "Shebang" } => t.type === "Shebang",
 });
 
 sourceCode.getLastTokenBetween(AST, AST);
@@ -460,6 +541,7 @@ sourceCode.getTokensBetween(AST, AST, 0);
 sourceCode.getTokens(AST); // $ExpectType Token[]
 sourceCode.getTokens(AST, 0);
 sourceCode.getTokens(AST, 0, 0);
+sourceCode.getTokens(AST_NODE, 0, 0); // $ExpectType Token[]
 // $ExpectType (Token & { type: "Identifier"; })[]
 sourceCode.getTokens(
 	AST,
@@ -478,23 +560,36 @@ sourceCode.getTokens(AST, { // $ExpectType (Token & { type: "Identifier"; })[]
 });
 
 sourceCode.commentsExistBetween(AST, AST);
+sourceCode.commentsExistBetween(AST_NODE, AST_NODE);
 sourceCode.commentsExistBetween(TOKEN, TOKEN);
 sourceCode.commentsExistBetween(COMMENT, COMMENT);
+sourceCode.commentsExistBetween(SHEBANG, SHEBANG);
 
 sourceCode.getCommentsBefore(AST);
+sourceCode.getCommentsBefore(AST_NODE).includes(SHEBANG);
 sourceCode.getCommentsBefore(TOKEN);
+sourceCode.getCommentsBefore(SHEBANG);
 
 sourceCode.getCommentsAfter(AST);
+sourceCode.getCommentsAfter(AST_NODE).includes(SHEBANG);
 sourceCode.getCommentsAfter(TOKEN);
+sourceCode.getCommentsAfter(SHEBANG);
 
 sourceCode.getCommentsInside(AST);
+sourceCode.getCommentsInside(AST_NODE).includes(SHEBANG);
+
+sourceCode.getScope(AST_NODE);
 
 sourceCode.markVariableAsUsed("foo");
 sourceCode.markVariableAsUsed("foo", AST);
+sourceCode.markVariableAsUsed("foo", AST_NODE);
 
 sourceCode.getDeclaredVariables(AST); // $ExpectType Variable[]
+sourceCode.getDeclaredVariables(AST_NODE); // $ExpectType Variable[]
 
 sourceCode.getAncestors(AST); // $ExpectType Node[]
+sourceCode.getAncestors(AST_NODE); // $ExpectType Node[]
+sourceCode.getAncestors(ESTREE_NODE); // $ExpectType Node[]
 
 // #endregion
 
@@ -512,10 +607,22 @@ const scopeManager: Scope.ScopeManager = {
 	addGlobals(names) {},
 };
 
+scopeManager.acquire(AST_NODE);
+scopeManager.getDeclaredVariables(AST_NODE);
 scopeManager.addGlobals(["Foo", "Bar"]);
 
 const scope = scopeManager.scopes[0];
 
+sourceCode = new SourceCode({
+	text: SOURCE,
+	ast: AST,
+	scopeManager: {
+		...scopeManager,
+		scopes: [{ ...scope, block: ESTREE_NODE }],
+	},
+});
+
+AST_NODE satisfies typeof scope.block;
 scope.implicit;
 scope.implicit?.variables;
 scope.implicit?.set;
@@ -792,7 +899,7 @@ rule = {
 		context.report({
 			message: "foo",
 			node: AST,
-			fix: ruleFixer => {
+			fix: (ruleFixer: Rule.RuleFixer) => {
 				ruleFixer.insertTextAfter(AST, "foo");
 				ruleFixer.insertTextAfter(TOKEN, "foo");
 
@@ -805,6 +912,7 @@ rule = {
 
 				ruleFixer.remove(AST);
 				ruleFixer.remove(TOKEN);
+				ruleFixer.remove(SHEBANG);
 
 				ruleFixer.removeRange([0, 0]);
 
@@ -1144,8 +1252,10 @@ type DeprecatedRuleContextKeys =
 				node.type; // $ExpectType "CallExpression"
 			},
 			"*"(node: Rule.Node) {
+				node.type satisfies Rule.NodeTypes;
 				if (node.type === "Program") {
 					node.parent; // $ExpectType null
+					node.comments.includes(SHEBANG);
 				} else {
 					node.parent; // $ExpectType Node
 				}
