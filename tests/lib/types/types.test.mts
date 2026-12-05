@@ -202,6 +202,8 @@ sourceCode.getNodeByRangeIndex(0) satisfies AST.Node | null;
 sourceCode.isSpaceBetween(TOKEN, TOKEN);
 sourceCode.isSpaceBetween(AST, TOKEN);
 sourceCode.isSpaceBetween(TOKEN, AST);
+sourceCode.isSpaceBetween(AST_NODE, SHEBANG);
+sourceCode.isSpaceBetween(SHEBANG, AST_NODE);
 
 const loc = sourceCode.getLocFromIndex(0);
 loc.line; // $ExpectType number
@@ -516,6 +518,7 @@ sourceCode.getScope(AST_NODE);
 
 sourceCode.markVariableAsUsed("foo");
 sourceCode.markVariableAsUsed("foo", AST);
+sourceCode.markVariableAsUsed("foo", AST_NODE);
 
 sourceCode.getDeclaredVariables(AST); // $ExpectType Variable[]
 sourceCode.getDeclaredVariables(AST_NODE); // $ExpectType Variable[]

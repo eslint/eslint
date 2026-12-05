@@ -353,13 +353,13 @@ export class SourceCode implements TextSourceCode<{
 	getScope(node: AST.Node): Scope.Scope;
 
 	isSpaceBetween(
-		first: ESTree.Node | AST.Token,
-		second: ESTree.Node | AST.Token,
+		first: AST.Node | AST.Token | AST.Comment,
+		second: AST.Node | AST.Token | AST.Comment,
 	): boolean;
 
 	isGlobalReference(node: ESTree.Identifier): boolean;
 
-	markVariableAsUsed(name: string, refNode?: ESTree.Node): boolean;
+	markVariableAsUsed(name: string, refNode?: AST.Node): boolean;
 
 	traverse(): Iterable<TraversalStep>;
 }
