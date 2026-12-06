@@ -848,6 +848,16 @@ describe("ast-utils", () => {
 			assert.strictEqual(astUtils.getStaticPropertyName(node), "b");
 		});
 
+		it("should return 'b' for an accessor property", () => {
+			const node = {
+				type: "AccessorProperty",
+				key: { type: "Identifier", name: "b" },
+				computed: false,
+			};
+
+			assert.strictEqual(astUtils.getStaticPropertyName(node), "b");
+		});
+
 		it("should return 'b' for `get b() {}`", () => {
 			const ast = espree.parse("({get b() {}})", { ecmaVersion: 6 });
 			const node = ast.body[0].expression.properties[0];
