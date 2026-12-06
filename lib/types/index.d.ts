@@ -25,7 +25,7 @@
  * SOFTWARE
  */
 
-import * as ESTree from "estree";
+import * as estree from "estree";
 import type {
 	DeprecatedInfo,
 	Language,
@@ -81,6 +81,38 @@ import type {
 //------------------------------------------------------------------------------
 // Exports
 //------------------------------------------------------------------------------
+
+export namespace ESTree {
+	interface Position extends estree.Position {}
+	interface SourceLocation extends estree.SourceLocation {}
+	interface BaseNode extends estree.BaseNode {}
+	type Node = estree.Node & {};
+	interface Program extends estree.Program {
+		body: Array<Directive | Statement | ModuleDeclaration>;
+	}
+	interface Directive extends estree.Directive {}
+	type Statement = estree.Statement & {};
+	type ModuleDeclaration = estree.ModuleDeclaration & {};
+	interface Comment extends estree.Comment {}
+	interface Identifier extends estree.Identifier {}
+	type Expression = estree.Expression & {};
+	interface CatchClause extends estree.CatchClause {}
+	interface ClassDeclaration extends estree.ClassDeclaration {}
+	interface ClassExpression extends estree.ClassExpression {}
+	interface FunctionDeclaration extends estree.FunctionDeclaration {}
+	interface FunctionExpression extends estree.FunctionExpression {}
+	interface ArrowFunctionExpression extends estree.ArrowFunctionExpression {}
+	interface AssignmentExpression extends estree.AssignmentExpression {}
+	interface ForInStatement extends estree.ForInStatement {}
+	interface ForOfStatement extends estree.ForOfStatement {}
+	interface ImportDeclaration extends estree.ImportDeclaration {}
+	interface ImportSpecifier extends estree.ImportSpecifier {}
+	interface ImportDefaultSpecifier extends estree.ImportDefaultSpecifier {}
+	interface ImportNamespaceSpecifier
+		extends estree.ImportNamespaceSpecifier {}
+	interface VariableDeclaration extends estree.VariableDeclaration {}
+	interface VariableDeclarator extends estree.VariableDeclarator {}
+}
 
 export namespace AST {
 	type TokenType =
