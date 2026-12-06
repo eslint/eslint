@@ -1047,6 +1047,143 @@ ruleTester.run("no-promise-executor-return", rule, {
 				},
 			],
 		},
+		{
+			code: "new Promise(x => class x {});",
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => class eval {});",
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => class arguments {});",
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => function () {}.call());",
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => async function () {});",
+			languageOptions: { ecmaVersion: 2017 },
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => async function foo() {});",
+			languageOptions: { ecmaVersion: 2017 },
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [
+						{
+							messageId: "wrapBraces",
+							output: "new Promise(x => {async function foo() {}});",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => let[0]);",
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => (class {}));",
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 19,
+					suggestions: [
+						{
+							messageId: "wrapBraces",
+							output: "new Promise(x => {(class {})});",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => function foo() {}.call());",
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => let[0]);",
+			options: [{ allowVoid: true }],
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [
+						{
+							messageId: "prependVoid",
+							output: "new Promise(x => void let[0]);",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "new Promise(x => class Foo {});",
+			errors: [
+				{
+					messageId: "returnsValue",
+					column: 18,
+					suggestions: [
+						{
+							messageId: "wrapBraces",
+							output: "new Promise(x => {class Foo {}});",
+						},
+					],
+				},
+			],
+		},
 
 		// edge cases for global Promise reference
 		{
