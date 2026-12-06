@@ -62,6 +62,7 @@ ruleTester.run("constructor-super", rule, {
 		"class A extends B { constructor() { if (a) super(); else super(); } }",
 		"class A extends B { constructor() { switch (a) { case 0: super(); break; default: super(); } } }",
 		"class A extends B { constructor() { try {} finally { super(); } } }",
+		"class A extends B { constructor() { try { super(); } catch { super(); } } }",
 		"class A extends B { constructor() { if (a) throw Error(); super(); } }",
 
 		// returning value is a substitute of 'super()'.

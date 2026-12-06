@@ -693,8 +693,9 @@ last();
 Code path analysis creates paths from the `try` block to the `catch` block at:
 
 - `throw` statements.
-- The first throwable node (e.g. a function call) in the `try` block.
-- The end of the `try` block.
+- Each throwable node (e.g. a function call) in the `try` block.
+
+The end of the `try` block is not connected to the `catch` block, because execution that reaches the end of the `try` block, or leaves it through `return`, `break` or `continue`, cannot enter the `catch` block from there. Only if the `try` block contains no throwable nodes at all, its end is connected to the `catch` block.
 
 :::img-container
 ![`TryStatement` (try-catch)](../assets/images/code-path-analysis/example-trystatement-try-catch.svg)

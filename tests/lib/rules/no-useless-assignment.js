@@ -314,6 +314,16 @@ ruleTester.run("no-useless-assignment", rule, {
 		},
 
 		// Try catch finally
+		`let x = 1;
+        try {
+            a();
+        } catch {
+            x = 2;
+            b();
+            x = 3;
+        } finally {
+            console.log(x);
+        }`,
 		`let message = 'init';
         try {
             const result = call();
