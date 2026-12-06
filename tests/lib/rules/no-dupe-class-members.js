@@ -712,5 +712,23 @@ ruleTesterTypeScript.run("no-dupe-class-members", rule, {
 				},
 			],
 		},
+		{
+			code: "class A { accessor foo = 1; accessor foo = 2; }",
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
+				},
+			],
+		},
+		{
+			code: "class A { accessor foo = 1; foo() {} }",
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
+				},
+			],
+		},
 	],
 });
