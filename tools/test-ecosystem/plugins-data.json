@@ -5,7 +5,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "928b2fd5ee38e40ab72df3b8ba44412637618d1d",
+    "commit": "a24e300fa379492197dcbca1a5a47ced5f5b4046",
     "repository": "https://github.com/eslint/css"
   },
   "@eslint/json": {
@@ -14,7 +14,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "d587d45451993912146e4067ca1b50ee06d3c50c",
+    "commit": "dd453d8f2111ca86e898f34aec702fe357c42560",
     "repository": "https://github.com/eslint/json"
   },
   "@eslint/markdown": {
@@ -23,7 +23,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "e3ce918860c4092bcfc7c9b59531cc0da1c42d1a",
+    "commit": "f1429fd4d2618353eef28498240a4ffc4a24a435",
     "repository": "https://github.com/eslint/markdown"
   },
   "@eslint/shell": {
@@ -32,7 +32,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "a9abdd5e0ff45e8f533651706c1c95073eebc2d9",
+    "commit": "ea548b577147e6d6903d357b309aa10a69b6f5e2",
     "repository": "https://github.com/eslint/shell"
   },
   "@eslint-community/eslint-plugin-eslint-comments": {
@@ -49,7 +49,7 @@
       "install": ["pnpm", "install"],
       "test": ["pnpm", "run", "test"]
     },
-    "commit": "904973196321a8b480ae4da7414c7dfbd2dbc9ac",
+    "commit": "4c943856827d7435abb055b93ccabb24bd387b4e",
     "repository": "https://github.com/typescript-eslint/typescript-eslint"
   },
   "eslint-plugin-unicorn": {
@@ -57,7 +57,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "1c3e6786ffde5cd4e8d2db3db78ce6440e77b18d",
+    "commit": "5533c101a0c2e1a04722c45e500fc1ac0af0c855",
     "repository": "https://github.com/sindresorhus/eslint-plugin-unicorn"
   },
   "eslint-plugin-vue": {
@@ -66,7 +66,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "7bb5b406cf0748d1ab5f5ca47285376fdc7763d9",
+    "commit": "377539de925c0bcfdfdc75fda12d4ee7576c387b",
     "repository": "https://github.com/vuejs/eslint-plugin-vue"
   }
 }
