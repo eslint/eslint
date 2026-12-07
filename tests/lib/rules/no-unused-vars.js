@@ -825,6 +825,12 @@ ruleTester.run("no-unused-vars", rule, {
 				parserOptions: { ecmaFeatures: { jsx: true } },
 			},
 		},
+
+		// https://github.com/eslint/eslint/issues/21537
+		{
+			code: "/* global foo */\nvar foo;",
+			options: [{ varsIgnorePattern: "^foo$" }],
+		},
 	],
 	invalid: [
 		{
@@ -5521,6 +5527,13 @@ try {
 					},
 				]),
 			],
+		},
+
+		// https://github.com/eslint/eslint/issues/21537
+		{
+			code: "/* global DEBUG */",
+			options: [{ varsIgnorePattern: "DEBUG" }],
+			errors: [definedError("DEBUG")],
 		},
 	],
 });
