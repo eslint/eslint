@@ -28,6 +28,8 @@ obj.__proto__ = b;
 obj["__proto__"] = b;
 
 const { __proto__ } = obj;
+
+function foo({ __proto__ }) {}
 ```
 
 :::

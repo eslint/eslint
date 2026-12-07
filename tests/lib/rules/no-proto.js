@@ -34,6 +34,8 @@ ruleTester.run("no-proto", rule, {
 		"const a = { __proto__: test };",
 		"const { a: __proto__ } = test;",
 		"const { [__proto__]: a } = test;",
+		"const { a = { __proto__: null } } = obj;",
+		"const { ...__proto__ } = obj;",
 	],
 	invalid: [
 		{
@@ -135,7 +137,55 @@ ruleTester.run("no-proto", rule, {
 			],
 		},
 		{
+			code: "const { __proto__ = foo } = test;",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 9,
+					endLine: 1,
+					endColumn: 18,
+				},
+			],
+		},
+		{
+			code: "const { a: { __proto__ } } = test;",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 14,
+					endLine: 1,
+					endColumn: 23,
+				},
+			],
+		},
+		{
+			code: "const [{ __proto__ }] = test;",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 10,
+					endLine: 1,
+					endColumn: 19,
+				},
+			],
+		},
+		{
 			code: "({ __proto__: a } = test);",
+			errors: [
+				{
+					messageId: "unexpectedProto",
+					line: 1,
+					column: 4,
+					endLine: 1,
+					endColumn: 13,
+				},
+			],
+		},
+		{
+			code: "({ __proto__: a } = { __proto__: null });",
 			errors: [
 				{
 					messageId: "unexpectedProto",
