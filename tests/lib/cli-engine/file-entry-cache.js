@@ -83,10 +83,12 @@ describe("FileEntryCache", () => {
 			assert.isTrue(cache.getFileDescriptor(filePath).changed);
 		});
 
-		it("should throw if the cache file cannot be read", () => {
+		it("should start empty if the cache file cannot be read", () => {
 			fs.mkdirSync(cacheFilePath);
 
-			assert.throws(() => new FileEntryCache(cacheFilePath), /EISDIR/u);
+			const cache = new FileEntryCache(cacheFilePath);
+
+			assert.isTrue(cache.getFileDescriptor(filePath).changed);
 		});
 
 		it("should load entries stored as an array of items", () => {
