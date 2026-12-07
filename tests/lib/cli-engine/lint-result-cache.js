@@ -279,6 +279,28 @@ describe("LintResultCache", () => {
 					"source property should be hydrated from filesystem",
 				);
 			});
+
+			it("should not share nested objects with the cache entry", () => {
+				const result = lintResultsCache.getCachedLintResults(
+					filePath,
+					fakeConfig,
+				);
+				const cachedResults = cacheEntry.meta.data.results;
+
+				assert.notStrictEqual(result.messages, cachedResults.messages);
+				assert.notStrictEqual(
+					result.messages[0],
+					cachedResults.messages[0],
+				);
+
+				result.messages[0].suppressions = [];
+				result.messages.push({});
+
+				assert.deepStrictEqual(
+					cachedResults.messages,
+					fakeErrorResults.messages,
+				);
+			});
 		});
 
 		describe("When called multiple times for the same file", () => {
