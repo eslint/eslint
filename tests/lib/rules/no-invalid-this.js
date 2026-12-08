@@ -1429,6 +1429,8 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		"((Reflect.apply<any, any[], void>) as any)(function () { return this; }, obj, []);",
 		"((Reflect.apply as any)<any, any[], void>)(function () { return this; }, obj, []);",
 		"(obj.foo<string>) = function () { return this; };",
+		"class A { accessor foo = function () { return this; } as Foo; }",
+		"class A { accessor foo = bar || function () { return this; }; }",
 	],
 
 	invalid: [
