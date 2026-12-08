@@ -287,40 +287,59 @@ sourceCode.getLastTokens(AST, {
 	filter: t => t.type === "Identifier",
 });
 
-sourceCode.getTokenBefore(AST);
+sourceCode.getTokenBefore(AST); // $ExpectType Token | null
 sourceCode.getTokenBefore(AST, 0);
 sourceCode.getTokenBefore(AST, { skip: 0 });
-sourceCode.getTokenBefore(AST, t => t.type === "Identifier");
-sourceCode.getTokenBefore(AST, { filter: t => t.type === "Identifier" });
+// $ExpectType (Token & { type: "Identifier"; }) | null
+sourceCode.getTokenBefore(
+	AST,
+	(t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
+);
+// $ExpectType (Token & { type: "Identifier"; }) | null
+sourceCode.getTokenBefore(AST, {
+	filter: (t): t is AST.Token & { type: "Identifier" } =>
+		t.type === "Identifier",
+});
 sourceCode.getTokenBefore(AST, {
 	skip: 0,
 	filter: t => t.type === "Identifier",
 });
-sourceCode.getTokenBefore(AST, { includeComments: true });
+sourceCode.getTokenBefore(AST, { includeComments: true }); // $ExpectType Comment | Token | null
 sourceCode.getTokenBefore(AST, { includeComments: true, skip: 0 });
-sourceCode.getTokenBefore(AST, {
+// prettier-ignore
+sourceCode.getTokenBefore(AST, { // $ExpectType (Token & { type: "Identifier"; }) | null
 	includeComments: true,
 	skip: 0,
-	filter: t => t.type === "Identifier",
+	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
 });
 sourceCode.getTokenBefore(TOKEN, 0);
 sourceCode.getTokenBefore(COMMENT, 0);
 
-sourceCode.getTokensBefore(AST);
+sourceCode.getTokensBefore(AST); // $ExpectType Token[]
 sourceCode.getTokensBefore(AST, 0);
 sourceCode.getTokensBefore(AST, { count: 0 });
-sourceCode.getTokensBefore(AST, t => t.type === "Identifier");
-sourceCode.getTokensBefore(AST, { filter: t => t.type === "Identifier" });
+// $ExpectType (Token & { type: "Identifier"; })[]
+sourceCode.getTokensBefore(
+	AST,
+	(t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
+);
+// $ExpectType (Token & { type: "Identifier"; })[]
 sourceCode.getTokensBefore(AST, {
-	count: 0,
-	filter: t => t.type === "Identifier",
+	filter: (t): t is AST.Token & { type: "Identifier" } =>
+		t.type === "Identifier",
 });
-sourceCode.getTokensBefore(AST, { includeComments: true });
+// prettier-ignore
+sourceCode.getTokensBefore(AST, { // $ExpectType (Token & { type: "Identifier"; })[]
+	count: 0,
+	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
+});
+sourceCode.getTokensBefore(AST, { includeComments: true }); // $ExpectType (Comment | Token)[]
 sourceCode.getTokensBefore(AST, { includeComments: true, count: 0 });
-sourceCode.getTokensBefore(AST, {
+// prettier-ignore
+sourceCode.getTokensBefore(AST, { // $ExpectType (Token & { type: "Identifier"; })[]
 	includeComments: true,
 	count: 0,
-	filter: t => t.type === "Identifier",
+	filter: (t): t is AST.Token & { type: "Identifier" } => t.type === "Identifier",
 });
 sourceCode.getTokensBefore(TOKEN, 0);
 sourceCode.getTokensBefore(COMMENT, 0);
