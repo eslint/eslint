@@ -609,6 +609,68 @@ const patterns = [
 		invalid: [],
 	},
 
+	// JSON methods.
+	...["parse", "stringify"].map(methodName => ({
+		code: `JSON.${methodName}(foo, function() { console.log(this); z(x => console.log(x, this)); });`,
+		languageOptions: { ecmaVersion: 6 },
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT, MODULES],
+		invalid: [],
+	})),
+	{
+		code: "JSON.stringify(foo, function() { console.log(this); z(x => console.log(x, this)); }, 2);",
+		languageOptions: { ecmaVersion: 6 },
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT, MODULES],
+		invalid: [],
+	},
+	{
+		code: "(JSON?.parse)(foo, function() { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 2020 },
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT, MODULES],
+		invalid: [],
+	},
+	{
+		code: "JSON.parse(foo, () => { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT],
+		invalid: [MODULES],
+	},
+	{
+		code: "JSON.parse(foo, function() { function bar() { console.log(this); z(x => console.log(x, this)); } });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "function reviver() { console.log(this); z(x => console.log(x, this)); } JSON.parse(foo, reviver);",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "function foo(JSON) { JSON.parse(bar, function() { console.log(this); z(x => console.log(x, this)); }); }",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "JSON.stringify(function() { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "JSON.foo(bar, function() { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+
 	// @this tag.
 	{
 		code: "/** @this Obj */ function foo() { console.log(this); z(x => console.log(x, this)); }",
@@ -1390,6 +1452,7 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		"(function () { return this; } as Foo)?.call(obj);",
 		"var foo = (<Foo>function () { return this; }).bind(obj);",
 		"[].forEach(function () { return this; } as Foo, obj);",
+		"JSON.parse(text, function () { return this; } as Foo);",
 		"(obj.foo as Foo) = function () { return this; };",
 		"(<Foo>obj.foo) = function () { return this; };",
 		"(obj.foo satisfies Foo) = function () { return this; };",
@@ -1418,6 +1481,7 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		"(Reflect?.apply as any)(function () { return this; }, obj, []);",
 		"([].forEach as any)(function () { return this; }, obj);",
 		"(Array.from as any)([], function () { return this; }, obj);",
+		"(JSON.parse as any)(text, function () { return this; });",
 		"((function () { return this; }).call<any, [], void>)(obj);",
 		"((function () { return this; }).apply<any, [], void>)(obj, []);",
 		"((function () { return this; }).bind<any>)(obj);",
