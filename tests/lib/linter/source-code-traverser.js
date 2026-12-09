@@ -414,6 +414,279 @@ describe("SourceCodeTraverser", () => {
 		});
 	});
 
+	describe("traverse", () => {
+		let traverser;
+
+		/**
+		 * Creates a promise that is fulfilled after a macrotask so that
+		 * ordering problems would be visible.
+		 * @returns {Promise<void>} The promise.
+		 */
+		function tick() {
+			return new Promise(resolve => {
+				setImmediate(resolve);
+			});
+		}
+
+		beforeEach(() => {
+			traverser = SourceCodeTraverser.getInstance(MOCK_LANGUAGE);
+		});
+
+		it("should return a promise", async () => {
+			const visitor = new SourceCodeVisitor();
+			const sourceCode = createMockSourceCode({ type: "Foo" });
+			const result = traverser.traverse(sourceCode, visitor);
+
+			assert(result instanceof Promise);
+			await result;
+		});
+
+		it("should call visitor functions in the same order as traverseSync and wait for each promise", async () => {
+			const dummyNode = {
+				type: "Foo",
+				value: 1,
+				child: { type: "Bar", value: 2 },
+			};
+			const calls = [];
+
+			/**
+			 * Creates a visitor that records calls, optionally waiting.
+			 * @param {boolean} async Whether the functions should return promises.
+			 * @param {string[]} log The array to record calls in.
+			 * @returns {SourceCodeVisitor} The visitor.
+			 */
+			function createVisitor(async, log) {
+				const visitor = new SourceCodeVisitor();
+
+				["Foo", "Bar", "Foo > Bar", "Bar:exit", "Foo:exit"].forEach(
+					selector => {
+						visitor.add(selector, node => {
+							if (!async) {
+								log.push(`${selector} ${node.value}`);
+								return void 0;
+							}
+
+							log.push(`start ${selector} ${node.value}`);
+							return tick().then(() =>
+								log.push(`end ${selector} ${node.value}`),
+							);
+						});
+					},
+				);
+
+				return visitor;
+			}
+
+			const syncCalls = [];
+
+			traverser.traverseSync(
+				createMockSourceCode(dummyNode),
+				createVisitor(false, syncCalls),
+			);
+
+			await traverser.traverse(
+				createMockSourceCode(dummyNode),
+				createVisitor(true, calls),
+			);
+
+			assert.deepStrictEqual(
+				calls,
+				syncCalls.flatMap(call => [`start ${call}`, `end ${call}`]),
+			);
+		});
+
+		it("should maintain ancestry for selectors across asynchronous visitor functions", async () => {
+			const dummyNode = {
+				type: "Foo",
+				child: { type: "Bar", child: { type: "Baz" } },
+			};
+			const matched = [];
+			const visitor = new SourceCodeVisitor();
+
+			visitor.add("Foo", () => tick());
+			visitor.add("Foo > Bar", async node => {
+				await tick();
+				matched.push(`Foo > Bar ${node.type}`);
+			});
+			visitor.add("Foo > Bar > Baz", node => {
+				matched.push(`Foo > Bar > Baz ${node.type}`);
+			});
+			visitor.add("Foo > Baz", node => {
+				matched.push(`Foo > Baz ${node.type}`);
+			});
+
+			await traverser.traverse(createMockSourceCode(dummyNode), visitor);
+
+			assert.deepStrictEqual(matched, [
+				"Foo > Bar Bar",
+				"Foo > Bar > Baz Baz",
+			]);
+		});
+
+		it("should handle call steps and step.args", async () => {
+			const dummyParent = { type: "Parent" };
+			const dummyNode = { type: "Foo" };
+			const calls = [];
+			const visitor = new SourceCodeVisitor();
+
+			visitor.add("Foo", async (node, parent) => {
+				await tick();
+				calls.push(["Foo", node, parent]);
+			});
+			visitor.add("customEvent", async (node, extra) => {
+				await tick();
+				calls.push(["customEvent", node, extra]);
+			});
+			visitor.add("Foo:exit", (node, parent) => {
+				calls.push(["Foo:exit", node, parent]);
+			});
+
+			const sourceCode = {
+				ast: dummyNode,
+				visitorKeys: vk.KEYS,
+				traverse() {
+					return [
+						{
+							kind: STEP_KIND_VISIT,
+							target: dummyNode,
+							phase: 1,
+							args: [dummyNode, dummyParent],
+						},
+						{
+							kind: STEP_KIND_CALL,
+							target: "customEvent",
+							args: [dummyNode, "extra"],
+						},
+						{
+							kind: STEP_KIND_CALL,
+							target: "unknownEvent",
+							args: [],
+						},
+						{
+							kind: STEP_KIND_VISIT,
+							target: dummyNode,
+							phase: 2,
+						},
+					];
+				},
+			};
+
+			await traverser.traverse(sourceCode, visitor);
+
+			assert.deepStrictEqual(calls, [
+				["Foo", dummyNode, dummyParent],
+				["customEvent", dummyNode, "extra"],
+				["Foo:exit", dummyNode, void 0],
+			]);
+		});
+
+		it("should call the remaining selectors with step.args after a visitor function returns a promise", async () => {
+			const dummyParent = { type: "Parent" };
+			const dummyNode = { type: "Foo" };
+			const calls = [];
+			const visitor = new SourceCodeVisitor();
+
+			visitor.add("*", async (node, parent) => {
+				await tick();
+				calls.push(["*", node, parent]);
+			});
+			visitor.add("Foo", (node, parent) => {
+				calls.push(["Foo", node, parent]);
+			});
+
+			await traverser.traverse(
+				{ visitorKeys: vk.KEYS, traverse: () => [] },
+				visitor,
+				{
+					steps: [
+						{
+							kind: STEP_KIND_VISIT,
+							target: dummyNode,
+							phase: 1,
+							args: [dummyNode, dummyParent],
+						},
+					],
+				},
+			);
+
+			assert.deepStrictEqual(calls, [
+				["*", dummyNode, dummyParent],
+				["Foo", dummyNode, dummyParent],
+			]);
+		});
+
+		it("should use the steps passed in the options", async () => {
+			const dummyNode = { type: "Foo" };
+			const spy = sinon.spy();
+			const visitor = new SourceCodeVisitor();
+
+			visitor.add("Foo", spy);
+
+			await traverser.traverse(
+				{
+					visitorKeys: vk.KEYS,
+					traverse() {
+						throw new Error("Should not be called");
+					},
+				},
+				visitor,
+				{
+					steps: [
+						{ kind: STEP_KIND_VISIT, target: dummyNode, phase: 1 },
+					],
+				},
+			);
+
+			assert(spy.calledOnceWithExactly(dummyNode));
+		});
+
+		it("should reject with currentNode when a visitor function rejects", async () => {
+			const dummyNode = { type: "Foo", child: { type: "Bar" } };
+			const visitor = new SourceCodeVisitor();
+
+			visitor.add("Bar", async () => {
+				await tick();
+				throw new Error("Test error");
+			});
+
+			await assert.rejects(
+				traverser.traverse(createMockSourceCode(dummyNode), visitor),
+				err => {
+					assert.strictEqual(err.message, "Test error");
+					assert.strictEqual(err.currentNode, dummyNode.child);
+					return true;
+				},
+			);
+		});
+
+		it("should reject with currentNode when a visitor function throws synchronously", async () => {
+			const dummyNode = { type: "Foo" };
+			const visitor = new SourceCodeVisitor();
+
+			visitor.add("Foo", () => {
+				throw new Error("Test error");
+			});
+
+			await assert.rejects(
+				traverser.traverse(createMockSourceCode(dummyNode), visitor),
+				err => {
+					assert.strictEqual(err.currentNode, dummyNode);
+					return true;
+				},
+			);
+		});
+
+		it("should reject for an invalid step kind", async () => {
+			await assert.rejects(
+				traverser.traverse(
+					{ visitorKeys: vk.KEYS, traverse: () => [{ kind: 99 }] },
+					new SourceCodeVisitor(),
+				),
+				/Invalid traversal step found: "99"\./u,
+			);
+		});
+	});
+
 	describe("caching behavior", () => {
 		it("should cache instances per language", () => {
 			const language1 = { ...MOCK_LANGUAGE };

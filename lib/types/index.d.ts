@@ -844,6 +844,38 @@ export class Linter {
 		options: Linter.FixOptions,
 	): Linter.FixReport;
 
+	/**
+	 * Same as `verify()`, except that the language's `parse()` method may
+	 * return a promise and rule listeners may return promises, which are
+	 * waited on before traversal continues.
+	 */
+	verifyAsync(
+		code: SourceCode | string,
+		config: Linter.Config | Linter.Config[],
+		filename?: string,
+	): Promise<Linter.LintMessage[]>;
+	verifyAsync(
+		code: SourceCode | string,
+		config: Linter.Config | Linter.Config[],
+		options: Linter.LintOptions,
+	): Promise<Linter.LintMessage[]>;
+
+	/**
+	 * Same as `verifyAndFix()`, except that the language's `parse()` method
+	 * may return a promise and rule listeners may return promises, which are
+	 * waited on before traversal continues.
+	 */
+	verifyAndFixAsync(
+		code: string,
+		config: Linter.Config | Linter.Config[],
+		filename?: string,
+	): Promise<Linter.FixReport>;
+	verifyAndFixAsync(
+		code: string,
+		config: Linter.Config | Linter.Config[],
+		options: Linter.FixOptions,
+	): Promise<Linter.FixReport>;
+
 	getSourceCode(): SourceCode;
 
 	getTimes(): Linter.Stats["times"];
@@ -1525,6 +1557,17 @@ export class RuleTester {
 			};
 		},
 	): void;
+
+	/**
+	 * Same as `run()`, except that the rule's visitor methods, the language's
+	 * `parse()` method, and the test cases' `before` and `after` hooks may
+	 * return promises. Test cases run one at a time.
+	 */
+	runAsync(
+		name: string,
+		rule: RuleDefinition,
+		tests: Parameters<RuleTester["run"]>[2],
+	): Promise<void>;
 
 	static only(
 		item: string | RuleTester.ValidTestCase | RuleTester.InvalidTestCase,

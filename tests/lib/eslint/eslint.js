@@ -9470,6 +9470,311 @@ describe("ESLint", () => {
 		});
 	});
 
+	describe("Asynchronous rules and languages", () => {
+		const cwd = getFixturePath("async-linting");
+		const jsonPluginPackage = require("@eslint/json");
+		const jsonPlugin = jsonPluginPackage.default || jsonPluginPackage;
+		let eslint;
+
+		/**
+		 * Creates a promise that is fulfilled after a macrotask so that
+		 * interleaving problems would be visible.
+		 * @returns {Promise<void>} The promise.
+		 */
+		function tick() {
+			return timers.setImmediate();
+		}
+
+		/**
+		 * Creates a plugin whose rule reports `foo` identifiers after waiting
+		 * and records how many files are being verified at the same time.
+		 * @returns {{plugin: Object, stats: {active: number, maxActive: number, files: string[]}}}
+		 *      The plugin and the stats it records.
+		 */
+		function createAsyncPlugin() {
+			const stats = { active: 0, maxActive: 0, files: [] };
+			const plugin = {
+				rules: {
+					"no-foo": {
+						meta: { fixable: "code" },
+						create(context) {
+							return {
+								async Program() {
+									stats.active++;
+									stats.maxActive = Math.max(
+										stats.maxActive,
+										stats.active,
+									);
+									stats.files.push(
+										path.basename(context.filename),
+									);
+									await tick();
+								},
+								async Identifier(node) {
+									await tick();
+									if (node.name === "foo") {
+										context.report({
+											node,
+											message: "Unexpected foo.",
+											fix: fixer =>
+												fixer.replaceText(node, "bar"),
+										});
+									}
+								},
+								async "Program:exit"() {
+									await tick();
+									stats.active--;
+								},
+							};
+						},
+					},
+				},
+			};
+
+			return { plugin, stats };
+		}
+
+		const teardown = createCustomTeardown({
+			cwd,
+			files: {
+				"a.js": "foo;",
+				"b.js": "bar;",
+				"c.js": "foo; foo;",
+				"d.js": "baz;",
+				"e.js": "foo;",
+				"data.json": '{ "": 1 }',
+			},
+		});
+
+		beforeEach(teardown.prepare);
+		afterEach(teardown.cleanup);
+
+		it("should report problems from asynchronous rule listeners in lintText()", async () => {
+			const { plugin } = createAsyncPlugin();
+
+			eslint = new ESLint({
+				cwd,
+				overrideConfigFile: true,
+				overrideConfig: {
+					plugins: { async: plugin },
+					rules: { "async/no-foo": "error" },
+				},
+			});
+
+			const [result] = await eslint.lintText("foo; baz; foo;");
+
+			assert.deepStrictEqual(
+				result.messages.map(({ ruleId, column }) => ({
+					ruleId,
+					column,
+				})),
+				[
+					{ ruleId: "async/no-foo", column: 1 },
+					{ ruleId: "async/no-foo", column: 11 },
+				],
+			);
+		});
+
+		it("should apply fixes from asynchronous rule listeners", async () => {
+			const { plugin } = createAsyncPlugin();
+
+			eslint = new ESLint({
+				cwd,
+				fix: true,
+				overrideConfigFile: true,
+				overrideConfig: {
+					plugins: { async: plugin },
+					rules: { "async/no-foo": "error" },
+				},
+			});
+
+			const [result] = await eslint.lintText("foo; baz; foo;");
+
+			assert.strictEqual(result.output, "bar; baz; bar;");
+			assert.strictEqual(result.messages.length, 0);
+		});
+
+		it("should verify concurrent lintText() calls on the same instance one at a time", async () => {
+			const { plugin, stats } = createAsyncPlugin();
+
+			eslint = new ESLint({
+				cwd,
+				overrideConfigFile: true,
+				overrideConfig: {
+					plugins: { async: plugin },
+					rules: { "async/no-foo": "error" },
+				},
+			});
+
+			const results = await Promise.all([
+				eslint.lintText("foo;"),
+				eslint.lintText("baz;"),
+				eslint.lintText("foo; foo;"),
+			]);
+
+			assert.deepStrictEqual(
+				results.map(([result]) => result.errorCount),
+				[1, 0, 2],
+			);
+			assert.strictEqual(stats.maxActive, 1);
+		});
+
+		it("should lint all files with asynchronous rules in lintFiles(), one file at a time", async () => {
+			const { plugin, stats } = createAsyncPlugin();
+
+			eslint = new ESLint({
+				cwd,
+				overrideConfigFile: true,
+				overrideConfig: {
+					plugins: { async: plugin },
+					rules: { "async/no-foo": "error" },
+				},
+			});
+
+			const results = await eslint.lintFiles(["*.js"]);
+
+			assert.deepStrictEqual(
+				results.map(result => [
+					path.basename(result.filePath),
+					result.errorCount,
+				]),
+				[
+					["a.js", 1],
+					["b.js", 0],
+					["c.js", 2],
+					["d.js", 0],
+					["e.js", 1],
+				],
+			);
+			assert.strictEqual(stats.maxActive, 1);
+			assert.strictEqual(stats.files.length, 5);
+		});
+
+		it("should lint files with asynchronous rules with multithreading", async () => {
+			const optionsSrc = `
+				export default {
+					concurrency: 2,
+					cwd: ${JSON.stringify(cwd)},
+					overrideConfigFile: true,
+					overrideConfig: {
+						plugins: {
+							async: {
+								rules: {
+									"no-foo": {
+										create(context) {
+											return {
+												async Identifier(node) {
+													await new Promise(resolve => setImmediate(resolve));
+													if (node.name === "foo") {
+														context.report({ node, message: "Unexpected foo." });
+													}
+												},
+											};
+										},
+									},
+								},
+							},
+						},
+						rules: { "async/no-foo": "error" },
+					},
+				};
+			`;
+			const url = new URL(
+				`data:text/javascript,${encodeURIComponent(optionsSrc)}`,
+			);
+
+			eslint = await ESLint.fromOptionsModule(url);
+
+			const results = await eslint.lintFiles(["*.js"]);
+
+			assert.deepStrictEqual(
+				results.map(result => result.errorCount),
+				[1, 0, 2, 0, 1],
+			);
+		});
+
+		it("should lint files with a language whose parse() method returns a promise", async () => {
+			const jsonLanguage = jsonPlugin.languages.json;
+			const asyncLanguage = Object.create(jsonLanguage);
+			const parse = sinon.spy();
+
+			asyncLanguage.parse = async (...args) => {
+				parse(...args);
+				await tick();
+				return jsonLanguage.parse(...args);
+			};
+
+			eslint = new ESLint({
+				cwd,
+				overrideConfigFile: true,
+				overrideConfig: {
+					files: ["**/*.json"],
+					plugins: {
+						json: {
+							...jsonPlugin,
+							languages: { json: asyncLanguage },
+						},
+					},
+					language: "json/json",
+					rules: { "json/no-empty-keys": "error" },
+				},
+			});
+
+			const results = await eslint.lintFiles(["data.json"]);
+
+			assert.strictEqual(parse.callCount, 1);
+			assert.strictEqual(results.length, 1);
+			assert.strictEqual(
+				results[0].messages[0].ruleId,
+				"json/no-empty-keys",
+			);
+		});
+
+		it("should stop linting files if an asynchronous rule listener rejects", async () => {
+			const visitedFiles = [];
+
+			eslint = new ESLint({
+				cwd,
+				overrideConfigFile: true,
+				overrideConfig: {
+					plugins: {
+						boom: {
+							rules: {
+								boom: {
+									create(context) {
+										return {
+											async Program() {
+												visitedFiles.push(
+													context.filename,
+												);
+												await tick();
+												throw new Error("Async boom!");
+											},
+										};
+									},
+								},
+							},
+						},
+					},
+					rules: { "boom/boom": "error" },
+				},
+			});
+
+			await assert.rejects(eslint.lintFiles(["*.js"]), ({ message }) =>
+				/^Async boom!\nOccurred while linting .+\.js:1\nRule: "boom\/boom"$/u.test(
+					message,
+				),
+			);
+
+			// Wait until all files have been closed.
+			// eslint-disable-next-line n/no-unsupported-features/node-builtins -- it's still an experimental feature.
+			while (process.getActiveResourcesInfo().includes("CloseReq")) {
+				await timers.setImmediate();
+			}
+			assert.strictEqual(visitedFiles.length, 1);
+		});
+	});
+
 	describe("Fix Types", () => {
 		/** @type {InstanceType<ESLint>} */
 		let eslint;

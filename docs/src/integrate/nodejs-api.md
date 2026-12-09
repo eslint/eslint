@@ -834,6 +834,38 @@ The information available is:
 - `output` - Fixed code text (might be the same as input if no fixes were applied).
 - `messages` - Collection of all messages for the given code (It has the same information as explained above under `verify` block).
 
+### Linter#verifyAsync() and Linter#verifyAndFixAsync()
+
+These methods are asynchronous versions of `verify()` and `verifyAndFix()`. They accept the same arguments and return promises that are fulfilled with the same results. Use these methods when linting with:
+
+- A [language](../extend/languages) whose `parse()` method returns a promise.
+- [Rules](../extend/custom-rules) whose visitor methods return promises, such as `async` methods.
+
+```js
+const Linter = require("eslint").Linter;
+const linter = new Linter();
+
+const messages = await linter.verifyAsync("var foo", {
+	rules: {
+		semi: 2,
+	},
+});
+
+const { output } = await linter.verifyAndFixAsync("var foo", {
+	rules: {
+		semi: 2,
+	},
+});
+```
+
+Rule visitor methods are still called one at a time and in the same order as with `verify()`. When a visitor method returns a promise, ESLint waits for the promise to settle before calling the next visitor method, so code path analysis and the state of `SourceCode` are always consistent with the node being visited. If the promise is rejected, the returned promise is rejected with the same error.
+
+::: important
+`verify()` and `verifyAndFix()` throw an error if the language's `parse()` method returns a promise, and they don't wait for promises returned from rule visitor methods, so problems reported after a visitor method's promise settles are not included in their results.
+:::
+
+Only one verification can run at a time on a `Linter` instance. Calling any of the `verify*()` methods while a `verifyAsync()` or `verifyAndFixAsync()` call on the same instance is still in progress throws an error (or rejects the returned promise). To lint multiple files concurrently, use a separate `Linter` instance for each file.
+
 ### Linter#version/Linter.version
 
 Each instance of `Linter` has a `version` property containing the semantic version number of ESLint that the `Linter` instance is from.
@@ -1138,6 +1170,39 @@ ruleTester.run("my-rule-for-no-foo", rule, {
 });
 ```
 
+### RuleTester#runAsync()
+
+The `RuleTester#runAsync()` method accepts the same arguments as `RuleTester#run()`. Use it to test:
+
+- Rules whose visitor methods return promises, such as `async` methods.
+- Rules for a [language](../extend/languages) whose `parse()` method returns a promise.
+
+```js
+const { RuleTester } = require("eslint");
+const myAsyncRule = require("../../../lib/rules/my-async-rule");
+
+const ruleTester = new RuleTester();
+
+ruleTester.runAsync("my-async-rule", myAsyncRule, {
+	valid: ["bar;"],
+	invalid: [
+		{
+			code: "foo;",
+			output: "bar;",
+			errors: [{ messageId: "unexpectedFoo" }],
+		},
+	],
+});
+```
+
+Test cases are checked the same way as with `RuleTester#run()`, but rules are run with [`Linter#verifyAsync()`](#linterverifyasync-and-linterverifyandfixasync), so ESLint waits for promises returned from visitor methods before continuing. The `before` and `after` functions of a test case may also return promises. Test cases always run one at a time.
+
+::: important
+`RuleTester#run()` doesn't wait for promises returned from visitor methods, so problems that an asynchronous rule reports after waiting are not found. Use `RuleTester#runAsync()` to test asynchronous rules.
+:::
+
+`RuleTester#runAsync()` returns a promise. When tests run without a test framework (see [Customizing RuleTester](#customizing-ruletester)), the promise is fulfilled after all test cases pass and is rejected if a test case fails, so you can `await` it in a test file that you run directly with Node.js. When a test framework like Mocha defines the tests, the framework runs them later and reports their results, and the promise is fulfilled right away.
+
 ### Customizing RuleTester
 
 #### Customizing `describe` and `it`
@@ -1152,6 +1217,8 @@ ruleTester.run("my-rule-for-no-foo", rule, {
 3. Otherwise, `RuleTester#run` will simply execute all of the tests in sequence, and will throw an error if one of them fails. This means you can simply execute a test file that calls `RuleTester.run` using `Node.js`, without needing a testing framework.
 
 `RuleTester#run` calls the `describe` function with two arguments: a string describing the rule, and a callback function. The callback calls the `it` function with a string describing the test case, and a test function. The test function will return successfully if the test passes, and throw an error if the test fails. The signature for `only` is the same as `it`. `RuleTester` calls either `it` or `only` for every case even when some cases have `only: true`, and the test framework is responsible for implementing test case exclusivity. (Note that this is the standard behavior for test suites when using frameworks like [Mocha](https://mochajs.org/); this information is only relevant if you plan to customize `RuleTester.describe`, `RuleTester.it`, or `RuleTester.itOnly`.)
+
+`RuleTester#runAsync` calls `describe`, `it`, and `only` the same way, except that the test function returns a promise that is fulfilled if the test passes and rejected if the test fails. If `it` or `only` returns a promise, `RuleTester#runAsync` waits for it before fulfilling its own promise.
 
 Example of customizing `RuleTester`:
 
