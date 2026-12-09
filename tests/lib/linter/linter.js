@@ -12632,6 +12632,348 @@ let c; // var a = "test2";
 			});
 		});
 
+		describe("asynchronous create()", () => {
+			const asyncCreatePlugin = {
+				rules: {
+					// loads its visitor asynchronously
+					"async-create": {
+						meta: { fixable: "code" },
+						async create(context) {
+							await tick();
+
+							return {
+								Identifier(node) {
+									if (node.name === "foo") {
+										context.report({
+											node,
+											message: "Unexpected foo.",
+											fix: fixer =>
+												fixer.replaceText(node, "bar"),
+										});
+									}
+								},
+							};
+						},
+					},
+
+					// rejects while loading
+					"async-create-throw": {
+						async create() {
+							await tick();
+							throw new Error("Create failure");
+						},
+					},
+
+					// resolves to null
+					"async-create-null": {
+						async create() {
+							await tick();
+							return null;
+						},
+					},
+				},
+			};
+
+			it("should run a rule whose create() function returns a promise", async () => {
+				const messages = await linter.verifyAsync(
+					"foo; bar;",
+					{
+						plugins: { test: asyncCreatePlugin },
+						rules: { "test/async-create": "error" },
+					},
+					filename,
+				);
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(messages[0].ruleId, "test/async-create");
+				assert.strictEqual(messages[0].message, "Unexpected foo.");
+				assert.strictEqual(messages[0].column, 1);
+			});
+
+			it("should run a rule whose create() function and visitor methods return promises", async () => {
+				const plugin = {
+					rules: {
+						"fully-async": {
+							async create(context) {
+								await tick();
+
+								return {
+									async Identifier(node) {
+										await tick();
+										context.report({
+											node,
+											message: `Found ${node.name}.`,
+										});
+									},
+								};
+							},
+						},
+					},
+				};
+
+				const messages = await linter.verifyAsync(
+					"foo; bar;",
+					{
+						plugins: { test: plugin },
+						rules: { "test/fully-async": "error" },
+					},
+					filename,
+				);
+
+				assert.deepStrictEqual(
+					messages.map(message => message.message),
+					["Found foo.", "Found bar."],
+				);
+			});
+
+			it("should create rules one at a time and call their listeners in configuration order", async () => {
+				const log = [];
+
+				/**
+				 * Creates a rule that logs when it's created and when its listener is called.
+				 * @param {string} name The name to log.
+				 * @param {boolean} isAsync Whether `create()` should wait before returning.
+				 * @returns {Object} The rule.
+				 */
+				function createLoggingRule(name, isAsync) {
+					return {
+						create() {
+							log.push(`create ${name}`);
+
+							const visitor = {
+								Identifier() {
+									log.push(`visit ${name}`);
+								},
+							};
+
+							if (!isAsync) {
+								return visitor;
+							}
+
+							return tick().then(() => {
+								log.push(`created ${name}`);
+								return visitor;
+							});
+						},
+					};
+				}
+
+				await linter.verifyAsync(
+					"foo;",
+					{
+						plugins: {
+							test: {
+								rules: {
+									first: createLoggingRule("first", false),
+									second: createLoggingRule("second", true),
+									third: createLoggingRule("third", false),
+									fourth: createLoggingRule("fourth", true),
+								},
+							},
+						},
+						rules: {
+							"test/first": "error",
+							"test/second": "error",
+							"test/third": "error",
+							"test/fourth": "error",
+						},
+					},
+					filename,
+				);
+
+				assert.deepStrictEqual(log, [
+					"create first",
+					"create second",
+					"created second",
+					"create third",
+					"create fourth",
+					"created fourth",
+					"visit first",
+					"visit second",
+					"visit third",
+					"visit fourth",
+				]);
+			});
+
+			it("should reject with the rule ID when a rule's create() function rejects", async () => {
+				await assertRejects(
+					linter.verifyAsync(
+						"foo;",
+						{
+							plugins: { test: asyncCreatePlugin },
+							rules: { "test/async-create-throw": "error" },
+						},
+						filename,
+					),
+					/^Error while loading rule 'test\/async-create-throw': Create failure\nOccurred while linting filename\.js$/u,
+				);
+			});
+
+			it("should reject when a rule's create() function resolves to null", async () => {
+				await assertRejects(
+					linter.verifyAsync(
+						"foo;",
+						{
+							plugins: { test: asyncCreatePlugin },
+							rules: { "test/async-create-null": "error" },
+						},
+						filename,
+					),
+					/The create\(\) function for rule 'test\/async-create-null' did not return an object\./u,
+				);
+			});
+
+			it("should not create a rule that is turned off", async () => {
+				let created = false;
+
+				const messages = await linter.verifyAsync(
+					"foo;",
+					{
+						plugins: {
+							test: {
+								rules: {
+									off: {
+										async create() {
+											created = true;
+											return {};
+										},
+									},
+								},
+							},
+						},
+						rules: { "test/off": "off" },
+					},
+					filename,
+				);
+
+				assert.isFalse(created);
+				assert.deepStrictEqual(messages, []);
+			});
+
+			it("should fix problems from a rule whose create() function returns a promise", async () => {
+				const result = await linter.verifyAndFixAsync(
+					"foo; foo;",
+					{
+						plugins: { test: asyncCreatePlugin },
+						rules: { "test/async-create": "error" },
+					},
+					filename,
+				);
+
+				assert.isTrue(result.fixed);
+				assert.strictEqual(result.output, "bar; bar;");
+				assert.deepStrictEqual(result.messages, []);
+			});
+
+			it("should throw from verify() when a rule's create() function returns a promise", () => {
+				assert.throws(
+					() =>
+						linter.verify(
+							"foo;",
+							{
+								plugins: { test: asyncCreatePlugin },
+								rules: { "test/async-create": "error" },
+							},
+							filename,
+						),
+					/^Error while loading rule 'test\/async-create': The create\(\) function returned a promise\. Use an asynchronous method such as `Linter#verifyAsync\(\)` instead\.\nOccurred while linting filename\.js$/u,
+				);
+			});
+
+			it("should throw from verifyAndFix() when a rule's create() function returns a promise", () => {
+				assert.throws(
+					() =>
+						linter.verifyAndFix(
+							"foo;",
+							{
+								plugins: { test: asyncCreatePlugin },
+								rules: { "test/async-create": "error" },
+							},
+							filename,
+						),
+					/The create\(\) function returned a promise\./u,
+				);
+			});
+
+			it("should not leave an unhandled rejection when verify() is given a rule whose create() function rejects", async () => {
+				const unhandled = [];
+
+				/**
+				 * Records an unhandled rejection.
+				 * @param {any} reason The rejection reason.
+				 * @returns {void}
+				 */
+				function onUnhandledRejection(reason) {
+					unhandled.push(reason);
+				}
+
+				const canListen = typeof process.on === "function";
+
+				if (canListen) {
+					process.on("unhandledRejection", onUnhandledRejection);
+				}
+
+				try {
+					assert.throws(
+						() =>
+							linter.verify(
+								"foo;",
+								{
+									plugins: { test: asyncCreatePlugin },
+									rules: {
+										"test/async-create-throw": "error",
+									},
+								},
+								filename,
+							),
+						/The create\(\) function returned a promise\./u,
+					);
+
+					// let the rejection settle
+					await tick();
+					await tick();
+				} finally {
+					if (canListen) {
+						process.off("unhandledRejection", onUnhandledRejection);
+					}
+				}
+
+				assert.deepStrictEqual(unhandled, []);
+			});
+
+			itWithStats(
+				"should collect stats including time spent in asynchronous create() functions",
+				async () => {
+					const slowPlugin = {
+						rules: {
+							slow: {
+								async create() {
+									await new Promise(resolve => {
+										setTimeout(resolve, 20);
+									});
+									return {};
+								},
+							},
+						},
+					};
+
+					await linter.verifyAndFixAsync(
+						"foo;",
+						{
+							plugins: { slow: slowPlugin },
+							rules: { "slow/slow": "error" },
+						},
+						{ filename, stats: true },
+					);
+
+					assert.isAtLeast(
+						linter.getTimes().passes[0].rules["slow/slow"].total,
+						15,
+					);
+				},
+			);
+		});
+
 		describe("verifyAndFixAsync()", () => {
 			const config = {
 				plugins: { test: asyncRulesPlugin },

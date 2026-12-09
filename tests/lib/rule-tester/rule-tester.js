@@ -7558,6 +7558,96 @@ describe("RuleTester", () => {
 			);
 		});
 
+		describe("asynchronous create()", () => {
+			// loads its visitor asynchronously, then reports and fixes `foo` identifiers
+			const asyncCreateRule = {
+				meta: {
+					type: "problem",
+					fixable: "code",
+					messages: { noFoo: "Unexpected foo." },
+					schema: [],
+				},
+				async create(context) {
+					await tick();
+
+					return {
+						Identifier(node) {
+							if (node.name === "foo") {
+								context.report({
+									node,
+									messageId: "noFoo",
+									fix: fixer =>
+										fixer.replaceText(node, "bar"),
+								});
+							}
+						},
+					};
+				},
+			};
+
+			it("should test a rule whose create() function returns a promise", async () => {
+				await ruleTester.runAsync(
+					"async-create-rule",
+					asyncCreateRule,
+					{
+						valid: ["bar;"],
+						invalid: [
+							{
+								code: "foo;",
+								output: "bar;",
+								errors: [
+									{ messageId: "noFoo", line: 1, column: 1 },
+								],
+							},
+						],
+					},
+				);
+			});
+
+			it("should reject when a test case for a rule whose create() function returns a promise fails", async () => {
+				await assertRejects(
+					ruleTester.runAsync("async-create-rule", asyncCreateRule, {
+						valid: ["foo;"],
+						invalid: [],
+					}),
+					/Should have no errors but had 1/u,
+				);
+			});
+
+			it("should freeze the context options before calling a create() function that returns a promise", async () => {
+				const rule = {
+					meta: {
+						schema: [{ type: "object" }],
+						messages: { unexpected: "Unexpected." },
+					},
+					async create(context) {
+						await tick();
+						context.options[0].foo = "bar";
+						return {};
+					},
+				};
+
+				await assertRejects(
+					ruleTester.runAsync("mutates-options", rule, {
+						valid: [{ code: "foo;", options: [{}] }],
+						invalid: [],
+					}),
+					/Cannot add property foo, object is not extensible/u,
+				);
+			});
+
+			it("should throw from run() when a rule's create() function returns a promise", () => {
+				assert.throws(
+					() =>
+						ruleTester.run("async-create-rule", asyncCreateRule, {
+							valid: ["bar;"],
+							invalid: [],
+						}),
+					/The create\(\) function returned a promise\. Use `RuleTester#runAsync\(\)` to test rules with an asynchronous create\(\) function\./u,
+				);
+			});
+		});
+
 		it("should reject with the test case location when an invalid test case fails", async () => {
 			const error = await assertRejects(
 				ruleTester.runAsync("async-rule", asyncRule, {
