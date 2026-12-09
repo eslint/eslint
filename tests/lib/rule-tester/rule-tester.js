@@ -7441,4 +7441,511 @@ describe("RuleTester", () => {
 			});
 		});
 	});
+
+	describe("runAsync()", () => {
+		/**
+		 * Creates a promise that is fulfilled after a macrotask so that
+		 * ordering problems would be visible.
+		 * @returns {Promise<void>} The promise.
+		 */
+		function tick() {
+			return new Promise(resolve => {
+				setImmediate(resolve);
+			});
+		}
+
+		/**
+		 * Asserts that a promise rejects with an error whose message matches a pattern.
+		 * @param {Promise<any>} promise The promise to check.
+		 * @param {RegExp} pattern The pattern the error message must match.
+		 * @returns {Promise<Error>} The error.
+		 */
+		async function assertRejects(promise, pattern) {
+			let error;
+
+			try {
+				await promise;
+			} catch (err) {
+				error = err;
+			}
+
+			assert.instanceOf(error, Error, "Expected the promise to reject");
+			assert.match(error.message, pattern);
+			return error;
+		}
+
+		// reports and fixes `foo` identifiers after waiting
+		const asyncRule = {
+			meta: {
+				type: "problem",
+				fixable: "code",
+				hasSuggestions: true,
+				messages: {
+					noFoo: "Unexpected foo.",
+					renameToBaz: "Rename to baz.",
+				},
+				schema: [],
+			},
+			create(context) {
+				return {
+					async Identifier(node) {
+						await tick();
+						if (node.name === "foo") {
+							context.report({
+								node,
+								messageId: "noFoo",
+								fix: fixer => fixer.replaceText(node, "bar"),
+								suggest: [
+									{
+										messageId: "renameToBaz",
+										fix: fixer =>
+											fixer.replaceText(node, "baz"),
+									},
+								],
+							});
+						}
+					},
+				};
+			},
+		};
+
+		beforeEach(() => {
+			ruleTester = new RuleTester();
+		});
+
+		it("should return a promise that is fulfilled when all tests pass", async () => {
+			const result = ruleTester.runAsync("async-rule", asyncRule, {
+				valid: ["bar;", "baz;"],
+				invalid: [
+					{
+						code: "foo;",
+						output: "bar;",
+						errors: [
+							{
+								messageId: "noFoo",
+								line: 1,
+								column: 1,
+								suggestions: [
+									{
+										messageId: "renameToBaz",
+										output: "baz;",
+									},
+								],
+							},
+						],
+					},
+				],
+			});
+
+			assert.instanceOf(result, Promise);
+			assert.isUndefined(await result);
+		});
+
+		it("should not find problems reported asynchronously when using run()", () => {
+			assert.throws(
+				() =>
+					ruleTester.run("async-rule", asyncRule, {
+						valid: [],
+						invalid: [
+							{
+								code: "foo;",
+								output: "bar;",
+								errors: [{ messageId: "noFoo" }],
+							},
+						],
+					}),
+				/Should have 1 error but had 0/u,
+			);
+		});
+
+		it("should reject with the test case location when an invalid test case fails", async () => {
+			const error = await assertRejects(
+				ruleTester.runAsync("async-rule", asyncRule, {
+					valid: [],
+					invalid: [
+						{
+							code: "foo; foo;",
+							output: "bar; bar;",
+							errors: [{ messageId: "noFoo" }],
+						},
+					],
+				}),
+				/Should have 1 error but had 2/u,
+			);
+
+			assert.strictEqual(error.scenarioType, "invalid");
+			assert.strictEqual(error.scenarioIndex, 0);
+			assert.include(
+				error.stack,
+				"roughly at RuleTester.runAsync.invalid[0]",
+			);
+			assert.include(error.stack, "at RuleTester.runAsync (");
+		});
+
+		it("should reject with the test case location when a valid test case fails", async () => {
+			const error = await assertRejects(
+				ruleTester.runAsync("async-rule", asyncRule, {
+					valid: ["bar;", "foo;"],
+					invalid: [],
+				}),
+				/Should have no errors but had 1/u,
+			);
+
+			assert.strictEqual(error.scenarioType, "valid");
+			assert.strictEqual(error.scenarioIndex, 1);
+			assert.include(
+				error.stack,
+				"roughly at RuleTester.runAsync.valid[1]",
+			);
+		});
+
+		it("should check the index of the error that failed", async () => {
+			const error = await assertRejects(
+				ruleTester.runAsync("async-rule", asyncRule, {
+					valid: [],
+					invalid: [
+						{
+							code: "foo;",
+							output: "bar;",
+							errors: [{ messageId: "noFoo", column: 2 }],
+						},
+					],
+				}),
+				/Actual error location does not match expected error location/u,
+			);
+
+			assert.strictEqual(error.errorIndex, 0);
+			assert.include(
+				error.stack,
+				"roughly at RuleTester.runAsync.invalid[0].error[0]",
+			);
+		});
+
+		it("should reject when a suggestion's output is wrong", async () => {
+			await assertRejects(
+				ruleTester.runAsync("async-rule", asyncRule, {
+					valid: [],
+					invalid: [
+						{
+							code: "foo;",
+							output: "bar;",
+							errors: [
+								{
+									messageId: "noFoo",
+									suggestions: [
+										{
+											messageId: "renameToBaz",
+											output: "qux;",
+										},
+									],
+								},
+							],
+						},
+					],
+				}),
+				/Expected the applied suggestion fix to match the test suggestion output/u,
+			);
+		});
+
+		it("should reject when an asynchronous rule listener rejects and restore SourceCode methods", async () => {
+			const {
+				SourceCode,
+			} = require("../../../lib/languages/js/source-code");
+			const { applyInlineConfig } = SourceCode.prototype;
+
+			await assertRejects(
+				ruleTester.runAsync(
+					"async-throw",
+					{
+						create() {
+							return {
+								async Program() {
+									await tick();
+									throw new Error("Async failure");
+								},
+							};
+						},
+					},
+					{ valid: ["foo;"], invalid: [] },
+				),
+				/^Async failure\nOccurred while linting <input>:1\nRule: "rule-to-test\/async-throw"$/u,
+			);
+
+			assert.strictEqual(
+				SourceCode.prototype.applyInlineConfig,
+				applyInlineConfig,
+			);
+		});
+
+		it("should reject when the rule calls a forbidden SourceCode method after waiting", async () => {
+			await assertRejects(
+				ruleTester.runAsync(
+					"forbidden",
+					{
+						create(context) {
+							return {
+								async Program() {
+									await tick();
+									context.sourceCode.applyInlineConfig();
+								},
+							};
+						},
+					},
+					{ valid: ["foo;"], invalid: [] },
+				),
+				/`SourceCode#applyInlineConfig\(\)` cannot be called inside a rule\./u,
+			);
+		});
+
+		it("should reject when a fix produces a parsing error", async () => {
+			await assertRejects(
+				ruleTester.runAsync(
+					"bad-fix",
+					{
+						meta: { fixable: "code" },
+						create(context) {
+							return {
+								async Identifier(node) {
+									await tick();
+									context.report({
+										node,
+										message: "Bad.",
+										fix: fixer =>
+											fixer.insertTextAfter(node, "+"),
+									});
+								},
+							};
+						},
+					},
+					{
+						valid: [],
+						invalid: [{ code: "foo;", output: "foo+;", errors: 1 }],
+					},
+				),
+				/A fatal parsing error occurred in autofix/u,
+			);
+		});
+
+		it("should run test cases one at a time and wait for asynchronous hooks", async () => {
+			const events = [];
+			let active = 0;
+			let maxActive = 0;
+
+			/**
+			 * Creates hooks that record when they run.
+			 * @param {string} name The name of the test case.
+			 * @returns {{before: Function, after: Function}} The hooks.
+			 */
+			function createHooks(name) {
+				return {
+					async before() {
+						active++;
+						maxActive = Math.max(maxActive, active);
+						await tick();
+						events.push(`before ${name}`);
+					},
+					async after() {
+						await tick();
+						events.push(`after ${name}`);
+						active--;
+					},
+				};
+			}
+
+			await ruleTester.runAsync("async-rule", asyncRule, {
+				valid: [{ code: "bar;", ...createHooks("valid") }],
+				invalid: [
+					{
+						code: "foo;",
+						output: "bar;",
+						errors: [
+							{
+								messageId: "noFoo",
+								suggestions: [
+									{
+										messageId: "renameToBaz",
+										output: "baz;",
+									},
+								],
+							},
+						],
+						...createHooks("invalid"),
+					},
+				],
+			});
+
+			assert.strictEqual(maxActive, 1);
+			assert.deepStrictEqual(events, [
+				"before valid",
+				"after valid",
+				"before invalid",
+				"after invalid",
+			]);
+		});
+
+		it("should reject when an asynchronous hook rejects", async () => {
+			await assertRejects(
+				ruleTester.runAsync("async-rule", asyncRule, {
+					valid: [
+						{
+							code: "bar;",
+							before: () =>
+								Promise.reject(new Error("Hook failed")),
+						},
+					],
+					invalid: [],
+				}),
+				/Hook failed/u,
+			);
+		});
+
+		it("should support languages whose parse() method returns a promise", async () => {
+			const jsonLanguage = jsonPlugin.languages.json;
+			const asyncLanguage = Object.create(jsonLanguage);
+			const parse = sinon.spy();
+
+			asyncLanguage.parse = async (...args) => {
+				parse(...args);
+				await tick();
+				return jsonLanguage.parse(...args);
+			};
+
+			const jsonRuleTester = new RuleTester({
+				plugins: {
+					json: { ...jsonPlugin, languages: { json: asyncLanguage } },
+				},
+				language: "json/json",
+			});
+
+			await jsonRuleTester.runAsync(
+				"no-empty-keys",
+				jsonPlugin.rules["no-empty-keys"],
+				{
+					valid: ['{"foo": 1}'],
+					invalid: [
+						{
+							code: '{"": 1}',
+							errors: [{ messageId: "emptyKey" }],
+						},
+					],
+				},
+			);
+
+			assert.strictEqual(parse.callCount, 2);
+		});
+
+		it("should return a promise that is fulfilled immediately when the test framework defers tests", async () => {
+			const originalIt = RuleTester.it;
+			const testFunctions = [];
+
+			RuleTester.it = (text, method) => {
+				testFunctions.push(method);
+			};
+
+			let result;
+
+			try {
+				result = ruleTester.runAsync("async-rule", asyncRule, {
+					valid: ["bar;", "foo;"],
+					invalid: [],
+				});
+			} finally {
+				RuleTester.it = originalIt;
+			}
+
+			await result;
+
+			assert.strictEqual(testFunctions.length, 2);
+			await testFunctions[0]();
+			await assertRejects(
+				testFunctions[1](),
+				/Should have no errors but had 1/u,
+			);
+		});
+
+		describe("without a test framework", () => {
+			let originalGlobalIt;
+			let originalGlobalDescribe;
+			let originalRuleTesterDescribe;
+			let originalRuleTesterIt;
+
+			/**
+			 * Calls a function while the test framework's globals are hidden.
+			 * @param {Function} fn The function to call.
+			 * @returns {any} The return value of `fn`.
+			 */
+			function withoutTestFramework(fn) {
+				originalGlobalIt = global.it;
+				originalGlobalDescribe = global.describe;
+				originalRuleTesterDescribe = RuleTester.describe;
+				originalRuleTesterIt = RuleTester.it;
+
+				// eslint-disable-next-line no-global-assign -- Temporarily override Mocha global
+				it = void 0;
+				// eslint-disable-next-line no-global-assign -- Temporarily override Mocha global
+				describe = void 0;
+				RuleTester.describe = void 0;
+				RuleTester.it = void 0;
+
+				try {
+					return fn();
+				} finally {
+					// eslint-disable-next-line no-global-assign -- Restore Mocha global
+					it = originalGlobalIt;
+					// eslint-disable-next-line no-global-assign -- Restore Mocha global
+					describe = originalGlobalDescribe;
+					RuleTester.describe = originalRuleTesterDescribe;
+					RuleTester.it = originalRuleTesterIt;
+				}
+			}
+
+			it("should run all test cases and fulfill the returned promise", async () => {
+				await withoutTestFramework(() =>
+					ruleTester.runAsync("async-rule", asyncRule, {
+						valid: ["bar;"],
+						invalid: [
+							{
+								code: "foo;",
+								output: "bar;",
+								errors: [
+									{
+										messageId: "noFoo",
+										suggestions: [
+											{
+												messageId: "renameToBaz",
+												output: "baz;",
+											},
+										],
+									},
+								],
+							},
+						],
+					}),
+				);
+			});
+
+			it("should reject with the actual and expected values in the message when a test case fails", async () => {
+				await assertRejects(
+					withoutTestFramework(() =>
+						ruleTester.runAsync("async-rule", asyncRule, {
+							valid: [],
+							invalid: [
+								{
+									code: "foo;",
+									output: "qux;",
+									errors: [
+										{
+											messageId: "noFoo",
+											suggestions: 1,
+										},
+									],
+								},
+							],
+						}),
+					),
+					/^Output is incorrect\.[\s\S]* \('bar;' strictEqual 'qux;'\)$/u,
+				);
+			});
+		});
+	});
 });
