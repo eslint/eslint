@@ -12,10 +12,11 @@
 
 Check all that apply.
 
-- [ ] I did _not_ use AI to generate this PR
-- [ ] I used AI to write or edit the description of this PR (including translation)
-- [ ] I used AI to understand the codebase
-- [ ] I used AI to write or edit the files in this PR _and_ I reviewed the files
+- [ ] AI was _not_ used to generate this PR.
+- [ ] AI was used to write or edit the description of this PR (including translation).
+- [ ] AI was used to understand the codebase.
+- [ ] AI was used to write or edit the files in this PR.
+- [ ] **Required.** A human reviewed the changes in this PR before submission.
 
 #### What is the purpose of this pull request? (put an "X" next to an item)
 
