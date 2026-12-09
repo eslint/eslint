@@ -381,4 +381,140 @@ describe("FileEntryCache", () => {
 			assert.isFalse(fs.existsSync(cacheFilePath));
 		});
 	});
+
+	describe("handles cache files produced by file-entry-cache", () => {
+		const fixtureDir = path.resolve(
+			__dirname,
+			"../../fixtures/file-entry-cache-interop",
+		);
+		// The original mtime of the fixture files
+		const fixtureMtime = 1796836625451;
+		const placeholder = "<FIXTURE_DIR>/";
+		let aPath;
+		let bPath;
+		let fixture;
+
+		/**
+		 * Copies the fixture source/cache to the test dir.
+		 * @param {string} strategy The cache strategy the fixture was written with.
+		 * @returns {string} The cache file contents.
+		 */
+		function setUpFixture(strategy) {
+			aPath = path.join(testDir, "a.js");
+			bPath = path.join(testDir, "b.js");
+
+			for (const file of [aPath, bPath]) {
+				fs.copyFileSync(
+					path.join(fixtureDir, "src", path.basename(file)),
+					file,
+				);
+				setMtime(file, fixtureMtime);
+			}
+
+			const escapedDir = JSON.stringify(testDir + path.sep).slice(1, -1);
+			const contents = fs
+				.readFileSync(
+					path.join(fixtureDir, `${strategy}.cache`),
+					"utf8",
+				)
+				.replaceAll(placeholder, escapedDir);
+
+			fs.writeFileSync(cacheFilePath, contents);
+
+			return contents;
+		}
+
+		describe("metadata strategy", () => {
+			beforeEach(() => {
+				fixture = setUpFixture("metadata");
+			});
+
+			it("should report unmodified files as unchanged with their cached data", () => {
+				const expected = new Map(
+					parse(fixture).map(({ key, value }) => [key, value]),
+				);
+				const cache = new FileEntryCache(cacheFilePath);
+
+				for (const file of [aPath, bPath]) {
+					const descriptor = cache.getFileDescriptor(file);
+
+					assert.isFalse(descriptor.changed);
+					assert.deepStrictEqual(descriptor.meta, expected.get(file));
+				}
+			});
+
+			it("should report a modified file as changed", () => {
+				const cache = new FileEntryCache(cacheFilePath);
+
+				fs.writeFileSync(aPath, "var foo = 2;\n");
+				setMtime(aPath, fixtureMtime + 1000);
+
+				assert.isTrue(cache.getFileDescriptor(aPath).changed);
+				assert.isFalse(cache.getFileDescriptor(bPath).changed);
+			});
+
+			it("should write a cache file identical to file-entry-cache", () => {
+				const cache = new FileEntryCache(cacheFilePath);
+
+				cache.getFileDescriptor(aPath);
+				cache.getFileDescriptor(bPath);
+				fs.rmSync(cacheFilePath);
+				cache.reconcile();
+
+				assert.strictEqual(
+					fs.readFileSync(cacheFilePath, "utf8"),
+					fixture,
+				);
+			});
+		});
+
+		describe("content strategy", () => {
+			beforeEach(() => {
+				fixture = setUpFixture("content");
+			});
+
+			it("should report unmodified files as unchanged with their cached data", () => {
+				const expected = new Map(
+					parse(fixture).map(({ key, value }) => [key, value]),
+				);
+				const cache = new FileEntryCache(cacheFilePath, {
+					useChecksum: true,
+				});
+
+				for (const file of [aPath, bPath]) {
+					const descriptor = cache.getFileDescriptor(file);
+
+					assert.isFalse(descriptor.changed);
+					assert.deepStrictEqual(descriptor.meta, expected.get(file));
+				}
+			});
+
+			it("should report a modified file as changed", () => {
+				const cache = new FileEntryCache(cacheFilePath, {
+					useChecksum: true,
+				});
+
+				fs.writeFileSync(aPath, "var foo = 2;\n");
+
+				assert.isTrue(cache.getFileDescriptor(aPath).changed);
+				assert.isFalse(cache.getFileDescriptor(bPath).changed);
+			});
+
+			it("should write a cache file identical to file-entry-cache", () => {
+				const cache = new FileEntryCache(cacheFilePath, {
+					useChecksum: true,
+				});
+
+				cache.getFileDescriptor(aPath);
+				cache.getFileDescriptor(bPath);
+				fs.rmSync(cacheFilePath);
+				cache.reconcile();
+
+				assert.strictEqual(
+					fs.readFileSync(cacheFilePath, "utf8"),
+					fixture,
+				);
+			});
+		});
+	});
 });
