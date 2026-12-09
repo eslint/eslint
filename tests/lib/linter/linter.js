@@ -34,6 +34,12 @@ const jsonPlugin = jsonPluginPackage.default || jsonPluginPackage;
 const TEST_CODE = "var answer = 6 * 7;",
 	BROKEN_TEST_CODE = "var;";
 
+/*
+ * The `stats` option measures time with `process.hrtime()`, which isn't
+ * available in the browser test environment.
+ */
+const itWithStats = typeof process.hrtime === "function" ? it : it.skip;
+
 //------------------------------------------------------------------------------
 // Helpers
 //------------------------------------------------------------------------------
@@ -12244,19 +12250,22 @@ let c; // var a = "test2";
 				);
 			});
 
-			it("should reject with the rule ID when an asynchronous rule listener rejects while collecting stats", async () => {
-				await assertRejects(
-					linter.verifyAndFixAsync(
-						"foo;",
-						{
-							plugins: { test: asyncRulesPlugin },
-							rules: { "test/async-throw": "error" },
-						},
-						{ filename, stats: true },
-					),
-					/Rule: "test\/async-throw"$/u,
-				);
-			});
+			itWithStats(
+				"should reject with the rule ID when an asynchronous rule listener rejects while collecting stats",
+				async () => {
+					await assertRejects(
+						linter.verifyAndFixAsync(
+							"foo;",
+							{
+								plugins: { test: asyncRulesPlugin },
+								rules: { "test/async-throw": "error" },
+							},
+							{ filename, stats: true },
+						),
+						/Rule: "test\/async-throw"$/u,
+					);
+				},
+			);
 
 			it("should reject when a rule's create() function throws", async () => {
 				await assertRejects(
@@ -12569,24 +12578,27 @@ let c; // var a = "test2";
 					assert.strictEqual((await first).length, 1);
 				});
 
-				it("should not reset the stats of an asynchronous verification in progress when verifyAndFix() is called", async () => {
-					const first = linter.verifyAndFixAsync("foo;", config, {
-						stats: true,
-					});
+				itWithStats(
+					"should not reset the stats of an asynchronous verification in progress when verifyAndFix() is called",
+					async () => {
+						const first = linter.verifyAndFixAsync("foo;", config, {
+							stats: true,
+						});
 
-					assert.throws(
-						() =>
-							linter.verifyAndFix("foo;", config, {
-								stats: true,
-							}),
-						/Cannot start a new verification while an asynchronous verification is in progress/u,
-					);
+						assert.throws(
+							() =>
+								linter.verifyAndFix("foo;", config, {
+									stats: true,
+								}),
+							/Cannot start a new verification while an asynchronous verification is in progress/u,
+						);
 
-					await first;
+						await first;
 
-					assert.strictEqual(linter.getTimes().passes.length, 2);
-					assert.strictEqual(linter.getFixPassCount(), 1);
-				});
+						assert.strictEqual(linter.getTimes().passes.length, 2);
+						assert.strictEqual(linter.getFixPassCount(), 1);
+					},
+				);
 
 				it("should allow a new verification after the previous one completed or failed", async () => {
 					await linter.verifyAsync("foo;", config);
@@ -12714,41 +12726,50 @@ let c; // var a = "test2";
 				assert.isTrue(result.messages[0].fatal);
 			});
 
-			it("should collect stats including time spent in asynchronous rule listeners", async () => {
-				const slowPlugin = {
-					rules: {
-						slow: {
-							create: () => ({
-								Program: () =>
-									new Promise(resolve => {
-										setTimeout(resolve, 20);
-									}),
-							}),
-						},
-					},
-				};
-
-				const result = await linter.verifyAndFixAsync(
-					"foo;",
-					{
-						plugins: { test: asyncRulesPlugin, slow: slowPlugin },
+			itWithStats(
+				"should collect stats including time spent in asynchronous rule listeners",
+				async () => {
+					const slowPlugin = {
 						rules: {
-							"test/async-report": "error",
-							"slow/slow": "error",
+							slow: {
+								create: () => ({
+									Program: () =>
+										new Promise(resolve => {
+											setTimeout(resolve, 20);
+										}),
+								}),
+							},
 						},
-					},
-					{ filename, stats: true },
-				);
-				const times = linter.getTimes();
+					};
 
-				assert.strictEqual(result.output, "bar;");
-				assert.strictEqual(linter.getFixPassCount(), 1);
-				assert.strictEqual(times.passes.length, 2);
-				assert.isAtLeast(times.passes[0].rules["slow/slow"].total, 15);
-				assert.isNumber(times.passes[0].parse.total);
-				assert.isNumber(times.passes[0].fix.total);
-				assert.isNumber(times.passes[1].total);
-			});
+					const result = await linter.verifyAndFixAsync(
+						"foo;",
+						{
+							plugins: {
+								test: asyncRulesPlugin,
+								slow: slowPlugin,
+							},
+							rules: {
+								"test/async-report": "error",
+								"slow/slow": "error",
+							},
+						},
+						{ filename, stats: true },
+					);
+					const times = linter.getTimes();
+
+					assert.strictEqual(result.output, "bar;");
+					assert.strictEqual(linter.getFixPassCount(), 1);
+					assert.strictEqual(times.passes.length, 2);
+					assert.isAtLeast(
+						times.passes[0].rules["slow/slow"].total,
+						15,
+					);
+					assert.isNumber(times.passes[0].parse.total);
+					assert.isNumber(times.passes[0].fix.total);
+					assert.isNumber(times.passes[1].total);
+				},
+			);
 		});
 	});
 });
