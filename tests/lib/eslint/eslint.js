@@ -9549,6 +9549,61 @@ describe("ESLint", () => {
 		beforeEach(teardown.prepare);
 		afterEach(teardown.cleanup);
 
+		it("should lint and fix files with a rule whose create() function returns a promise", async () => {
+			const plugin = {
+				rules: {
+					"no-foo": {
+						meta: { fixable: "code" },
+						async create(context) {
+							await tick();
+
+							return {
+								Identifier(node) {
+									if (node.name === "foo") {
+										context.report({
+											node,
+											message: "Unexpected foo.",
+											fix: fixer =>
+												fixer.replaceText(node, "bar"),
+										});
+									}
+								},
+							};
+						},
+					},
+				},
+			};
+
+			eslint = new ESLint({
+				cwd,
+				overrideConfigFile: true,
+				overrideConfig: {
+					plugins: { async: plugin },
+					rules: { "async/no-foo": "error" },
+				},
+			});
+
+			const [lintResult] = await eslint.lintFiles(["a.js"]);
+
+			assert.strictEqual(lintResult.messages.length, 1);
+			assert.strictEqual(lintResult.messages[0].ruleId, "async/no-foo");
+
+			eslint = new ESLint({
+				cwd,
+				fix: true,
+				overrideConfigFile: true,
+				overrideConfig: {
+					plugins: { async: plugin },
+					rules: { "async/no-foo": "error" },
+				},
+			});
+
+			const [fixResult] = await eslint.lintText("foo; foo;");
+
+			assert.strictEqual(fixResult.output, "bar; bar;");
+			assert.deepStrictEqual(fixResult.messages, []);
+		});
+
 		it("should report problems from asynchronous rule listeners in lintText()", async () => {
 			const { plugin } = createAsyncPlugin();
 

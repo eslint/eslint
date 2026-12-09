@@ -839,7 +839,7 @@ The information available is:
 These methods are asynchronous versions of `verify()` and `verifyAndFix()`. They accept the same arguments and return promises that are fulfilled with the same results. Use these methods when linting with:
 
 - A [language](../extend/languages) whose `parse()` method returns a promise.
-- [Rules](../extend/custom-rules) whose visitor methods return promises, such as `async` methods.
+- [Rules](../extend/custom-rules) whose `create()` function or visitor methods return promises, such as `async` functions.
 
 ```js
 const Linter = require("eslint").Linter;
@@ -858,10 +858,10 @@ const { output } = await linter.verifyAndFixAsync("var foo", {
 });
 ```
 
-Rule visitor methods are still called one at a time and in the same order as with `verify()`. When a visitor method returns a promise, ESLint waits for the promise to settle before calling the next visitor method, so code path analysis and the state of `SourceCode` are always consistent with the node being visited. If the promise is rejected, the returned promise is rejected with the same error.
+Rules are created one at a time and in the order they appear in the configuration. When a rule's `create()` function returns a promise, ESLint waits for the promise to be fulfilled with the rule's visitor object before creating the next rule. Rule visitor methods are also called one at a time and in the same order as with `verify()`. When a visitor method returns a promise, ESLint waits for the promise to settle before calling the next visitor method, so code path analysis and the state of `SourceCode` are always consistent with the node being visited. If the promise is rejected, the returned promise is rejected with the same error.
 
 ::: important
-`verify()` and `verifyAndFix()` throw an error if the language's `parse()` method returns a promise, and they don't wait for promises returned from rule visitor methods, so problems reported after a visitor method's promise settles are not included in their results.
+`verify()` and `verifyAndFix()` throw an error if the language's `parse()` method or a rule's `create()` function returns a promise, and they don't wait for promises returned from rule visitor methods, so problems reported after a visitor method's promise settles are not included in their results.
 :::
 
 Only one verification can run at a time on a `Linter` instance. Calling any of the `verify*()` methods while a `verifyAsync()` or `verifyAndFixAsync()` call on the same instance is still in progress throws an error (or rejects the returned promise). To lint multiple files concurrently, use a separate `Linter` instance for each file.
@@ -1174,7 +1174,7 @@ ruleTester.run("my-rule-for-no-foo", rule, {
 
 The `RuleTester#runAsync()` method accepts the same arguments as `RuleTester#run()`. Use it to test:
 
-- Rules whose visitor methods return promises, such as `async` methods.
+- Rules whose `create()` function or visitor methods return promises, such as `async` functions.
 - Rules for a [language](../extend/languages) whose `parse()` method returns a promise.
 
 ```js
@@ -1195,10 +1195,10 @@ ruleTester.runAsync("my-async-rule", myAsyncRule, {
 });
 ```
 
-Test cases are checked the same way as with `RuleTester#run()`, but rules are run with [`Linter#verifyAsync()`](#linterverifyasync-and-linterverifyandfixasync), so ESLint waits for promises returned from visitor methods before continuing. The `before` and `after` functions of a test case may also return promises. Test cases always run one at a time.
+Test cases are checked the same way as with `RuleTester#run()`, but rules are run with [`Linter#verifyAsync()`](#linterverifyasync-and-linterverifyandfixasync), so ESLint waits for promises returned from `create()` and from visitor methods before continuing. The `before` and `after` functions of a test case may also return promises. Test cases always run one at a time.
 
 ::: important
-`RuleTester#run()` doesn't wait for promises returned from visitor methods, so problems that an asynchronous rule reports after waiting are not found. Use `RuleTester#runAsync()` to test asynchronous rules.
+`RuleTester#run()` doesn't wait for promises returned from visitor methods, so problems that an asynchronous rule reports after waiting are not found. `RuleTester#run()` also fails a test case if the rule's `create()` function returns a promise. Use `RuleTester#runAsync()` to test asynchronous rules.
 :::
 
 `RuleTester#runAsync()` returns a promise. When tests run without a test framework (see [Customizing RuleTester](#customizing-ruletester)), the promise is fulfilled after all test cases pass and is rejected if a test case fails, so you can `await` it in a test file that you run directly with Node.js. When a test framework like Mocha defines the tests, the framework runs them later and reports their results, and the promise is fulfilled right away.
