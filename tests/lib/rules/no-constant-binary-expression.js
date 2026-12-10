@@ -129,6 +129,11 @@ ruleTester.run("no-constant-binary-expression", rule, {
 			code: "/a/ >= x",
 			options: [{ checkRelationalComparisons: true }],
 		},
+
+		// `Object(value)` returns `value` when it is already an object
+		"new Object(value) === value",
+		"value === new Object(value)",
+		"new Object(x) !== x",
 	],
 	invalid: [
 		// Error messages
@@ -2962,6 +2967,14 @@ ruleTester.run("no-constant-binary-expression", rule, {
 		},
 
 		// Comparing to always new objects
+		{
+			code: "x === new Object()",
+			errors: [{ messageId: "alwaysNew" }],
+		},
+		{
+			code: "x === new Object(null)",
+			errors: [{ messageId: "alwaysNew" }],
+		},
 		{
 			code: "x === {}",
 			errors: [

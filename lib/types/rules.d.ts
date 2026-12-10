@@ -2231,6 +2231,7 @@ export interface ESLintRules extends Linter.RulesRecord {
 	 * @since 8.14.0
 	 * @see https://eslint.org/docs/latest/rules/no-constant-binary-expression
 	 */
+    
 	"no-constant-binary-expression": Linter.RuleEntry<
 		[
 			Partial<{
