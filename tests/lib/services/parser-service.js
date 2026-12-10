@@ -210,6 +210,26 @@ describe("ParserService", () => {
 			assert.strictEqual(result.sourceCode, fakeSourceCode);
 		});
 
+		it("should accept a thenable that isn't a native promise", async () => {
+			const fakeSourceCode = {};
+			const fakeLanguage = {
+				parse: () => ({
+					then(resolve) {
+						resolve({ ok: true, ast: {} });
+					},
+				}),
+				createSourceCode: () => fakeSourceCode,
+			};
+
+			const result = await parserService.parse(
+				{ path: "test.js", body: "" },
+				{ language: fakeLanguage, languageOptions: {} },
+			);
+
+			assert.strictEqual(result.ok, true);
+			assert.strictEqual(result.sourceCode, fakeSourceCode);
+		});
+
 		it("should return ok: false with errors when the promise resolves to a failed parse", async () => {
 			const fakeLanguage = {
 				parse: () =>

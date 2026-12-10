@@ -12690,6 +12690,42 @@ let c; // var a = "test2";
 				assert.strictEqual(messages[0].column, 1);
 			});
 
+			it("should run a rule whose create() function returns a thenable that isn't a native promise", async () => {
+				const plugin = {
+					rules: {
+						"thenable-create": {
+							create(context) {
+								return {
+									then(resolve) {
+										resolve({
+											Identifier(node) {
+												context.report({
+													node,
+													message: `Found ${node.name}.`,
+												});
+											},
+										});
+									},
+								};
+							},
+						},
+					},
+				};
+
+				const messages = await linter.verifyAsync(
+					"foo;",
+					{
+						plugins: { test: plugin },
+						rules: { "test/thenable-create": "error" },
+					},
+					filename,
+				);
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(messages[0].ruleId, "test/thenable-create");
+				assert.strictEqual(messages[0].message, "Found foo.");
+			});
+
 			it("should run a rule whose create() function and visitor methods return promises", async () => {
 				const plugin = {
 					rules: {
