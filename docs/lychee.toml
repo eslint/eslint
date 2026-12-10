@@ -12,7 +12,7 @@ root_dir = "_site"
 remap = [
     # The bare deployment root, linked as `HEAD` on the versions page. Also
     # covers the `<base href>` value, which lychee reads as a link.
-    '^file://(.*)/docs/head$ file://$1/index.html',
+    '^file://(.*)/docs/head(#.*)?$ file://$1/index.html$2',
     '^file://(.*)/docs/head/(.*)$ file://$1/$2',
 ]
 
