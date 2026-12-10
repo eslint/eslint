@@ -539,7 +539,7 @@ module.exports = {
 		],
 	},
 	create: function (context) {
-		var isDouble = context.options[0] === "as-needed";
+		var isAsNeeded = context.options[0] === "as-needed";
 
 		// ...
 	},
