@@ -18,7 +18,7 @@ this will make sure this variable isn't used in browser code.
 
 This rule allows you to specify global variable names that you don't want to use in your application.
 
-The rule reports every reference to a restricted name that resolves to a global variable, whether the global is declared (for example, through `languageOptions.globals` or a `/* global */` comment) or not declared at all. References to a local variable, parameter, or import with the same name are not reported, because they don't refer to the global.
+The rule reports references to a restricted name that refer to a global variable not declared in the linted code. This includes globals declared only through configuration, such as `languageOptions.globals` or a `/* global */` comment, and names that are not declared at all. Variables declared in the linted code are not reported, even when they are global variables, such as `var` and function declarations at the top level of a file with `sourceType: "script"`. References to a local variable, parameter, or import with the same name are not reported either.
 
 Restricted globals used in TypeScript type positions, such as type annotations, type references, `typeof` type queries, interface inheritance, or class implementations, are ignored by this rule.
 
@@ -136,6 +136,18 @@ const event = 1;
 function onClick(event) {
     console.log(event);
 }
+```
+
+:::
+
+::: correct { "sourceType": "script" }
+
+```js
+/*eslint no-restricted-globals: ["error", "event"]*/
+
+var event = 1;
+
+console.log(event);
 ```
 
 :::
