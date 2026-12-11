@@ -1,6 +1,6 @@
 ---
 title: How ESLint is Maintained
-eleventyNavigation:
+navigation:
     key: how eslint is maintained
     parent: maintain eslint
     title: How ESLint is Maintained

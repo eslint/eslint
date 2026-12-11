@@ -1,6 +1,6 @@
 ---
 title: Migrate to v10.x
-eleventyNavigation:
+navigation:
     key: migrate to v10
     parent: use eslint
     title: Migrate to v10.x

@@ -1,6 +1,6 @@
 ---
 title: Architecture
-eleventyNavigation:
+navigation:
     key: architecture
     parent: contribute to eslint
     title: Architecture

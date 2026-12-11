@@ -1,6 +1,6 @@
 ---
 title: Circular fixes detected …
-eleventyNavigation:
+navigation:
     key: circular fixes
     parent: troubleshooting
     title: Circular fixes detected …

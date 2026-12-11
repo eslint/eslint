@@ -1,0 +1,33 @@
+---
+/**
+ * @fileoverview The rules that replace a deprecated or removed rule,
+ * rendered as or-separated links.
+ */
+import { url } from "@/lib/site";
+
+/** A rule that replaces another one, as in `meta.deprecated.replacedBy`. */
+export interface ReplacedByInfo {
+	/** The replacement rule. The URL is only used for rules in a plugin. */
+	rule: { name: string; url?: string };
+
+	/** The plugin containing the replacement rule, if it isn't a core rule. */
+	plugin?: { name: string; url?: string };
+}
+
+interface Props {
+	/** The rules to list. */
+	specifiers: ReplacedByInfo[];
+}
+
+const { specifiers } = Astro.props;
+---
+
+{specifiers.map((specifier, index) => (
+	<>
+		<a href={specifier.plugin ? specifier.rule.url : specifier.rule.name} class="rule-list-item"><code>{specifier.rule.name}</code></a>
+		{specifier.plugin && (
+			<span> in <a href={specifier.plugin.url && url(specifier.plugin.url)}><code>{specifier.plugin.name}</code></a> </span>
+		)}
+		{index < specifiers.length - 1 && <> or <br /></>}
+	</>
+))}

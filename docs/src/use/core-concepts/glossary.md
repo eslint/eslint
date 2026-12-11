@@ -1,6 +1,6 @@
 ---
 title: Glossary
-eleventyNavigation:
+navigation:
     key: glossary
     title: Glossary
     parent: core concepts

@@ -1,6 +1,6 @@
 ---
 title: Integrations
-eleventyNavigation:
+navigation:
     key: integrations
     parent: use eslint
     title: Integrations

@@ -1,14 +1,11 @@
 ---
 title: Custom Rule Tutorial
-eleventyNavigation:
+navigation:
     key: custom rule tutorial
     parent: create plugins
     title: Custom Rule Tutorial
     order: 1
 ---
-
-{%- from 'components/npm_tabs.macro.html' import npm_tabs with context %}
-{%- from 'components/npx_tabs.macro.html' import npx_tabs %}
 
 This tutorial covers how to create a custom rule for ESLint and distribute it with a plugin.
 
@@ -131,57 +128,62 @@ If the `const foo` declaration is assigned a value of `"bar"`, then the rule doe
 
 ```javascript
 // enforce-foo-bar.js
-{% raw %}
 module.exports = {
-    meta: {
-        type: "problem",
-        docs: {
-            description: "Enforce that a variable named `foo` can only be assigned a value of 'bar'."
-        },
-        fixable: "code",
-        schema: [],
-        languages: ["js/js"]
-    },
-    create(context) {
-        return {
-
-            // Performs action in the function on every variable declarator
-            VariableDeclarator(node) {
-
-                // Check if a `const` variable declaration
-                if (node.parent.kind === "const") {
-
-                    // Check if variable name is `foo`
-                    if (node.id.type === "Identifier" && node.id.name === "foo") {
-
-                        // Check if value of variable is "bar"
-                        if (node.init && node.init.type === "Literal" && node.init.value !== "bar") {
-
-                            /*
-                             * Report error to ESLint. Error message uses
-                             * a message placeholder to include the incorrect value
-                             * in the error message.
-                             * Also includes a `fix(fixer)` function that replaces
-                             * any values assigned to `const foo` with "bar".
-                             */
-                            context.report({
-                                node,
-                                message: 'Value other than "bar" assigned to `const foo`. Unexpected value: {{ notBar }}.',
-                                data: {
-                                    notBar: node.init.value
-                                },
-                                fix(fixer) {
-                                    return fixer.replaceText(node.init, '"bar"');
-                                }
-                            });
-                        }
-                    }
-                }
-            }
-        };
-    }
+	meta: {
+		type: "problem",
+		docs: {
+			description:
+				"Enforce that a variable named `foo` can only be assigned a value of 'bar'.",
+		},
+		fixable: "code",
+		schema: [],
+		languages: ["js/js"],
+	},
+	create(context) {
+		return {
+			// Performs action in the function on every variable declarator
+			VariableDeclarator(node) {
+				// Check if a `const` variable declaration
+				if (node.parent.kind === "const") {
+					// Check if variable name is `foo`
+					if (
+						node.id.type === "Identifier" &&
+						node.id.name === "foo"
+					) {
+						// Check if value of variable is "bar"
+						if (
+							node.init &&
+							node.init.type === "Literal" &&
+							node.init.value !== "bar"
+						) {
+							/*
+							 * Report error to ESLint. Error message uses
+							 * a message placeholder to include the incorrect value
+							 * in the error message.
+							 * Also includes a `fix(fixer)` function that replaces
+							 * any values assigned to `const foo` with "bar".
+							 */
+							context.report({
+								node,
+								message:
+									'Value other than "bar" assigned to `const foo`. Unexpected value: {{ notBar }}.',
+								data: {
+									notBar: node.init.value,
+								},
+								fix(fixer) {
+									return fixer.replaceText(
+										node.init,
+										'"bar"',
+									);
+								},
+							});
+						}
+					}
+				}
+			},
+		};
+	},
 };
-{% endraw %}
 ```
 
 ## Step 5: Set up Testing
@@ -198,11 +200,11 @@ touch enforce-foo-bar.test.js
 
 You will use the `eslint` package in the test file. Install it as a development dependency:
 
-{{ npm_tabs({
-    command: "install",
-    packages: ["eslint"],
-    args: ["--save-dev"]
-}) }}
+```npm_tabs
+command: "install"
+packages: ["eslint"]
+args: ["--save-dev"]
+```
 
 And add a test script to your `package.json` file to run the tests:
 
@@ -363,10 +365,10 @@ Now you're ready to test the custom rule with the locally defined plugin.
 
 Run ESLint on `example.js`:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["example.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["example.js"]
+```
 
 This produces the following output in the terminal:
 
@@ -430,12 +432,12 @@ Next, you can use the published plugin.
 
 Run the following command in your project to download the package:
 
-{{ npm_tabs({
-    command: "install",
-    packages: ["eslint-plugin-example"],
-    args: ["--save-dev"],
-    comment: "Add your package name here"
-}) }}
+```npm_tabs
+command: "install"
+packages: ["eslint-plugin-example"]
+args: ["--save-dev"]
+comment: "Add your package name here"
+```
 
 Update the `eslint.config.js` to use the packaged version of the plugin:
 
@@ -453,10 +455,10 @@ Now you're ready to test the custom rule.
 
 Run ESLint on the `example.js` file you created in step 8, now with the downloaded plugin:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["example.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["example.js"]
+```
 
 This produces the following output in the terminal:
 
@@ -472,10 +474,10 @@ As you can see in the above message, you can actually fix the issue with the `--
 
 Run ESLint again with the `--fix` flag:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["example.js", "--fix"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["example.js", "--fix"]
+```
 
 There is no error output in the terminal when you run this, but you can see the fix applied in `example.js`. You should see the following:
 

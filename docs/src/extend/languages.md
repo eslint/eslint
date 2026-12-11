@@ -1,6 +1,6 @@
 ---
 title: Languages
-eleventyNavigation:
+navigation:
     key: languages
     parent: create plugins
     title: Languages

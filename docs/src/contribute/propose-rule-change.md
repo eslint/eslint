@@ -1,6 +1,6 @@
 ---
 title: Propose a Rule Change
-eleventyNavigation:
+navigation:
     key: propose rule change
     parent: contribute to eslint
     title: Propose a Rule Change

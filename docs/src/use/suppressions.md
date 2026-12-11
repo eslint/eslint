@@ -1,6 +1,6 @@
 ---
 title: Bulk Suppressions
-eleventyNavigation:
+navigation:
     key: suppressions
     parent: use eslint
     title: Bulk Suppressions

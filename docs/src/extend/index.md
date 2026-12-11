@@ -1,6 +1,6 @@
 ---
 title: Extend ESLint
-eleventyNavigation:
+navigation:
     key: extend eslint
     title: Extend ESLint
     order: 2

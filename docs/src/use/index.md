@@ -1,6 +1,6 @@
 ---
 title: Use ESLint in Your Project
-eleventyNavigation:
+navigation:
     key: use eslint
     title: Use ESLint in Your Project
     order: 1

@@ -1,6 +1,6 @@
 ---
 title: Work on Issues
-eleventyNavigation:
+navigation:
     key: work on issues
     parent: contribute to eslint
     title: Work on Issues

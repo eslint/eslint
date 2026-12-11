@@ -1,6 +1,6 @@
 ---
 title: Combine Configs
-eleventyNavigation:
+navigation:
     key: combine configs
     parent: configure
     title: Combine Configs

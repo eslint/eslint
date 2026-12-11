@@ -1,6 +1,6 @@
 ---
 title: Configure Plugins
-eleventyNavigation:
+navigation:
     key: configure plugins
     parent: configure
     title: Configure Plugins

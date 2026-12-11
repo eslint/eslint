@@ -1,0 +1,12 @@
+---
+/**
+ * @fileoverview The list of languages the ESLint website is available in.
+ */
+import { config, languages } from "@/lib/site";
+---
+
+<ul class="languages-list">
+	{languages.items.map(language => (
+		<li lang={language.code}><a href={language.url} aria-current={config.lang === language.code ? "true" : undefined}><span class="flag">{language.flag}</span> {language.name}</a></li>
+	))}
+</ul>

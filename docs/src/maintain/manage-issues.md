@@ -1,6 +1,6 @@
 ---
 title: Manage Issues and Pull Requests
-eleventyNavigation:
+navigation:
     key: manage issues
     parent: maintain eslint
     title: Manage Issues and Pull Requests

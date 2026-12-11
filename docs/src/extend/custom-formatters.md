@@ -1,6 +1,6 @@
 ---
 title: Custom Formatters
-eleventyNavigation:
+navigation:
     key: custom formatters
     parent: extend eslint
     title: Custom Formatters

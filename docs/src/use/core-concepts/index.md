@@ -1,6 +1,6 @@
 ---
 title: Core Concepts
-eleventyNavigation:
+navigation:
     key: core concepts
     title: Core Concepts
     parent: use eslint

@@ -4,10 +4,10 @@ include_fragments = "anchor-only"
 
 extensions = ["html", "css"]
 
-# The site is deployed under `/docs/head/`, while `_site` is the URL root. A
+# The site is deployed under `/docs/head/`, while `dist` is the URL root. A
 # relative `root_dir` resolves against the working directory, and both the npm
 # script and CI run from `docs`.
-root_dir = "_site"
+root_dir = "dist"
 remap = [
     # The bare deployment root, linked as `HEAD` on the versions page. Also
     # covers the `<base href>` value, which lychee reads as a link.
@@ -48,6 +48,6 @@ exclude = [
 ]
 
 exclude_path = [
-    '_site/use/migrating-to-',  # also skipped as a link source
-    '_site/component-library',  # previews contain placeholder hrefs
+    'dist/use/migrating-to-',  # also skipped as a link source
+    'dist/component-library',  # previews contain placeholder hrefs
 ]
