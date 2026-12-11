@@ -70,9 +70,6 @@ export const isNumberVersion = Boolean(
 	GIT_BRANCH && /^v\d+\.x$/u.test(GIT_BRANCH),
 );
 
-/** Whether this is the documentation for the `main` branch. */
-export const HEAD = GIT_BRANCH === "main";
-
 /** Whether search engines should be asked not to index the pages. */
 export const NOINDEX = GIT_BRANCH !== "latest";
 

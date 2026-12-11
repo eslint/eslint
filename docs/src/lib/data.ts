@@ -24,7 +24,7 @@ import { CONTEXT, GIT_BRANCH, PATH_PREFIX } from "./environment.mjs";
 // Type Definitions
 //-----------------------------------------------------------------------------
 
-export interface ESLintVersion {
+interface ESLintVersion {
 	/** The version number, or "HEAD". */
 	version: string;
 
@@ -121,7 +121,7 @@ function formatLargeNumber(number: number): string {
 // Exports
 //-----------------------------------------------------------------------------
 
-export { campaign, furtherReadingLinks, ruleVersions, rules, rulesMeta };
+export { furtherReadingLinks, ruleVersions, rules, rulesMeta };
 
 /**
  * The names and descriptions of the groups of rules on the rules page.
