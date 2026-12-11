@@ -1339,6 +1339,44 @@ sourceCode = linter.getSourceCode();
 
 linter.getFixPassCount(); // $ExpectType number
 
+linter.verifyAsync(SOURCE, {}); // $ExpectType Promise<LintMessage[]>
+linter.verifyAsync(new SourceCode(SOURCE, AST), {}, "test.js");
+linter.verifyAsync(SOURCE, [{}], { filename: "test.js" });
+linter.verifyAndFixAsync(SOURCE, {}); // $ExpectType Promise<FixReport>
+linter.verifyAndFixAsync(SOURCE, {}, "test.js");
+linter.verifyAndFixAsync(SOURCE, [{}], { fix: false });
+
+(async () => {
+	const asyncMessages = await linter.verifyAsync(SOURCE, {
+		plugins: {
+			test: {
+				rules: {
+					"async-rule": {
+						create(context) {
+							return {
+								async Identifier(node) {
+									await Promise.resolve();
+									context.report({ node, message: "foo" });
+								},
+							};
+						},
+					},
+				},
+			},
+		},
+		rules: { "test/async-rule": "error" },
+	});
+
+	for (const msg of asyncMessages) {
+		msg.ruleId = "foo";
+	}
+
+	const asyncFixResult = await linter.verifyAndFixAsync(SOURCE, {});
+
+	asyncFixResult.fixed = true;
+	asyncFixResult.output = "foo";
+})();
+
 (index: number, ruleId: string) => {
 	const pass = linter.getTimes().passes[index];
 	pass.fix.total; // $ExpectType number
@@ -2176,6 +2214,35 @@ ruleTester.run("my-rule", rule, {
 		{ code: "foo", errors: [{ messageId: "bar" }], after: void 0 },
 	],
 });
+
+const runAsyncResult = ruleTester.runAsync("my-async-rule", rule, {
+	valid: ["foo", { code: "foo", async before() {}, async after() {} }],
+	invalid: [{ code: "bar", errors: 1 }],
+});
+
+runAsyncResult; // $ExpectType Promise<void>
+
+ruleTester.runAsync(
+	"my-async-rule",
+	{
+		create(context) {
+			return {
+				async Identifier(node) {
+					await Promise.resolve();
+					context.report({ node, message: "foo" });
+				},
+			};
+		},
+	},
+	{
+		valid: [],
+		invalid: [{ code: "foo", errors: [{ message: "foo" }] }],
+		assertionOptions: { requireMessage: true },
+	},
+);
+
+// @ts-expect-error -- tests are required
+ruleTester.runAsync("my-async-rule", rule);
 
 RuleTester.describe = null;
 

@@ -34,6 +34,12 @@ const jsonPlugin = jsonPluginPackage.default || jsonPluginPackage;
 const TEST_CODE = "var answer = 6 * 7;",
 	BROKEN_TEST_CODE = "var;";
 
+/*
+ * The `stats` option measures time with `process.hrtime()`, which isn't
+ * available in the browser test environment.
+ */
+const itWithStats = typeof process.hrtime === "function" ? it : it.skip;
+
 //------------------------------------------------------------------------------
 // Helpers
 //------------------------------------------------------------------------------
@@ -11942,6 +11948,1206 @@ let c; // var a = "test2";
 					[],
 				);
 			});
+		});
+	});
+
+	describe("Asynchronous linting", () => {
+		/**
+		 * Creates a promise that is fulfilled after a macrotask so that
+		 * ordering problems would be visible.
+		 * @returns {Promise<void>} The promise.
+		 */
+		function tick() {
+			return new Promise(resolve => {
+				setImmediate(resolve);
+			});
+		}
+
+		/**
+		 * Creates a copy of the JSON language whose `parse()` method returns a promise.
+		 * @param {Function} [onParse] Called when `parse()` is called.
+		 * @returns {Object} The language.
+		 */
+		function createAsyncJSONLanguage(onParse = () => {}) {
+			const jsonLanguage = jsonPlugin.languages.json;
+			const asyncLanguage = Object.create(jsonLanguage);
+
+			asyncLanguage.parse = async (...args) => {
+				onParse(...args);
+				await tick();
+				return jsonLanguage.parse(...args);
+			};
+
+			return asyncLanguage;
+		}
+
+		/**
+		 * Asserts that a promise rejects with an error whose message matches a pattern.
+		 * @param {Promise<any>} promise The promise to check.
+		 * @param {RegExp} [pattern] The pattern the error message must match.
+		 * @returns {Promise<void>} A promise that is fulfilled if the assertion passes.
+		 */
+		async function assertRejects(promise, pattern) {
+			let error;
+
+			try {
+				await promise;
+			} catch (err) {
+				error = err;
+			}
+
+			assert.instanceOf(error, Error, "Expected the promise to reject");
+
+			if (pattern) {
+				assert.match(error.message, pattern);
+			}
+		}
+
+		const asyncRulesPlugin = {
+			rules: {
+				// reports each identifier after waiting
+				"async-report": {
+					meta: { fixable: "code" },
+					create(context) {
+						return {
+							async Identifier(node) {
+								await tick();
+								if (node.name === "foo") {
+									context.report({
+										node,
+										message: "Unexpected foo.",
+										fix: fixer =>
+											fixer.replaceText(node, "bar"),
+									});
+								}
+							},
+						};
+					},
+				},
+
+				// rejects asynchronously
+				"async-throw": {
+					create() {
+						return {
+							async Identifier() {
+								await tick();
+								throw new Error("Async failure");
+							},
+						};
+					},
+				},
+
+				// reports on Program:exit after waiting for code path analysis
+				"async-code-path": {
+					create(context) {
+						const codePaths = [];
+
+						return {
+							async onCodePathEnd(codePath) {
+								await tick();
+								codePaths.push(codePath.origin);
+							},
+							"Program:exit"(node) {
+								context.report({
+									node,
+									message: `Code paths: ${codePaths.join(",")}`,
+								});
+							},
+						};
+					},
+				},
+
+				"async-json": {
+					create(context) {
+						return {
+							async Member(node) {
+								await tick();
+								context.report({
+									node,
+									message: `Member ${node.name.value}`,
+								});
+							},
+						};
+					},
+				},
+			},
+		};
+
+		describe("verifyAsync()", () => {
+			it("should return a promise for the same messages as verify() when rules are synchronous", async () => {
+				const config = { rules: { "no-var": "error", semi: "warn" } };
+				const code =
+					"var a = 1\n// eslint-disable-next-line no-var\nvar b = 2;";
+
+				const expected = linter.verify(code, config, filename);
+				const expectedSuppressed = linter.getSuppressedMessages();
+
+				const result = linter.verifyAsync(code, config, filename);
+
+				assert.instanceOf(result, Promise);
+
+				const messages = await result;
+
+				assert.deepStrictEqual(messages, expected);
+				assert.deepStrictEqual(
+					linter.getSuppressedMessages(),
+					expectedSuppressed,
+				);
+				assert.strictEqual(expectedSuppressed.length, 1);
+			});
+
+			it("should wait for asynchronous rule listeners and call them in order", async () => {
+				const calls = [];
+				const config = {
+					plugins: {
+						test: {
+							rules: {
+								first: {
+									create: () => ({
+										async Identifier(node) {
+											calls.push(
+												`start first ${node.name}`,
+											);
+											await tick();
+											calls.push(
+												`end first ${node.name}`,
+											);
+										},
+									}),
+								},
+								second: {
+									create: () => ({
+										Identifier(node) {
+											calls.push(`second ${node.name}`);
+										},
+										"Program:exit"() {
+											calls.push("exit");
+										},
+									}),
+								},
+							},
+						},
+					},
+					rules: { "test/first": "error", "test/second": "error" },
+				};
+
+				await linter.verifyAsync("a; b;", config);
+
+				assert.deepStrictEqual(calls, [
+					"start first a",
+					"end first a",
+					"second a",
+					"start first b",
+					"end first b",
+					"second b",
+					"exit",
+				]);
+			});
+
+			it("should include problems reported by asynchronous rule listeners", async () => {
+				const messages = await linter.verifyAsync(
+					"foo; baz; foo;",
+					{
+						plugins: { test: asyncRulesPlugin },
+						rules: { "test/async-report": "error" },
+					},
+					filename,
+				);
+
+				assert.strictEqual(messages.length, 2);
+				assert.strictEqual(messages[0].ruleId, "test/async-report");
+				assert.strictEqual(messages[0].message, "Unexpected foo.");
+				assert.strictEqual(messages[0].column, 1);
+				assert.deepStrictEqual(messages[0].fix, {
+					range: [0, 3],
+					text: "bar",
+				});
+				assert.strictEqual(messages[1].column, 11);
+			});
+
+			it("should apply disable directives to problems reported asynchronously", async () => {
+				const messages = await linter.verifyAsync(
+					"foo; // eslint-disable-line test/async-report\nfoo;",
+					{
+						plugins: { test: asyncRulesPlugin },
+						rules: { "test/async-report": "error" },
+					},
+				);
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(messages[0].line, 2);
+				assert.strictEqual(linter.getSuppressedMessages().length, 1);
+			});
+
+			it("should wait for asynchronous code path analysis listeners", async () => {
+				const messages = await linter.verifyAsync("function f() {}", {
+					plugins: { test: asyncRulesPlugin },
+					rules: { "test/async-code-path": "error" },
+				});
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(messages[0].message, "Code paths: function");
+			});
+
+			it("should accept a SourceCode object", async () => {
+				const sourceCode = new SourceCode(
+					"foo;",
+					espree.parse("foo;", {
+						range: true,
+						loc: true,
+						tokens: true,
+						comment: true,
+					}),
+				);
+
+				const messages = await linter.verifyAsync(sourceCode, {
+					plugins: { test: asyncRulesPlugin },
+					rules: { "test/async-report": "error" },
+				});
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(
+					linter.getSourceCode().text,
+					sourceCode.text,
+				);
+			});
+
+			it("should return parsing errors for JavaScript", async () => {
+				const messages = await linter.verifyAsync(BROKEN_TEST_CODE, {
+					rules: { semi: "error" },
+				});
+
+				assert.strictEqual(messages.length, 1);
+				assert.isTrue(messages[0].fatal);
+				assert.match(messages[0].message, /^Parsing error:/u);
+			});
+
+			it("should return a warning when no config matches the file", async () => {
+				const messages = await linter.verifyAsync(
+					"foo",
+					[{ files: ["*.js"] }],
+					"foo.md",
+				);
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(
+					messages[0].message,
+					"No matching configuration found for foo.md.",
+				);
+			});
+
+			it("should reject with the rule ID and file information when an asynchronous rule listener rejects", async () => {
+				await assertRejects(
+					linter.verifyAsync(
+						"\nfoo;",
+						{
+							plugins: { test: asyncRulesPlugin },
+							rules: { "test/async-throw": "error" },
+						},
+						filename,
+					),
+					/^Async failure\nOccurred while linting filename\.js:2\nRule: "test\/async-throw"$/u,
+				);
+			});
+
+			itWithStats(
+				"should reject with the rule ID when an asynchronous rule listener rejects while collecting stats",
+				async () => {
+					await assertRejects(
+						linter.verifyAndFixAsync(
+							"foo;",
+							{
+								plugins: { test: asyncRulesPlugin },
+								rules: { "test/async-throw": "error" },
+							},
+							{ filename, stats: true },
+						),
+						/Rule: "test\/async-throw"$/u,
+					);
+				},
+			);
+
+			it("should reject when a rule's create() function throws", async () => {
+				await assertRejects(
+					linter.verifyAsync("foo;", {
+						plugins: {
+							test: {
+								rules: {
+									bad: {
+										create() {
+											throw new Error("Bad create");
+										},
+									},
+								},
+							},
+						},
+						rules: { "test/bad": "error" },
+					}),
+					/Error while loading rule 'test\/bad': Bad create/u,
+				);
+			});
+
+			it("should only run rules that pass the rule filter", async () => {
+				const messages = await linter.verifyAsync(
+					"foo; var a",
+					{
+						plugins: { test: asyncRulesPlugin },
+						rules: { "test/async-report": "error", semi: "error" },
+					},
+					{ ruleFilter: ({ ruleId }) => ruleId !== "semi" },
+				);
+
+				assert.deepStrictEqual(
+					messages.map(message => message.ruleId),
+					["test/async-report"],
+				);
+			});
+
+			describe("with a language whose parse() method returns a promise", () => {
+				/**
+				 * Creates a config using an asynchronous JSON language.
+				 * @param {Object} language The language to use.
+				 * @returns {Object} The config.
+				 */
+				function createConfig(language) {
+					return {
+						files: ["**/*.json"],
+						plugins: {
+							json: {
+								...jsonPlugin,
+								languages: { json: language },
+								rules: {
+									...jsonPlugin.rules,
+									...asyncRulesPlugin.rules,
+								},
+							},
+						},
+						language: "json/json",
+						rules: {
+							"json/no-empty-keys": "warn",
+							"json/async-json": "error",
+						},
+					};
+				}
+
+				it("should wait for the parser and run synchronous and asynchronous rules", async () => {
+					const parse = sinon.spy();
+					const messages = await linter.verifyAsync(
+						'{ "": 1, "b": 2 }',
+						createConfig(createAsyncJSONLanguage(parse)),
+						"foo.json",
+					);
+
+					assert.isTrue(parse.calledOnce);
+					assert.strictEqual(
+						parse.firstCall.args[0].body,
+						'{ "": 1, "b": 2 }',
+					);
+					assert.deepStrictEqual(
+						messages.map(({ ruleId, message, column }) => ({
+							ruleId,
+							message,
+							column,
+						})),
+						[
+							{
+								ruleId: "json/no-empty-keys",
+								message: "Empty key found.",
+								column: 3,
+							},
+							{
+								ruleId: "json/async-json",
+								message: "Member ",
+								column: 3,
+							},
+							{
+								ruleId: "json/async-json",
+								message: "Member b",
+								column: 10,
+							},
+						],
+					);
+					assert.strictEqual(
+						linter.getSourceCode().text,
+						'{ "": 1, "b": 2 }',
+					);
+				});
+
+				it("should return parsing errors as fatal messages", async () => {
+					const messages = await linter.verifyAsync(
+						"{",
+						createConfig(createAsyncJSONLanguage()),
+						"foo.json",
+					);
+
+					assert.strictEqual(messages.length, 1);
+					assert.isTrue(messages[0].fatal);
+					assert.match(messages[0].message, /^Parsing error:/u);
+				});
+
+				it("should reject when the parser rejects", async () => {
+					const language = createAsyncJSONLanguage();
+
+					language.parse = () =>
+						Promise.reject(new Error("Parser crashed"));
+
+					await assertRejects(
+						linter.verifyAsync(
+							"{}",
+							createConfig(language),
+							"foo.json",
+						),
+						/Parser crashed/u,
+					);
+				});
+
+				it("should throw a helpful error from verify()", () => {
+					assert.throws(
+						() =>
+							linter.verify(
+								"{}",
+								createConfig(createAsyncJSONLanguage()),
+								"foo.json",
+							),
+						/Language parser returned a promise\. Use an asynchronous method such as `Linter#verifyAsync\(\)` instead\./u,
+					);
+				});
+			});
+
+			describe("with processors", () => {
+				const blockProcessor = {
+					preprocess(text) {
+						return text.split("---").map((blockText, index) => ({
+							text: blockText,
+							filename:
+								index === 2 ? "skipped.txt" : `${index}.js`,
+						}));
+					},
+					postprocess(messageLists) {
+						return messageLists.flatMap((messages, index) =>
+							messages.map(message => ({
+								...message,
+								message: `[${index}] ${message.message}`,
+							})),
+						);
+					},
+				};
+
+				it("should lint each code block with asynchronous rules", async () => {
+					const messages = await linter.verifyAsync(
+						"foo;---bar; foo;---foo;",
+						{
+							plugins: { test: asyncRulesPlugin },
+							rules: { "test/async-report": "error" },
+						},
+						{
+							filename: "foo.js",
+							preprocess: blockProcessor.preprocess,
+							postprocess: blockProcessor.postprocess,
+							filterCodeBlock: blockFilename =>
+								blockFilename.endsWith(".js"),
+						},
+					);
+
+					assert.deepStrictEqual(
+						messages.map(({ message, column }) => ({
+							message,
+							column,
+						})),
+						[
+							{ message: "[0] Unexpected foo.", column: 1 },
+							{ message: "[1] Unexpected foo.", column: 6 },
+						],
+					);
+				});
+
+				it("should lint string code blocks", async () => {
+					const messages = await linter.verifyAsync(
+						"ignored",
+						{
+							plugins: { test: asyncRulesPlugin },
+							rules: { "test/async-report": "error" },
+						},
+						{ preprocess: () => ["foo;", "baz;"] },
+					);
+
+					assert.strictEqual(messages.length, 1);
+					assert.strictEqual(messages[0].message, "Unexpected foo.");
+				});
+
+				it("should return preprocessing errors", async () => {
+					const messages = await linter.verifyAsync(
+						"foo;",
+						{},
+						{
+							preprocess() {
+								throw new Error("Preprocessor failed");
+							},
+						},
+					);
+
+					assert.strictEqual(messages.length, 1);
+					assert.strictEqual(
+						messages[0].message,
+						"Preprocessing error: Preprocessor failed",
+					);
+				});
+
+				it("should resolve config again for code blocks with a different extension using a config processor", async () => {
+					const config = [
+						{
+							files: ["**/*.md"],
+							plugins: {
+								test: {
+									processors: {
+										blocks: {
+											preprocess: text => [
+												{ text, filename: "a.json" },
+												{
+													text: "foo;",
+													filename: "b.js",
+												},
+											],
+											postprocess: messageLists =>
+												messageLists.flat(),
+										},
+									},
+								},
+							},
+							processor: "test/blocks",
+						},
+						{
+							files: ["**/*.json"],
+							plugins: {
+								json: {
+									...jsonPlugin,
+									languages: {
+										json: createAsyncJSONLanguage(),
+									},
+								},
+							},
+							language: "json/json",
+							rules: { "json/no-empty-keys": "error" },
+						},
+						{
+							files: ["**/*.js"],
+							plugins: { test2: asyncRulesPlugin },
+							rules: { "test2/async-report": "error" },
+						},
+					];
+
+					const messages = await linter.verifyAsync(
+						'{ "": 1 }',
+						config,
+						{ filename: "doc.md", filterCodeBlock: () => true },
+					);
+
+					assert.deepStrictEqual(
+						messages.map(message => message.ruleId),
+						["json/no-empty-keys", "test2/async-report"],
+					);
+				});
+			});
+
+			describe("concurrency", () => {
+				const config = {
+					plugins: { test: asyncRulesPlugin },
+					rules: { "test/async-report": "error" },
+				};
+
+				it("should reject when another asynchronous verification is in progress", async () => {
+					const first = linter.verifyAsync("foo;", config);
+
+					await assertRejects(
+						linter.verifyAsync("foo;", config),
+						/Cannot start a new verification while an asynchronous verification is in progress/u,
+					);
+					await assertRejects(
+						linter.verifyAndFixAsync("foo;", config),
+						/Cannot start a new verification while an asynchronous verification is in progress/u,
+					);
+					assert.throws(
+						() => linter.verify("foo;", config),
+						/Cannot start a new verification while an asynchronous verification is in progress/u,
+					);
+					assert.throws(
+						() => linter.verifyAndFix("foo;", config),
+						/Cannot start a new verification while an asynchronous verification is in progress/u,
+					);
+
+					assert.strictEqual((await first).length, 1);
+				});
+
+				itWithStats(
+					"should not reset the stats of an asynchronous verification in progress when verifyAndFix() is called",
+					async () => {
+						const first = linter.verifyAndFixAsync("foo;", config, {
+							stats: true,
+						});
+
+						assert.throws(
+							() =>
+								linter.verifyAndFix("foo;", config, {
+									stats: true,
+								}),
+							/Cannot start a new verification while an asynchronous verification is in progress/u,
+						);
+
+						await first;
+
+						assert.strictEqual(linter.getTimes().passes.length, 2);
+						assert.strictEqual(linter.getFixPassCount(), 1);
+					},
+				);
+
+				it("should allow a new verification after the previous one completed or failed", async () => {
+					await linter.verifyAsync("foo;", config);
+
+					await assertRejects(
+						linter.verifyAsync("foo;", {
+							plugins: { test: asyncRulesPlugin },
+							rules: { "test/async-throw": "error" },
+						}),
+					);
+
+					assert.strictEqual(
+						(await linter.verifyAsync("foo;", config)).length,
+						1,
+					);
+					assert.strictEqual(linter.verify("foo;", config).length, 0);
+				});
+
+				it("should allow verifications on different instances at the same time", async () => {
+					const otherLinter = new Linter();
+					const results = await Promise.all([
+						linter.verifyAsync("foo;", config),
+						otherLinter.verifyAsync("foo; foo;", config),
+					]);
+
+					assert.deepStrictEqual(
+						results.map(messages => messages.length),
+						[1, 2],
+					);
+				});
+			});
+		});
+
+		describe("asynchronous create()", () => {
+			const asyncCreatePlugin = {
+				rules: {
+					// loads its visitor asynchronously
+					"async-create": {
+						meta: { fixable: "code" },
+						async create(context) {
+							await tick();
+
+							return {
+								Identifier(node) {
+									if (node.name === "foo") {
+										context.report({
+											node,
+											message: "Unexpected foo.",
+											fix: fixer =>
+												fixer.replaceText(node, "bar"),
+										});
+									}
+								},
+							};
+						},
+					},
+
+					// rejects while loading
+					"async-create-throw": {
+						async create() {
+							await tick();
+							throw new Error("Create failure");
+						},
+					},
+
+					// resolves to null
+					"async-create-null": {
+						async create() {
+							await tick();
+							return null;
+						},
+					},
+				},
+			};
+
+			it("should run a rule whose create() function returns a promise", async () => {
+				const messages = await linter.verifyAsync(
+					"foo; bar;",
+					{
+						plugins: { test: asyncCreatePlugin },
+						rules: { "test/async-create": "error" },
+					},
+					filename,
+				);
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(messages[0].ruleId, "test/async-create");
+				assert.strictEqual(messages[0].message, "Unexpected foo.");
+				assert.strictEqual(messages[0].column, 1);
+			});
+
+			it("should run a rule whose create() function returns a thenable that isn't a native promise", async () => {
+				const plugin = {
+					rules: {
+						"thenable-create": {
+							create(context) {
+								return {
+									then(resolve) {
+										resolve({
+											Identifier(node) {
+												context.report({
+													node,
+													message: `Found ${node.name}.`,
+												});
+											},
+										});
+									},
+								};
+							},
+						},
+					},
+				};
+
+				const messages = await linter.verifyAsync(
+					"foo;",
+					{
+						plugins: { test: plugin },
+						rules: { "test/thenable-create": "error" },
+					},
+					filename,
+				);
+
+				assert.strictEqual(messages.length, 1);
+				assert.strictEqual(messages[0].ruleId, "test/thenable-create");
+				assert.strictEqual(messages[0].message, "Found foo.");
+			});
+
+			it("should run a rule whose create() function and visitor methods return promises", async () => {
+				const plugin = {
+					rules: {
+						"fully-async": {
+							async create(context) {
+								await tick();
+
+								return {
+									async Identifier(node) {
+										await tick();
+										context.report({
+											node,
+											message: `Found ${node.name}.`,
+										});
+									},
+								};
+							},
+						},
+					},
+				};
+
+				const messages = await linter.verifyAsync(
+					"foo; bar;",
+					{
+						plugins: { test: plugin },
+						rules: { "test/fully-async": "error" },
+					},
+					filename,
+				);
+
+				assert.deepStrictEqual(
+					messages.map(message => message.message),
+					["Found foo.", "Found bar."],
+				);
+			});
+
+			it("should create rules one at a time and call their listeners in configuration order", async () => {
+				const log = [];
+
+				/**
+				 * Creates a rule that logs when it's created and when its listener is called.
+				 * @param {string} name The name to log.
+				 * @param {boolean} isAsync Whether `create()` should wait before returning.
+				 * @returns {Object} The rule.
+				 */
+				function createLoggingRule(name, isAsync) {
+					return {
+						create() {
+							log.push(`create ${name}`);
+
+							const visitor = {
+								Identifier() {
+									log.push(`visit ${name}`);
+								},
+							};
+
+							if (!isAsync) {
+								return visitor;
+							}
+
+							return tick().then(() => {
+								log.push(`created ${name}`);
+								return visitor;
+							});
+						},
+					};
+				}
+
+				await linter.verifyAsync(
+					"foo;",
+					{
+						plugins: {
+							test: {
+								rules: {
+									first: createLoggingRule("first", false),
+									second: createLoggingRule("second", true),
+									third: createLoggingRule("third", false),
+									fourth: createLoggingRule("fourth", true),
+								},
+							},
+						},
+						rules: {
+							"test/first": "error",
+							"test/second": "error",
+							"test/third": "error",
+							"test/fourth": "error",
+						},
+					},
+					filename,
+				);
+
+				assert.deepStrictEqual(log, [
+					"create first",
+					"create second",
+					"created second",
+					"create third",
+					"create fourth",
+					"created fourth",
+					"visit first",
+					"visit second",
+					"visit third",
+					"visit fourth",
+				]);
+			});
+
+			it("should reject with the rule ID when a rule's create() function rejects", async () => {
+				await assertRejects(
+					linter.verifyAsync(
+						"foo;",
+						{
+							plugins: { test: asyncCreatePlugin },
+							rules: { "test/async-create-throw": "error" },
+						},
+						filename,
+					),
+					/^Error while loading rule 'test\/async-create-throw': Create failure\nOccurred while linting filename\.js$/u,
+				);
+			});
+
+			it("should reject when a rule's create() function resolves to null", async () => {
+				await assertRejects(
+					linter.verifyAsync(
+						"foo;",
+						{
+							plugins: { test: asyncCreatePlugin },
+							rules: { "test/async-create-null": "error" },
+						},
+						filename,
+					),
+					/The create\(\) function for rule 'test\/async-create-null' did not return an object\./u,
+				);
+			});
+
+			it("should not create a rule that is turned off", async () => {
+				let created = false;
+
+				const messages = await linter.verifyAsync(
+					"foo;",
+					{
+						plugins: {
+							test: {
+								rules: {
+									off: {
+										async create() {
+											created = true;
+											return {};
+										},
+									},
+								},
+							},
+						},
+						rules: { "test/off": "off" },
+					},
+					filename,
+				);
+
+				assert.isFalse(created);
+				assert.deepStrictEqual(messages, []);
+			});
+
+			it("should fix problems from a rule whose create() function returns a promise", async () => {
+				const result = await linter.verifyAndFixAsync(
+					"foo; foo;",
+					{
+						plugins: { test: asyncCreatePlugin },
+						rules: { "test/async-create": "error" },
+					},
+					filename,
+				);
+
+				assert.isTrue(result.fixed);
+				assert.strictEqual(result.output, "bar; bar;");
+				assert.deepStrictEqual(result.messages, []);
+			});
+
+			it("should throw from verify() when a rule's create() function returns a promise", () => {
+				assert.throws(
+					() =>
+						linter.verify(
+							"foo;",
+							{
+								plugins: { test: asyncCreatePlugin },
+								rules: { "test/async-create": "error" },
+							},
+							filename,
+						),
+					/^Error while loading rule 'test\/async-create': The create\(\) function returned a promise\. Use an asynchronous method such as `Linter#verifyAsync\(\)` instead\.\nOccurred while linting filename\.js$/u,
+				);
+			});
+
+			it("should throw from verifyAndFix() when a rule's create() function returns a promise", () => {
+				assert.throws(
+					() =>
+						linter.verifyAndFix(
+							"foo;",
+							{
+								plugins: { test: asyncCreatePlugin },
+								rules: { "test/async-create": "error" },
+							},
+							filename,
+						),
+					/The create\(\) function returned a promise\./u,
+				);
+			});
+
+			it("should not leave an unhandled rejection when verify() is given a rule whose create() function rejects", async () => {
+				const unhandled = [];
+
+				/**
+				 * Records an unhandled rejection.
+				 * @param {any} reason The rejection reason.
+				 * @returns {void}
+				 */
+				function onUnhandledRejection(reason) {
+					unhandled.push(reason);
+				}
+
+				const canListen = typeof process.on === "function";
+
+				if (canListen) {
+					process.on("unhandledRejection", onUnhandledRejection);
+				}
+
+				try {
+					assert.throws(
+						() =>
+							linter.verify(
+								"foo;",
+								{
+									plugins: { test: asyncCreatePlugin },
+									rules: {
+										"test/async-create-throw": "error",
+									},
+								},
+								filename,
+							),
+						/The create\(\) function returned a promise\./u,
+					);
+
+					// let the rejection settle
+					await tick();
+					await tick();
+				} finally {
+					if (canListen) {
+						process.off("unhandledRejection", onUnhandledRejection);
+					}
+				}
+
+				assert.deepStrictEqual(unhandled, []);
+			});
+
+			itWithStats(
+				"should collect stats including time spent in asynchronous create() functions",
+				async () => {
+					const slowPlugin = {
+						rules: {
+							slow: {
+								async create() {
+									await new Promise(resolve => {
+										setTimeout(resolve, 20);
+									});
+									return {};
+								},
+							},
+						},
+					};
+
+					await linter.verifyAndFixAsync(
+						"foo;",
+						{
+							plugins: { slow: slowPlugin },
+							rules: { "slow/slow": "error" },
+						},
+						{ filename, stats: true },
+					);
+
+					assert.isAtLeast(
+						linter.getTimes().passes[0].rules["slow/slow"].total,
+						15,
+					);
+				},
+			);
+		});
+
+		describe("verifyAndFixAsync()", () => {
+			const config = {
+				plugins: { test: asyncRulesPlugin },
+				rules: { "test/async-report": "error" },
+			};
+
+			it("should return the same result as verifyAndFix() when rules are synchronous", async () => {
+				const syncConfig = {
+					rules: { "no-var": "error", semi: "error" },
+				};
+				const expected = linter.verifyAndFix("var a = 1", syncConfig);
+				const result = linter.verifyAndFixAsync(
+					"var a = 1",
+					syncConfig,
+				);
+
+				assert.instanceOf(result, Promise);
+				assert.deepStrictEqual(await result, expected);
+				assert.strictEqual((await result).output, "let a = 1;");
+			});
+
+			it("should apply fixes from asynchronous rules", async () => {
+				const result = await linter.verifyAndFixAsync(
+					"foo; baz; foo;",
+					config,
+					filename,
+				);
+
+				assert.deepStrictEqual(result, {
+					fixed: true,
+					messages: [],
+					output: "bar; baz; bar;",
+				});
+			});
+
+			it("should report remaining problems when fix is false", async () => {
+				const result = await linter.verifyAndFixAsync("foo;", config, {
+					fix: false,
+				});
+
+				assert.isFalse(result.fixed);
+				assert.strictEqual(result.output, "foo;");
+				assert.strictEqual(result.messages.length, 1);
+			});
+
+			it("should apply fixes over multiple passes", async () => {
+				const result = await linter.verifyAndFixAsync("foo;", {
+					...config,
+					rules: {
+						...config.rules,
+						"prefer-const": "error",
+					},
+				});
+
+				assert.strictEqual(result.output, "bar;");
+				assert.isTrue(result.fixed);
+			});
+
+			it("should work with a language whose parse() method returns a promise", async () => {
+				const parse = sinon.spy();
+				const result = await linter.verifyAndFixAsync(
+					'{ "a": 1 }',
+					{
+						files: ["**/*.json"],
+						plugins: {
+							json: {
+								...jsonPlugin,
+								languages: {
+									json: createAsyncJSONLanguage(parse),
+								},
+							},
+						},
+						language: "json/json",
+						rules: { "json/no-empty-keys": "error" },
+					},
+					{ filename: "foo.json" },
+				);
+
+				assert.isTrue(parse.calledOnce);
+				assert.deepStrictEqual(result, {
+					fixed: false,
+					messages: [],
+					output: '{ "a": 1 }',
+				});
+			});
+
+			it("should stop at parsing errors", async () => {
+				const result = await linter.verifyAndFixAsync("var;", config);
+
+				assert.isFalse(result.fixed);
+				assert.strictEqual(result.messages.length, 1);
+				assert.isTrue(result.messages[0].fatal);
+			});
+
+			itWithStats(
+				"should collect stats including time spent in asynchronous rule listeners",
+				async () => {
+					const slowPlugin = {
+						rules: {
+							slow: {
+								create: () => ({
+									Program: () =>
+										new Promise(resolve => {
+											setTimeout(resolve, 20);
+										}),
+								}),
+							},
+						},
+					};
+
+					const result = await linter.verifyAndFixAsync(
+						"foo;",
+						{
+							plugins: {
+								test: asyncRulesPlugin,
+								slow: slowPlugin,
+							},
+							rules: {
+								"test/async-report": "error",
+								"slow/slow": "error",
+							},
+						},
+						{ filename, stats: true },
+					);
+					const times = linter.getTimes();
+
+					assert.strictEqual(result.output, "bar;");
+					assert.strictEqual(linter.getFixPassCount(), 1);
+					assert.strictEqual(times.passes.length, 2);
+					assert.isAtLeast(
+						times.passes[0].rules["slow/slow"].total,
+						15,
+					);
+					assert.isNumber(times.passes[0].parse.total);
+					assert.isNumber(times.passes[0].fix.total);
+					assert.isNumber(times.passes[1].total);
+				},
+			);
 		});
 	});
 });

@@ -987,6 +987,37 @@ Here, the `myCustomVar` variable is marked as used relative to a `ReturnStatemen
 
 ESLint analyzes code paths while traversing AST. You can access code path objects with seven events related to code paths. For more information, refer to [Code Path Analysis](code-path-analysis).
 
+## Asynchronous Rules
+
+A rule's `create()` function and its visitor methods may return promises, for example by being `async` functions. A promise returned from `create()` must be fulfilled with the rule's visitor object.
+
+```js
+module.exports = {
+	meta: { ... },
+	async create(context) {
+		const { checkName } = await import("./name-checker.mjs");
+
+		return {
+			async Identifier(node) {
+				if (!(await checkName(node.name))) {
+					context.report({ node, message: "Unexpected name." });
+				}
+			},
+		};
+	},
+};
+```
+
+ESLint creates rules one at a time and calls visitor methods one at a time, in the same order as for synchronous rules. When a function returns a promise, ESLint waits for it to settle before moving on, so the AST, scope, and code path information are always consistent with the current node.
+
+Asynchronous rules are supported when linting with the ESLint CLI, the [`ESLint`](../integrate/nodejs-api#eslint-class) class, [`Linter#verifyAsync()` and `Linter#verifyAndFixAsync()`](../integrate/nodejs-api#linterverifyasync-and-linterverifyandfixasync), and [`RuleTester#runAsync()`](../integrate/nodejs-api#ruletesterrunasync).
+
+::: important
+`Linter#verify()`, `Linter#verifyAndFix()`, and `RuleTester#run()` throw an error when a rule's `create()` function returns a promise, and they don't wait for promises returned from visitor methods. Integrations and tools that use these synchronous methods can't run asynchronous rules.
+:::
+
+`create()` is called once for each file that's linted. Asynchronous work that only needs to happen once, such as loading a module, is cached or can be moved to the top level of an ES module.
+
 ## Rule Unit Tests
 
 ESLint provides the [`RuleTester`](../integrate/nodejs-api#ruletester) utility to make it easy to write tests for rules.
