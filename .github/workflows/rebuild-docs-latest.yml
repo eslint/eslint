@@ -18,5 +18,5 @@ jobs:
         steps:
             - name: Call Netlify build hook
               env:
-                  BUILD_HOOK_URL: ${{ secrets.DOCS_LATEST_BUILD_HOOK_URL }}
-              run: curl --fail --silent --show-error -X POST -d {} "$BUILD_HOOK_URL"
+                  BUILD_HOOK_URL: ${{ secrets.NETLIFY_DOCS_BUILD_HOOK }}
+              run: curl --fail --silent --show-error -X POST -d {} "$BUILD_HOOK_URL?trigger_branch=latest"
