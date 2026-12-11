@@ -585,21 +585,23 @@ Once you have an instance of `SourceCode`, you can use the following methods on 
 - `getFirstTokens(node, countOptions)`: Returns the first `count` tokens representing the given node.
 - `getLastToken(node, skipOptions)`: Returns the last token representing the given node.
 - `getLastTokens(node, countOptions)`: Returns the last `count` tokens representing the given node.
-- `getTokenAfter(nodeOrToken, skipOptions)`: Returns the first token after the given node or token.
-- `getTokensAfter(nodeOrToken, countOptions)`: Returns `count` tokens after the given node or token.
-- `getTokenBefore(nodeOrToken, skipOptions)`: Returns the first token before the given node or token.
-- `getTokensBefore(nodeOrToken, countOptions)`: Returns `count` tokens before the given node or token.
-- `getFirstTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the first token between two nodes or tokens.
-- `getFirstTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the first `count` tokens between two nodes or tokens.
-- `getLastTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the last token between two nodes or tokens.
-- `getLastTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the last `count` tokens between two nodes or tokens.
-- `getTokens(node)`: Returns all tokens for the given node.
-- `getTokensBetween(nodeOrToken1, nodeOrToken2)`: Returns all tokens between two nodes.
+- `getTokenAfter(nodeOrToken, skipOptions)`: Returns the first token after the given node, token, or comment.
+- `getTokensAfter(nodeOrToken, countOptions)`: Returns `count` tokens after the given node, token, or comment.
+- `getTokenBefore(nodeOrToken, skipOptions)`: Returns the first token before the given node, token, or comment.
+- `getTokensBefore(nodeOrToken, countOptions)`: Returns `count` tokens before the given node, token, or comment.
+- `getFirstTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the first token between the given nodes, tokens, or comments.
+- `getFirstTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the first `count` tokens between the given nodes, tokens, or comments.
+- `getLastTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the last token between the given nodes, tokens, or comments.
+- `getLastTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the last `count` tokens between the given nodes, tokens, or comments.
+- `getTokens(node, countOptions)`: Returns tokens for the given node.
+- `getTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns tokens between the given nodes, tokens, or comments.
 - `getTokenByRangeStart(index, rangeOptions)`: Returns the token whose range starts at the given index in the source.
 - `getNodeByRangeIndex(index)`: Returns the deepest node in the AST containing the given source index.
 - `getLocFromIndex(index)`: Returns an object with `line` and `column` properties, corresponding to the location of the given source index. `line` is 1-based and `column` is 0-based.
 - `getIndexFromLoc(loc)`: Returns the index of a given location in the source code, where `loc` is an object with a 1-based `line` key and a 0-based `column` key.
-- `commentsExistBetween(nodeOrToken1, nodeOrToken2)`: Returns `true` if comments exist between two nodes.
+- `getLoc(nodeOrToken)`: Returns an object with `start` and `end` positions for the given node, token, or comment.
+- `getRange(nodeOrToken)`: Returns an array containing the start index (inclusive) and the end index (exclusive) of the given node, token, or comment.
+- `commentsExistBetween(nodeOrToken1, nodeOrToken2)`: Returns `true` if comments exist between the given nodes, tokens, or comments.
 - `getAncestors(node)`: Returns an array of the ancestors of the given node, starting at the root of the AST and continuing through the direct parent of the given node. This array does not include the given node itself.
 - `getDeclaredVariables(node)`: Returns a list of [variables](./scope-manager-interface#variable-interface) declared by the given node. This information can be used to track references to variables.
     - If the node is a `VariableDeclaration`, all variables declared in the declaration are returned.
