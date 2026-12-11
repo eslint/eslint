@@ -1,6 +1,6 @@
 ---
 title: Configure a Parser
-eleventyNavigation:
+navigation:
     key: configure parser
     parent: configure
     title: Configure a Parser

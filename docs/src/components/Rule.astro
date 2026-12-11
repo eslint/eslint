@@ -1,0 +1,101 @@
+---
+/**
+ * @fileoverview A rule as shown in the list of rules: its name, description,
+ * and the categories it belongs to.
+ */
+import RuleList, { type ReplacedByInfo } from "./RuleList.astro";
+import { url } from "@/lib/site";
+
+interface Props {
+	name: string;
+
+	/** Pass `true` when the rule is deprecated. */
+	deprecated?: boolean;
+
+	/**
+	 * Pass `true` when the rule is removed. Leave it out otherwise, because
+	 * the categories are only shown when it isn't given at all.
+	 */
+	removed?: boolean;
+
+	/** The description as plain text. */
+	description?: string;
+
+	/**
+	 * The description as HTML, such as inline Markdown that was already
+	 * rendered. Used instead of `description` when given.
+	 */
+	descriptionHTML?: string;
+
+	/** The rules that replace this rule when it is deprecated or removed. */
+	replacedBy?: ReplacedByInfo[];
+
+	/**
+	 * The categories the rule belongs to. A category that is exactly `false`
+	 * is hidden from assistive technology.
+	 */
+	categories?: {
+		recommended?: boolean;
+		fixable?: boolean;
+		frozen?: boolean;
+		hasSuggestions?: boolean;
+	};
+}
+
+const {
+	name,
+	deprecated,
+	removed,
+	description,
+	descriptionHTML,
+	replacedBy,
+	categories,
+} = Astro.props;
+const isDeprecated = deprecated === true;
+const isRemoved = removed === true;
+const hasReplacement = Boolean(replacedBy?.length);
+---
+
+<article class:list={["rule", isDeprecated && "rule--deprecated", isRemoved && "rule--removed"]}>
+	<div class="rule__content">
+		{isDeprecated || isRemoved ? (
+			<p class="rule__name">
+				{name}
+				<span class="rule__status">{isDeprecated ? "deprecated" : "removed"}</span>
+			</p>
+		) : (
+			<div class="rule__name_wrapper">
+				<a href={url(`/rules/${name}`)} class="rule__name">{name}</a>
+				{categories?.frozen && (
+					<p class="frozen"> ❄️ <span class="visually-hidden">Frozen</span></p>
+				)}
+			</div>
+		)}
+		{(isDeprecated || isRemoved) && hasReplacement ? (
+			<p class="rule__description">Replaced by <RuleList specifiers={replacedBy ?? []} /></p>
+		) : descriptionHTML === undefined ? (
+			<p class="rule__description">{description}</p>
+		) : (
+			<p class="rule__description" set:html={descriptionHTML} />
+		)}
+	</div>
+	{(removed === undefined || removed === null) && (
+		<div class="rule__categories">
+			<span class="visually-hidden">Categories:</span>
+			{deprecated ? (
+				<p class="rule__categories__type">❌</p>
+			) : (
+				<p class="rule__categories__type" aria-hidden={categories?.recommended === false ? "true" : undefined}>
+					✅ <span class="visually-hidden">Extends</span>
+				</p>
+			)}
+
+			<p class="rule__categories__type" aria-hidden={categories?.fixable === false ? "true" : undefined}>
+				🔧 <span class="visually-hidden">Fix</span>
+			</p>
+			<p class="rule__categories__type" aria-hidden={categories?.hasSuggestions === false ? "true" : undefined}>
+				💡 <span class="visually-hidden">Suggestions</span>
+			</p>
+		</div>
+	)}
+</article>

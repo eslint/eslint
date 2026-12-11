@@ -1,0 +1,37 @@
+---
+title: Replacement Rule list
+---
+
+import RuleList from "@/components/RuleList.astro";
+
+The rule list is a component defined in `components/RuleList.astro`. The component accepts a list of `ReplacedByInfo` and renders them as or-separated links.
+
+## Usage
+
+```astro
+---
+// import the component
+import RuleList from "@/components/RuleList.astro";
+---
+
+<!-- use the component -->
+<RuleList
+	specifiers={[
+		{
+			rule: { name: "global-require", url: "..." },
+			plugin: { name: "@eslint-community/eslint-plugin-n", url: "..." },
+		},
+	]}
+/>
+```
+
+## Examples
+
+<RuleList
+	specifiers={[
+		{
+			rule: { name: "global-require", url: "..." },
+			plugin: { name: "@eslint-community/eslint-plugin-n", url: "..." },
+		},
+	]}
+/>

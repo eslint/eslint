@@ -1,6 +1,6 @@
 ---
 title: Configure Rules
-eleventyNavigation:
+navigation:
     key: configure rules
     parent: configure
     title: Configure Rules

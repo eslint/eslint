@@ -34,8 +34,8 @@
       ],
     },
     "docs": {
-      "entry": ["src/assets/scss/{styles,print}.scss"],
-      "ignore": ["src/assets/js/search.js", "_examples/**"],
+      "entry": ["src/lib/markdown.mjs"],
+      "ignore": ["public/**", "_examples/**"],
     },
     "packages/eslint-config-eslint": {
       "entry": ["tests/types/**/*.mts"],

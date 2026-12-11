@@ -1,0 +1,32 @@
+---
+/**
+ * @fileoverview The layout for pages that aren't documentation, such as the
+ * list of versions.
+ */
+import BaseLayout from "./BaseLayout.astro";
+import DocsHeader from "../components/DocsHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+
+interface Props {
+	/** The page title. Defaults to the title in the site file for the hook. */
+	title?: string;
+
+	/** Identifies the type of page. Used for the body class and default title. */
+	hook: string;
+
+	/** The URL of the page from the root of the site, such as `/versions/`. */
+	pageUrl: string;
+}
+
+const { title, hook, pageUrl } = Astro.props;
+---
+
+<BaseLayout title={title} hook={hook} pageUrl={pageUrl}>
+	<DocsHeader />
+
+	<main id="main" tabindex="-1">
+		<slot />
+	</main>
+
+	<SiteFooter pageUrl={pageUrl} />
+</BaseLayout>

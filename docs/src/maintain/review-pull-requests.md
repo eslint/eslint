@@ -1,6 +1,6 @@
 ---
 title: Review Pull Requests
-eleventyNavigation:
+navigation:
     key: review pull requests
     parent: maintain eslint
     title: Review Pull Requests

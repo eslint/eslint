@@ -1,0 +1,311 @@
+---
+/**
+ * @fileoverview The layout for documentation pages. In addition to the
+ * content of the page, it shows the details of a rule when the title of the
+ * page is the name of a rule.
+ */
+import BaseLayout from "./BaseLayout.astro";
+import Ad from "../components/Ad.astro";
+import Alert from "../components/Alert.astro";
+import CodeCopy from "../components/CodeCopy.astro";
+import DocsFooter from "../components/DocsFooter.astro";
+import DocsHeader from "../components/DocsHeader.astro";
+import DocsIndex from "../components/DocsIndex.astro";
+import DocsToc from "../components/DocsToc.astro";
+import LinkCard from "../components/LinkCard.astro";
+import RelatedRules from "../components/RelatedRules.astro";
+import RuleCategories from "../components/RuleCategories.astro";
+import VersionSwitcher from "../components/VersionSwitcher.astro";
+import { getESLintVersions, ruleVersions, rulesMeta } from "../lib/data";
+import {
+	GIT_BRANCH,
+	isNumberVersion,
+	markdown,
+	site,
+	url,
+} from "../lib/site";
+import { createToc } from "../lib/toc";
+
+interface Props {
+	title: string;
+
+	/**
+	 * The URL of the page from the root of the site, such as
+	 * `/rules/semi.html` or `/use/`.
+	 */
+	pageUrl: string;
+
+	/** The path of the source of the page from the `docs` directory. */
+	inputPath: string;
+
+	/** The HTML of the page. Defaults to the content of the layout. */
+	content?: string;
+
+	/** The URL for editing the page when its source is somewhere else. */
+	editLink?: string;
+
+	/** The names of the rules that are related to the rule. */
+	relatedRules?: string[];
+
+	/** The URLs of pages to learn more from. */
+	furtherReading?: string[];
+
+	/** Whether TypeScript reports what the rule reports. */
+	handledByTypescript?: boolean;
+
+	/** Markdown text with more information about TypeScript and the rule. */
+	extraTypescriptInfo?: string;
+}
+
+const {
+	title,
+	pageUrl,
+	inputPath,
+	editLink,
+	relatedRules,
+	furtherReading,
+	handledByTypescript,
+	extraTypescriptInfo,
+} = Astro.props;
+const content = Astro.props.content ?? (await Astro.slots.render("default"));
+
+const ruleMeta = (rulesMeta as Record<string, any>)[title];
+const addedVersion = (ruleVersions.added as Record<string, string>)[title];
+const removedVersion = (ruleVersions.removed as Record<string, string>)[title];
+const deprecated = ruleMeta?.deprecated;
+const replacedBy = deprecated?.replacedBy?.[0];
+const hasCategories = Boolean(
+	ruleMeta &&
+		(ruleMeta.docs.recommended ||
+			ruleMeta.fixable ||
+			ruleMeta.hasSuggestions),
+);
+
+// the sections that are added after the content of the page
+const sections = [
+	handledByTypescript && {
+		id: "handled_by_typescript",
+		title: "Handled by TypeScript",
+	},
+	relatedRules && { id: "related-rules", title: "Related Rules" },
+	addedVersion && { id: "version", title: "Version" },
+	furtherReading && { id: "further-reading", title: "Further Reading" },
+	ruleMeta && { id: "resources", title: "Resources" },
+].filter(section => !!section);
+
+// the sections are included so that the table of contents is accurate
+const toc = createToc(
+	content +
+		sections
+			.map(section => `<h2 id="${section.id}">${section.title}</h2>`)
+			.join(""),
+);
+
+/**
+ * Creates the description of the deprecation of the rule.
+ * @returns The HTML.
+ */
+function getDeprecatedDescription(): string {
+	let description = `<p>This rule was <strong>deprecated</strong> in ESLint v${deprecated.deprecatedSince}.`;
+
+	if (deprecated.availableUntil) {
+		description += ` It will be removed in <strong>v${deprecated.availableUntil}</strong>.`;
+	}
+
+	if (deprecated.replacedBy.length === 0) {
+		description += " There is no replacement rule.";
+	} else if (replacedBy.plugin) {
+		description += ` Please use the <a href="${replacedBy.rule.url}">corresponding rule</a> in <a href="${replacedBy.plugin.url}">${replacedBy.plugin.name}</a>.`;
+	} else {
+		description += ` Please replace the rule with <a href="${replacedBy.rule.name}">${replacedBy.rule.name}</a>.`;
+	}
+
+	return description;
+}
+
+/**
+ * Determines where the page can be edited.
+ * @returns The URL.
+ */
+async function getEditLink(): Promise<string> {
+	if (editLink) {
+		return editLink;
+	}
+
+	const { isPrereleasePhase } = await getESLintVersions();
+
+	if (isPrereleasePhase && GIT_BRANCH === "latest") {
+		return site.edit_link.start_with_latest + inputPath;
+	}
+
+	if (isNumberVersion) {
+		return `https://github.com/eslint/eslint/edit/${GIT_BRANCH}/docs/${inputPath}`;
+	}
+
+	return site.edit_link.start_with + inputPath;
+}
+---
+
+<BaseLayout title={title} pageUrl={pageUrl}>
+	<DocsHeader />
+
+	<div class="docs-wrapper">
+		<div class="docs-nav">
+			<div class="desktop-only">
+				<VersionSwitcher />
+			</div>
+			<DocsIndex pageUrl={pageUrl} />
+		</div>
+
+		<div class="docs-content">
+			<main id="main" tabindex="-1" class="docs-main">
+				<div class="docs-main__content">
+					<h1>{title}</h1>
+					{
+						ruleMeta && (
+							<>
+								<p
+									set:html={markdown(
+										ruleMeta.docs.description,
+									)}
+								/>
+								<RuleCategories
+									index={hasCategories}
+									recommended={ruleMeta.docs.recommended}
+									fixable={ruleMeta.fixable}
+									frozen={ruleMeta.docs.frozen}
+									hasSuggestions={ruleMeta.hasSuggestions}
+								/>
+								{deprecated && (
+									<Alert
+										type="important"
+										text={getDeprecatedDescription()}
+										url={deprecated.url}
+									/>
+								)}
+							</>
+						)
+					}
+
+					<DocsToc toc={toc} />
+
+					<Fragment set:html={content} />
+
+					{
+						handledByTypescript && (
+							<>
+								<h2 id="handled_by_typescript">
+									Handled by TypeScript
+								</h2>
+								<p>
+									It is safe to disable this rule when using
+									TypeScript because TypeScript's compiler
+									enforces this check.
+								</p>
+								{extraTypescriptInfo && (
+									<p
+										set:html={markdown(
+											extraTypescriptInfo,
+										)}
+									/>
+								)}
+							</>
+						)
+					}
+
+					{
+						relatedRules && (
+							<>
+								<h2 id="related-rules">Related Rules</h2>
+								<RelatedRules rules={relatedRules} />
+							</>
+						)
+					}
+
+					{
+						addedVersion && (
+							<>
+								<h2 id="version">Version</h2>
+								<p>
+									This rule was introduced in ESLint v
+									{addedVersion}
+									{removedVersion &&
+										` and removed in v${removedVersion}`}.
+								</p>
+							</>
+						)
+					}
+
+					{
+						furtherReading && (
+							<>
+								<h2 id="further-reading">Further Reading</h2>
+								{furtherReading.map(link => (
+									<LinkCard url={link} />
+								))}
+							</>
+						)
+					}
+
+					{
+						ruleMeta && (
+							<>
+								<h2 id="resources">Resources</h2>
+								<ul>
+									<li>
+										<a
+											href={`https://github.com/eslint/eslint/blob/main/lib/rules/${title}.js`}
+										>
+											Rule source
+										</a>
+									</li>
+									<li>
+										<a
+											href={`https://github.com/eslint/eslint/blob/main/tests/lib/rules/${title}.js`}
+										>
+											Tests source
+										</a>
+									</li>
+								</ul>
+							</>
+						)
+					}
+				</div>
+
+				<div class="docs-edit-link">
+					<a href={await getEditLink()} class="c-btn c-btn--secondary"
+						>{site.edit_link.text}</a
+					>
+				</div>
+			</main>
+
+			<div class="docs-aside">
+				<div class="docs-aside__content">
+					<aside class="docs-ad">
+						<Ad />
+					</aside>
+					<DocsToc toc={toc} />
+				</div>
+				<DocsFooter pageUrl={pageUrl} />
+			</div>
+		</div>
+
+		<a id="scroll-up-btn" href="#site_top" aria-label="Scroll to top">
+			<svg
+				fill="none"
+				height="24"
+				stroke="currentColor"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				viewBox="0 0 24 24"
+				width="24"
+				><line x1="12" x2="12" y1="19" y2="5"></line><polyline
+					points="5 12 12 5 19 12"></polyline></svg
+			>
+		</a>
+	</div>
+
+	<CodeCopy />
+	<script is:inline src={url("/assets/js/tabs.js")}></script>
+</BaseLayout>

@@ -1,6 +1,6 @@
 ---
 title: Formatters Reference
-eleventyNavigation:
+navigation:
     key: formatters
     parent: use eslint
     title: Formatters Reference
@@ -84,11 +84,9 @@ npx eslint --format <Add formatter here> fullOfProblems.js
 %>
 <%= outputNote %>
 
-{% raw %}
 ```<%= codeFormat %>
 <%- output %>
 ```
-{% endraw %}
 <% } else {-%>
 
 Example output:

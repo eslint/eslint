@@ -1,6 +1,6 @@
 ---
 title: Plugin Migration to Flat Config
-eleventyNavigation:
+navigation:
     key: plugin flat config
     parent: create plugins
     title: Migration to Flat Config

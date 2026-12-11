@@ -1,6 +1,6 @@
 ---
 title: Report Bugs
-eleventyNavigation:
+navigation:
     key: report bugs
     parent: contribute to eslint
     title: Report Bugs

@@ -1,6 +1,6 @@
 ---
 title: Configure ESLint
-eleventyNavigation:
+navigation:
     key: configure
     parent: use eslint
     title: Configure ESLint

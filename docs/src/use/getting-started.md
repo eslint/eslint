@@ -1,14 +1,11 @@
 ---
 title: Getting Started with ESLint
-eleventyNavigation:
+navigation:
     key: getting started
     parent: use eslint
     title: Getting Started
     order: 1
 ---
-
-{%- from 'components/npm_tabs.macro.html' import npm_tabs with context %}
-{%- from 'components/npx_tabs.macro.html' import npx_tabs %}
 
 ESLint is a tool for identifying and reporting on patterns found in ECMAScript/JavaScript code, with the goal of making code more consistent and avoiding bugs.
 
@@ -24,29 +21,27 @@ If you use ESLint's TypeScript type definitions, TypeScript 5.3 or later is requ
 
 You can install and configure ESLint using this command:
 
-{{ npm_tabs({
-    command: "init-create",
-    packages: ["@eslint/config@latest"],
-    args: []
-}) }}
+```npm_tabs
+command: "init-create"
+packages: ["@eslint/config@latest"]
+```
 
 If you want to use a specific shareable config that is hosted on npm, you can use the `--config` option and specify the package name:
 
-{{ npm_tabs({
-    command: "init-create",
-    packages: ["@eslint/config@latest", "--", "--config", "eslint-config-xo"],
-    args: [],
-    comment: "use `eslint-config-xo` shared config - npm 7+"
-}) }}
+```npm_tabs
+command: "init-create"
+packages: ["@eslint/config@latest", "--", "--config", "eslint-config-xo"]
+comment: "use `eslint-config-xo` shared config - npm 7+"
+```
 
 **Note:** `npm init @eslint/config` assumes you have a `package.json` file already. If you don't, make sure to run `npm init` or `yarn init` beforehand.
 
 After that, you can run ESLint on any file or directory like this:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["yourfile.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["yourfile.js"]
+```
 
 ## Configuration
 
@@ -118,11 +113,11 @@ Before you begin, you must already have a `package.json` file. If you don't, mak
 
 1. Install the ESLint packages in your project:
 
-{{ npm_tabs({
-    command: "install",
-    packages: ["eslint@latest", "@eslint/js@latest"],
-    args: ["--save-dev"]
-}) }}
+```npm_tabs
+command: "install"
+packages: ["eslint@latest", "@eslint/js@latest"]
+args: ["--save-dev"]
+```
 
 2. Add an `eslint.config.js` file:
 
@@ -154,10 +149,10 @@ Before you begin, you must already have a `package.json` file. If you don't, mak
 
 4. Lint code using the ESLint CLI:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["project-dir/", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["project-dir/", "file.js"]
+```
 
 For more information on the available CLI options, refer to [Command Line Interface](./command-line-interface).
 

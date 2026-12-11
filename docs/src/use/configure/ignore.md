@@ -1,13 +1,11 @@
 ---
 title: Ignore Files
-eleventyNavigation:
+navigation:
     key: ignore files
     parent: configure
     title: Ignore Files
     order: 7
 ---
-
-{%- from 'components/npx_tabs.macro.html' import npx_tabs %}
 
 ::: tip
 This page explains how to ignore files using the flat config format.
@@ -63,10 +61,10 @@ export default defineConfig([
 
 You can also ignore files on the command line using [`--ignore-pattern`](../command-line-interface#--ignore-pattern), such as:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: [".", "--ignore-pattern", "\'.config/*\'"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: [".", "--ignore-pattern", "'.config/*'"]
+```
 
 ## Ignore Directories
 
@@ -158,10 +156,10 @@ Note that only global `ignores` patterns can match directories.
 
 You can also unignore files on the command line using [`--ignore-pattern`](../command-line-interface#--ignore-pattern), such as:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: [".", "--ignore-pattern", "\'!node_modules/\'"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: [".", "--ignore-pattern", "'!node_modules/'"]
+```
 
 ## Glob Pattern Resolution
 
@@ -199,10 +197,10 @@ export default defineConfig([globalIgnores(["foo.js"])]);
 
 And then you run:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["foo.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["foo.js"]
+```
 
 You'll see this warning:
 

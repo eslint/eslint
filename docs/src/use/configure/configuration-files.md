@@ -1,14 +1,11 @@
 ---
 title: Configuration Files
-eleventyNavigation:
+navigation:
     key: configuration files
     parent: configure
     title: Configuration Files
     order: 1
 ---
-
-{%- from 'components/npx_tabs.macro.html' import npx_tabs %}
-{%- from 'components/npm_tabs.macro.html' import npm_tabs with context %}
 
 ::: tip
 This page explains how to use flat config files.
@@ -785,10 +782,10 @@ When ESLint is run on the command line, it determines configuration for each tar
 
 You can prevent this search by using the `-c` or `--config` option on the command line to specify an alternate configuration file, such as:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["--config", "some-other-file.js", "**/*.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--config", "some-other-file.js", "**/*.js"]
+```
 
 In this case, ESLint does not search for configuration files and instead uses `some-other-file.js`.
 
@@ -796,11 +793,11 @@ In this case, ESLint does not search for configuration files and instead uses `s
 
 For Deno and Bun, TypeScript configuration files are natively supported; for Node.js, you must install the optional dev dependency [`jiti`](https://github.com/unjs/jiti) in version 2.2.0 or later in your project (this dependency is not automatically installed by ESLint):
 
-{{ npm_tabs({
-    command: "install",
-    packages: ["jiti"],
-    args: ["--save-dev"]
-}) }}
+```npm_tabs
+command: "install"
+packages: ["jiti"]
+args: ["--save-dev"]
+```
 
 You can then create a configuration file with a `.ts`, `.mts`, or `.cts` extension, and export an array of [configuration objects](#configuration-objects).
 
@@ -831,7 +828,7 @@ If you have multiple ESLint configuration files, ESLint prioritizes JavaScript f
 
 To override this behavior, use the `--config` or `-c` command line option to specify a different configuration file:
 
-{{ npx_tabs({
-    package: "eslint",
-    args: ["--config", "eslint.config.ts"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--config", "eslint.config.ts"]
+```

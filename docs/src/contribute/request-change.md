@@ -1,6 +1,6 @@
 ---
 title: Request a Change
-eleventyNavigation:
+navigation:
     key: request change
     parent: contribute to eslint
     title: Request a Change
