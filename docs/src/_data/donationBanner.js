@@ -24,6 +24,9 @@ const DATA_URL =
 const FIRST_RELEASE_YEAR = 2013;
 const LOCALE = "en-US";
 
+// a stalled request shouldn't hold up the build, so give up after this long
+const FETCH_TIMEOUT = 10_000;
+
 /**
  * Fetches one of eslint.org's data files.
  * @param {string} name The file name without the `.json` extension.
@@ -33,6 +36,10 @@ function fetchSiteData(name) {
 	return eleventyFetch(`${DATA_URL}/${name}.json`, {
 		duration: "1d", // Cache for local development. Netlify does not keep this cache and will therefore always fetch from GitHub.
 		type: "json",
+		fetchOptions: {
+			// covers reading the body as well as waiting for the response
+			signal: AbortSignal.timeout(FETCH_TIMEOUT),
+		},
 	});
 }
 

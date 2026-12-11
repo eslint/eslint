@@ -59,7 +59,6 @@
         var dismiss = banner.querySelector(".donation-banner__dismiss");
         var facts = banner.querySelectorAll(".donation-banner__fact");
         var current = 0;
-        var paused = false;
         var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         // dismissing needs JavaScript, so only show the button now
@@ -89,22 +88,13 @@
         // start on a random fact so returning visitors see something new
         show(Math.floor(Math.random() * facts.length));
 
-        // pause while the visitor is reading or using the banner
-        banner.addEventListener("mouseenter", function () {
-            paused = true;
-        });
-        banner.addEventListener("mouseleave", function () {
-            paused = false;
-        });
-        banner.addEventListener("focusin", function () {
-            paused = true;
-        });
-        banner.addEventListener("focusout", function () {
-            paused = false;
-        });
+        // pause while the pointer is over the banner or focus is inside it
+        function isPaused() {
+            return banner.matches(":hover") || banner.contains(document.activeElement);
+        }
 
         setInterval(function () {
-            if (!paused && !document.hidden) {
+            if (!isPaused() && !document.hidden) {
                 show((current + 1) % facts.length);
             }
         }, 7000);
