@@ -172,7 +172,7 @@ The `ESLint` constructor takes an `options` object. If you omit the `options` ob
 ##### Suppressions
 
 - `options.applySuppressions` (`boolean`)<br>
-  Default is `false`. If `true`, suppressions from the suppressions file are automatically applied to results from both [`eslint.lintFiles()`][eslint-lintfiles] and [`eslint.lintText()`][eslint-linttext]. When using `eslint.lintText()`, the `filePath` option must also be provided for suppressions to take effect.
+  Default is `false`. If `true`, suppressions from the suppressions file are automatically applied to results from both [`eslint.lintFiles()`][eslint-lintfiles] and [`eslint.lintText()`][eslint-linttext]. When using `eslint.lintText()`, the `filePath` option must also be provided for suppressions to take effect. If the `fix` option is also enabled, fixes are not applied for rules that are suppressed for the file being linted.
 - `options.suppressionsLocation` (`string`)<br>
   Default is `"eslint-suppressions.json"`. The path to the suppressions file. The path can be absolute or relative to `cwd`.
 
@@ -263,8 +263,8 @@ This method calculates the configuration for a given file, which can be useful f
 
 #### Return Value
 
-- (`Promise<Object>`)<br>
-  The promise that will be fulfilled with a configuration object.
+- (`Promise<CalculatedConfig | undefined>`)<br>
+  The promise that will be fulfilled with a [CalculatedConfig] object, or `undefined` if the file is ignored.
 
 ### ◆ eslint.findConfigFile(filePath)
 
@@ -548,6 +548,25 @@ The `EditInfo` value is information to edit text. The `fix` and `suggestions` pr
 
 This edit information means replacing the range of the `range` property by the `text` property value. It's like `sourceCodeText.slice(0, edit.range[0]) + edit.text + sourceCodeText.slice(edit.range[1])`. Therefore, it's an add if the `range[0]` and `range[1]` property values are the same value, and it's removal if the `text` property value is empty string.
 
+### ◆ CalculatedConfig type
+
+A `CalculatedConfig` object is the configuration ESLint uses to lint a file, merged from all configuration objects that match the file. The [`eslint.calculateConfigForFile()`][eslint-calculateconfigforfile] method returns a promise that is fulfilled with one. It has the following properties:
+
+- `language` (`Language`)<br>
+  The [language](../extend/languages#the-language-object) object used to lint the file.
+- `languageOptions` (`Object`)<br>
+  The language options, merged with the language's default options and normalized by the language.
+- `linterOptions` (`Object`)<br>
+  The [options related to the linting process](../use/configure/configuration-files#configure-linter-options).
+- `processor` (`Processor | undefined`)<br>
+  The [processor](../extend/custom-processors) object used to preprocess and postprocess the file. This property is undefined if no matching configuration object sets `processor`.
+- `plugins` (`Record<string, Plugin>`)<br>
+  The [plugins](../extend/plugins) available to the file.
+- `rules` (`Record<string, [0 | 1 | 2, ...unknown[]]> | undefined`)<br>
+  The [rule configurations](../use/configure/rules), each normalized to an array of the numeric severity followed by any rule options, merged with the rule's [default options](../extend/custom-rules#option-defaults). This property is undefined if no matching configuration object sets `rules`.
+- `settings` (`Object | undefined`)<br>
+  The [shared settings](../use/configure/configuration-files#configure-shared-settings) available to all rules. This property is undefined if no matching configuration object sets `settings`.
+
 ### ◆ LoadedFormatter type
 
 The `LoadedFormatter` value is the object to convert the [LintResult] objects to text. The [eslint.loadFormatter()][eslint-loadformatter] method returns it. It has the following method:
@@ -741,7 +760,7 @@ The information available for each linting message is:
 - `fix` - an object describing the fix for the problem (this property is omitted if no fix is available).
 - `suggestions` - an array of objects describing possible lint fixes for editors to programmatically enable (see details in the [Working with Rules docs](../extend/custom-rules#providing-suggestions)).
 
-You can get the suppressed messages from the previous run by `getSuppressedMessages()` method. If there is not a previous run, `getSuppressedMessage()` will return an empty list.
+You can get the suppressed messages from the previous run by `getSuppressedMessages()` method. If there is not a previous run, `getSuppressedMessages()` will return an empty list.
 
 ```js
 const Linter = require("eslint").Linter;
@@ -1221,9 +1240,11 @@ module.exports = runWithStrictAssertions;
 [third-party-formatters]: https://www.npmjs.com/search?q=eslintformatter
 [eslint-lintfiles]: #-eslintlintfilespatterns
 [eslint-linttext]: #-eslintlinttextcode-options
+[eslint-calculateconfigforfile]: #-eslintcalculateconfigforfilefilepath
 [eslint-loadformatter]: #-eslintloadformatternameorpath
 [lintresult]: #-lintresult-type
 [lintmessage]: #-lintmessage-type
 [suppressedlintmessage]: #-suppressedlintmessage-type
 [editinfo]: #-editinfo-type
+[calculatedconfig]: #-calculatedconfig-type
 [loadedformatter]: #-loadedformatter-type

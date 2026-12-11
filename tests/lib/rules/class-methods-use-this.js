@@ -751,6 +751,7 @@ ruleTesterTypeScript.run("class-methods-use-this", rule, {
 			errors: [
 				{
 					messageId: "missingThis",
+					data: { name: "method 'method'" },
 				},
 			],
 		},
@@ -763,6 +764,7 @@ ruleTesterTypeScript.run("class-methods-use-this", rule, {
 			errors: [
 				{
 					messageId: "missingThis",
+					data: { name: "method 'method'" },
 				},
 			],
 		},
@@ -775,6 +777,7 @@ ruleTesterTypeScript.run("class-methods-use-this", rule, {
 			errors: [
 				{
 					messageId: "missingThis",
+					data: { name: "method 'method'" },
 				},
 			],
 		},
@@ -787,6 +790,20 @@ ruleTesterTypeScript.run("class-methods-use-this", rule, {
 			errors: [
 				{
 					messageId: "missingThis",
+					data: { name: "method 'method'" },
+				},
+			],
+		},
+		{
+			code: `
+  class Foo {
+    accessor #method = () => {}
+  }
+        `,
+			errors: [
+				{
+					messageId: "missingThis",
+					data: { name: "private method #method" },
 				},
 			],
 		},

@@ -609,6 +609,68 @@ const patterns = [
 		invalid: [],
 	},
 
+	// JSON methods.
+	...["parse", "stringify"].map(methodName => ({
+		code: `JSON.${methodName}(foo, function() { console.log(this); z(x => console.log(x, this)); });`,
+		languageOptions: { ecmaVersion: 6 },
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT, MODULES],
+		invalid: [],
+	})),
+	{
+		code: "JSON.stringify(foo, function() { console.log(this); z(x => console.log(x, this)); }, 2);",
+		languageOptions: { ecmaVersion: 6 },
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT, MODULES],
+		invalid: [],
+	},
+	{
+		code: "(JSON?.parse)(foo, function() { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 2020 },
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT, MODULES],
+		invalid: [],
+	},
+	{
+		code: "JSON.parse(foo, () => { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL, USE_STRICT, IMPLIED_STRICT],
+		invalid: [MODULES],
+	},
+	{
+		code: "JSON.parse(foo, function() { function bar() { console.log(this); z(x => console.log(x, this)); } });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "function reviver() { console.log(this); z(x => console.log(x, this)); } JSON.parse(foo, reviver);",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "function foo(JSON) { JSON.parse(bar, function() { console.log(this); z(x => console.log(x, this)); }); }",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "JSON.stringify(function() { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+	{
+		code: "JSON.foo(bar, function() { console.log(this); z(x => console.log(x, this)); });",
+		languageOptions: { ecmaVersion: 6 },
+		errors,
+		valid: [NORMAL],
+		invalid: [USE_STRICT, IMPLIED_STRICT, MODULES],
+	},
+
 	// @this tag.
 	{
 		code: "/** @this Obj */ function foo() { console.log(this); z(x => console.log(x, this)); }",
@@ -1390,6 +1452,7 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		"(function () { return this; } as Foo)?.call(obj);",
 		"var foo = (<Foo>function () { return this; }).bind(obj);",
 		"[].forEach(function () { return this; } as Foo, obj);",
+		"JSON.parse(text, function () { return this; } as Foo);",
 		"(obj.foo as Foo) = function () { return this; };",
 		"(<Foo>obj.foo) = function () { return this; };",
 		"(obj.foo satisfies Foo) = function () { return this; };",
@@ -1407,6 +1470,31 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		"obj.foo = (<any>function () { return function () { return this; }; })();",
 		"obj.foo = (function () { return function () { return this; }; })!();",
 		"obj.foo = (function <T>() { return function () { return this; }; }<string>)();",
+		"((function () { return this; }).call as any)(obj);",
+		"((function () { return this; }).apply as any)(obj, []);",
+		"((function () { return this; }).bind as any)(obj);",
+		"((function () { return this; })?.call as any)(obj);",
+		"((function () { return this; }).call!)(obj);",
+		"((function () { return this; }).call satisfies Foo)(obj);",
+		"(<any>(function () { return this; }).call)(obj);",
+		"(Reflect.apply as any)(function () { return this; }, obj, []);",
+		"(Reflect?.apply as any)(function () { return this; }, obj, []);",
+		"([].forEach as any)(function () { return this; }, obj);",
+		"(Array.from as any)([], function () { return this; }, obj);",
+		"(JSON.parse as any)(text, function () { return this; });",
+		"((function () { return this; }).call<any, [], void>)(obj);",
+		"((function () { return this; }).apply<any, [], void>)(obj, []);",
+		"((function () { return this; }).bind<any>)(obj);",
+		"(Reflect.apply<any, any[], void>)(function () { return this; }, obj, []);",
+		"(Reflect?.apply<any, any[], void>)(function () { return this; }, obj, []);",
+		"(Array.from<number, string>)([], function () { return this; }, obj);",
+		"(Array.fromAsync<number, string>)([], function () { return this; }, obj);",
+		"([].map<string>)(function () { return this; }, obj);",
+		"((Reflect.apply<any, any[], void>) as any)(function () { return this; }, obj, []);",
+		"((Reflect.apply as any)<any, any[], void>)(function () { return this; }, obj, []);",
+		"(obj.foo<string>) = function () { return this; };",
+		"class A { accessor foo = function () { return this; } as Foo; }",
+		"class A { accessor foo = bar || function () { return this; }; }",
 	],
 
 	invalid: [
@@ -2031,6 +2119,70 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		},
 		{
 			code: "obj.foo = (function () { return function () { return this; }; } as any);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "((function () { return this; }).call as any)(null);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "((function () { return this; }).call as any)(null as any);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(Reflect.apply as any)(function () { return this; }, null, []);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "([].forEach as any)(function () { return this; });",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(Array.from as any)([], function () { return this; }, null);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "const call = (function () { return this; }).call as any;",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "((function () { return this; }).call<any, [], void>)(null);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(Reflect.apply<any, any[], void>)(function () { return this; }, null, []);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(Reflect.apply<any, any[], void>)(function () { return this; }, obj);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(Array.from<number, string>)([], function () { return this; }, null);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(Array.fromAsync<number, string>)([], function () { return this; }, null);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "([].map<string>)(function () { return this; }, null);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "([].map<string>)(function () { return this; });",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "((Reflect.apply<any, any[], void>) as any)(function () { return this; }, null, []);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(Reflect.apply as any)(function () { return this; }, (null as any)<any>, []);",
+			errors: [{ messageId: "unexpectedThis" }],
+		},
+		{
+			code: "(foo<string>) = function () { return this; };",
 			errors: [{ messageId: "unexpectedThis" }],
 		},
 	],
