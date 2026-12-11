@@ -563,7 +563,34 @@ ruleTester.run("no-use-before-define", rule, {
 			},
 		},
 		{
+			code: "const a = (() => () => a)();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
 			code: "const a = array.map(x => a.length);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = (cb => cb())(() => a);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = [undefined].map((x = a) => x);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = [1].map(() => a).filter(Boolean);",
 			options: [{ ignoreSelfReferencesInCallbacks: true }],
 			languageOptions: {
 				ecmaVersion: 6,
@@ -2090,7 +2117,37 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
+			code: "const a = (cb => cb())(() => a);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
 			code: "const a = array.map(x => a.length);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = [undefined].map((x = a) => x);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = [1].map(() => a).filter(Boolean);",
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{

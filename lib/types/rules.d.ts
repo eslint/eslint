@@ -4288,7 +4288,7 @@ export interface ESLintRules extends Linter.RulesRecord {
 					/**
 					 * @default false
 					 */
-					ignoreSelfReferentialInitializers: boolean;
+					ignoreSelfReferencesInCallbacks: boolean;
 					/**
 					 * @default true
 					 */
