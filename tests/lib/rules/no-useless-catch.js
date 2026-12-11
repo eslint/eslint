@@ -1517,6 +1517,114 @@ ruleTester.run("no-useless-catch", rule, {
 			],
 		},
 
+		// Removing an empty try can make a following string a directive
+		{
+			code: `
+                function f(a = 0) {
+                    try {} catch (e) { throw e; }
+                    "use strict";
+                    return a;
+                }
+            `,
+			output: `
+                function f(a = 0) {
+                    {}
+                    "use strict";
+                    return a;
+                }
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: `
+                function f() {
+                    try {} catch (e) { throw e; }
+                    "use strict";
+                    return this;
+                }
+            `,
+			output: `
+                function f() {
+                    {}
+                    "use strict";
+                    return this;
+                }
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: `
+                try {} catch (e) { throw e; }
+                "use strict";
+                with (obj) {}
+            `,
+			output: `
+                {}
+                "use strict";
+                with (obj) {}
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: `
+                function f() {
+                    foo();
+                    try {} catch (e) { throw e; }
+                    "use strict";
+                    return this;
+                }
+            `,
+			output: `
+                function f() {
+                    foo();
+                    
+                    "use strict";
+                    return this;
+                }
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: `
+                function f(a = 0) {
+                    try {} catch (e) { throw e; }
+                    return a;
+                }
+            `,
+			output: `
+                function f(a = 0) {
+                    
+                    return a;
+                }
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+
 		// ES5 blocks have no scope, so sibling tries both unwrap
 		{
 			code: `
