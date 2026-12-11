@@ -26,6 +26,26 @@ const ID = /\sid="(?<id>[^"]+)"/u;
 const TAG = /<[^>]+>/gu;
 
 /**
+ * Retrieves the text of a heading, for use in HTML.
+ * @param content The HTML inside of the heading.
+ * @returns The text, in which characters that are special in HTML are
+ *      still escaped.
+ */
+function getText(content: string): string {
+	let text = content;
+	let previous;
+
+	// removing a tag can leave another one behind, as in `<scr<b>ipt>`
+	do {
+		previous = text;
+		text = text.replace(TAG, "");
+	} while (text !== previous);
+
+	// what is left is text, so it can't contain the start of a tag
+	return text.replaceAll("<", "&lt;").replaceAll(">", "&gt;").trim();
+}
+
+/**
  * Finds the item that a heading belongs under.
  * @param previous The item for the previous heading.
  * @param current The item for the heading.
@@ -91,7 +111,7 @@ export function createToc(html: string): string {
 
 		const current = {
 			slug,
-			text: groups!.content.replace(TAG, "").trim(),
+			text: getText(groups!.content),
 			level: Number(groups!.level),
 			children: [],
 		} as unknown as Item;

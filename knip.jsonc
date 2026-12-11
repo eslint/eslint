@@ -34,7 +34,13 @@
       ],
     },
     "docs": {
-      "entry": ["src/lib/markdown.mjs"],
+      "entry": [
+        "postcss.config.mjs",
+        "src/library/*.mdx",
+
+        // added to a layout when a release line nears its end of life
+        "src/components/DeprecationNotice.astro",
+      ],
       "ignore": ["public/**", "_examples/**"],
     },
     "packages/eslint-config-eslint": {

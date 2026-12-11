@@ -14,7 +14,6 @@ import markdownIt from "markdown-it";
 import config from "../_data/config.json";
 import languages from "../_data/languages.json";
 import links from "../_data/links.json";
-import navigation from "../_data/navigation.json";
 import { PATH_PREFIX, SITE_NAME } from "./environment.mjs";
 
 //-----------------------------------------------------------------------------
@@ -34,14 +33,8 @@ const sites = import.meta.glob<string>("../_data/sites/*.yml", {
 // Exports
 //-----------------------------------------------------------------------------
 
-export {
-	GIT_BRANCH,
-	HEAD,
-	NOINDEX,
-	PATH_PREFIX,
-	isNumberVersion,
-} from "./environment.mjs";
-export { config, languages, links, navigation };
+export { GIT_BRANCH, NOINDEX, isNumberVersion } from "./environment.mjs";
+export { config, languages, links };
 
 /**
  * The text and settings for the site, from `src/_data/sites/<name>.yml`.
