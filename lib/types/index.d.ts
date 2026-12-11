@@ -25,7 +25,7 @@
  * SOFTWARE
  */
 
-import * as ESTree from "estree";
+import * as estree from "estree";
 import type {
 	DeprecatedInfo,
 	LanguageOptions as GenericLanguageOptions,
@@ -81,71 +81,84 @@ import type {
 //------------------------------------------------------------------------------
 
 /*
- * ESLint-owned names for the ESTree types referenced in this file, so that
- * declarations emitted by dependent packages can name them through `eslint`
- * even when `@types/estree` is not resolvable from those packages (e.g. with
- * pnpm). A plain alias would be resolved back to the original ESTree name, so
- * object types are wrapped in interfaces and union types in intersections.
+ * ESLint-owned `ESTree` namespace for the types referenced in this file, so
+ * that declarations emitted by dependent packages can name them through
+ * `eslint` even when `@types/estree` is not resolvable from those packages
+ * (for example with pnpm). A plain alias would be resolved back to the
+ * original ESTree name, so object types are wrapped in interfaces and union
+ * types in intersections. Properties that would otherwise keep the original
+ * ESTree types are overridden with these names.
  */
 
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreePosition extends ESTree.Position {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeSourceLocation extends ESTree.SourceLocation {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeBaseNode extends ESTree.BaseNode {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export type ESTreeNode = ESTree.Node & {};
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeProgram extends ESTree.Program {
-	body: Array<ESTreeDirective | ESTreeStatement | ESTreeModuleDeclaration>;
+export namespace ESTree {
+	interface Position extends estree.Position {}
+
+	interface SourceLocation extends estree.SourceLocation {
+		start: Position;
+		end: Position;
+	}
+
+	interface BaseNode extends estree.BaseNode {}
+
+	type Node = estree.Node & {};
+
+	interface Program extends estree.Program {
+		body: Array<Directive | Statement | ModuleDeclaration>;
+	}
+
+	interface Directive extends estree.Directive {}
+
+	type Statement = estree.Statement & {};
+
+	type ModuleDeclaration = estree.ModuleDeclaration & {};
+
+	interface Comment extends estree.Comment {
+		loc?: SourceLocation | null | undefined;
+	}
+
+	interface Identifier extends estree.Identifier {}
+
+	type Expression = estree.Expression & {};
+
+	interface CatchClause extends estree.CatchClause {}
+
+	interface ClassDeclaration extends estree.ClassDeclaration {}
+
+	interface ClassExpression extends estree.ClassExpression {}
+
+	interface FunctionDeclaration extends estree.FunctionDeclaration {}
+
+	interface FunctionExpression extends estree.FunctionExpression {}
+
+	interface ArrowFunctionExpression extends estree.ArrowFunctionExpression {}
+
+	interface AssignmentExpression extends estree.AssignmentExpression {}
+
+	interface ForInStatement extends estree.ForInStatement {}
+
+	interface ForOfStatement extends estree.ForOfStatement {}
+
+	interface ImportSpecifier extends estree.ImportSpecifier {}
+
+	interface ImportDefaultSpecifier extends estree.ImportDefaultSpecifier {}
+
+	interface ImportNamespaceSpecifier
+		extends estree.ImportNamespaceSpecifier {}
+
+	interface ImportDeclaration extends estree.ImportDeclaration {
+		specifiers: Array<
+			ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier
+		>;
+		loc?: SourceLocation | null | undefined;
+	}
+
+	interface VariableDeclarator extends estree.VariableDeclarator {}
+
+	interface VariableDeclaration extends estree.VariableDeclaration {
+		declarations: VariableDeclarator[];
+		loc?: SourceLocation | null | undefined;
+	}
 }
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeDirective extends ESTree.Directive {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export type ESTreeStatement = ESTree.Statement & {};
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export type ESTreeModuleDeclaration = ESTree.ModuleDeclaration & {};
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeComment extends ESTree.Comment {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeIdentifier extends ESTree.Identifier {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export type ESTreeExpression = ESTree.Expression & {};
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeCatchClause extends ESTree.CatchClause {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeClassDeclaration extends ESTree.ClassDeclaration {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeClassExpression extends ESTree.ClassExpression {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeFunctionDeclaration extends ESTree.FunctionDeclaration {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeFunctionExpression extends ESTree.FunctionExpression {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeArrowFunctionExpression
-	extends ESTree.ArrowFunctionExpression {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeAssignmentExpression
-	extends ESTree.AssignmentExpression {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeForInStatement extends ESTree.ForInStatement {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeForOfStatement extends ESTree.ForOfStatement {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeImportDeclaration extends ESTree.ImportDeclaration {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeImportSpecifier extends ESTree.ImportSpecifier {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeImportDefaultSpecifier
-	extends ESTree.ImportDefaultSpecifier {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeImportNamespaceSpecifier
-	extends ESTree.ImportNamespaceSpecifier {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeVariableDeclaration extends ESTree.VariableDeclaration {}
-/** @deprecated Exported only for declaration portability. Do not use directly. */
-export interface ESTreeVariableDeclarator extends ESTree.VariableDeclarator {}
 
 //------------------------------------------------------------------------------
 // Exports
@@ -174,21 +187,21 @@ export namespace AST {
 	}
 
 	interface SourceLocation {
-		start: ESTreePosition;
-		end: ESTreePosition;
+		start: ESTree.Position;
+		end: ESTree.Position;
 	}
 
 	type Range = SourceRange;
 
-	interface Program extends ESTreeProgram {
-		comments: ESTreeComment[];
+	interface Program extends ESTree.Program {
+		comments: ESTree.Comment[];
 		tokens: Token[];
 		loc: SourceLocation;
 		range: Range;
 	}
 }
 
-interface JSXIdentifier extends ESTreeBaseNode {
+interface JSXIdentifier extends ESTree.BaseNode {
 	type: "JSXIdentifier";
 	name: string;
 }
@@ -198,9 +211,9 @@ export namespace Scope {
 		scopes: Scope[];
 		globalScope: Scope | null;
 
-		acquire(node: ESTreeNode, inner?: boolean): Scope | null;
+		acquire(node: ESTree.Node, inner?: boolean): Scope | null;
 
-		getDeclaredVariables(node: ESTreeNode): Variable[];
+		getDeclaredVariables(node: ESTree.Node): Variable[];
 
 		addGlobals(names: ReadonlyArray<string>): void;
 	}
@@ -223,7 +236,7 @@ export namespace Scope {
 		upper: Scope | null;
 		childScopes: Scope[];
 		variableScope: Scope;
-		block: ESTreeNode;
+		block: ESTree.Node;
 		variables: Variable[];
 		set: Map<string, Variable>;
 		references: Reference[];
@@ -238,16 +251,16 @@ export namespace Scope {
 	interface Variable {
 		name: string;
 		scope: Scope;
-		identifiers: ESTreeIdentifier[];
+		identifiers: ESTree.Identifier[];
 		references: Reference[];
 		defs: Definition[];
 	}
 
 	interface Reference {
-		identifier: ESTreeIdentifier | JSXIdentifier;
+		identifier: ESTree.Identifier | JSXIdentifier;
 		from: Scope;
 		resolved: Variable | null;
-		writeExpr?: ESTreeExpression | null;
+		writeExpr?: ESTree.Expression | null;
 		init?: boolean;
 
 		isWrite(): boolean;
@@ -262,48 +275,48 @@ export namespace Scope {
 	}
 
 	type DefinitionType =
-		| { type: "CatchClause"; node: ESTreeCatchClause; parent: null }
+		| { type: "CatchClause"; node: ESTree.CatchClause; parent: null }
 		| {
 				type: "ClassName";
-				node: ESTreeClassDeclaration | ESTreeClassExpression;
+				node: ESTree.ClassDeclaration | ESTree.ClassExpression;
 				parent: null;
 		  }
 		| {
 				type: "FunctionName";
-				node: ESTreeFunctionDeclaration | ESTreeFunctionExpression;
+				node: ESTree.FunctionDeclaration | ESTree.FunctionExpression;
 				parent: null;
 		  }
 		| {
 				type: "ImplicitGlobalVariable";
 				node:
-					| ESTreeAssignmentExpression
-					| ESTreeForInStatement
-					| ESTreeForOfStatement;
+					| ESTree.AssignmentExpression
+					| ESTree.ForInStatement
+					| ESTree.ForOfStatement;
 				parent: null;
 		  }
 		| {
 				type: "ImportBinding";
 				node:
-					| ESTreeImportSpecifier
-					| ESTreeImportDefaultSpecifier
-					| ESTreeImportNamespaceSpecifier;
-				parent: ESTreeImportDeclaration;
+					| ESTree.ImportSpecifier
+					| ESTree.ImportDefaultSpecifier
+					| ESTree.ImportNamespaceSpecifier;
+				parent: ESTree.ImportDeclaration;
 		  }
 		| {
 				type: "Parameter";
 				node:
-					| ESTreeFunctionDeclaration
-					| ESTreeFunctionExpression
-					| ESTreeArrowFunctionExpression;
+					| ESTree.FunctionDeclaration
+					| ESTree.FunctionExpression
+					| ESTree.ArrowFunctionExpression;
 				parent: null;
 		  }
 		| {
 				type: "Variable";
-				node: ESTreeVariableDeclarator;
-				parent: ESTreeVariableDeclaration;
+				node: ESTree.VariableDeclarator;
+				parent: ESTree.VariableDeclaration;
 		  };
 
-	type Definition = DefinitionType & { name: ESTreeIdentifier };
+	type Definition = DefinitionType & { name: ESTree.Identifier };
 }
 
 // #region SourceCode
@@ -311,8 +324,8 @@ export namespace Scope {
 export class SourceCode implements TextSourceCode<{
 	LangOptions: Linter.LanguageOptions;
 	RootNode: AST.Program;
-	SyntaxElementWithLoc: AST.Token | ESTreeNode | ESTreeComment;
-	ConfigNode: ESTreeComment;
+	SyntaxElementWithLoc: AST.Token | ESTree.Node | ESTree.Comment;
+	ConfigNode: ESTree.Comment;
 }> {
 	text: string;
 	ast: AST.Program;
@@ -328,31 +341,31 @@ export class SourceCode implements TextSourceCode<{
 	static splitLines(text: string): string[];
 
 	getLoc(
-		syntaxElement: AST.Token | ESTreeNode | ESTreeComment,
-	): ESTreeSourceLocation;
+		syntaxElement: AST.Token | ESTree.Node | ESTree.Comment,
+	): ESTree.SourceLocation;
 	getRange(
-		syntaxElement: AST.Token | ESTreeNode | ESTreeComment,
+		syntaxElement: AST.Token | ESTree.Node | ESTree.Comment,
 	): SourceRange;
 
 	getText(
-		node?: ESTreeNode | AST.Token | ESTreeComment,
+		node?: ESTree.Node | AST.Token | ESTree.Comment,
 		beforeCount?: number,
 		afterCount?: number,
 	): string;
 
 	getLines(): string[];
 
-	getAllComments(): ESTreeComment[];
+	getAllComments(): ESTree.Comment[];
 
-	getAncestors(node: ESTreeNode): ESTreeNode[];
+	getAncestors(node: ESTree.Node): ESTree.Node[];
 
-	getDeclaredVariables(node: ESTreeNode): Scope.Variable[];
+	getDeclaredVariables(node: ESTree.Node): Scope.Variable[];
 
-	getNodeByRangeIndex(index: number): ESTreeNode | null;
+	getNodeByRangeIndex(index: number): ESTree.Node | null;
 
-	getLocFromIndex(index: number): ESTreePosition;
+	getLocFromIndex(index: number): ESTree.Position;
 
-	getIndexFromLoc(location: ESTreePosition): number;
+	getIndexFromLoc(location: ESTree.Position): number;
 
 	// Inherited methods from TokenStore
 	// ---------------------------------
@@ -364,7 +377,7 @@ export class SourceCode implements TextSourceCode<{
 	getTokenByRangeStart(
 		offset: number,
 		options: { includeComments: boolean },
-	): AST.Token | ESTreeComment | null;
+	): AST.Token | ESTree.Comment | null;
 
 	getFirstToken: SourceCode.UnaryNodeCursorWithSkipOptions;
 
@@ -393,33 +406,33 @@ export class SourceCode implements TextSourceCode<{
 	getTokensBetween: SourceCode.BinaryCursorWithCountOptions;
 
 	getTokens: ((
-		node: ESTreeNode,
+		node: ESTree.Node,
 		beforeCount?: number,
 		afterCount?: number,
 	) => AST.Token[]) &
 		SourceCode.UnaryNodeCursorWithCountOptions;
 
 	commentsExistBetween(
-		left: ESTreeNode | AST.Token | ESTreeComment,
-		right: ESTreeNode | AST.Token | ESTreeComment,
+		left: ESTree.Node | AST.Token | ESTree.Comment,
+		right: ESTree.Node | AST.Token | ESTree.Comment,
 	): boolean;
 
-	getCommentsBefore(nodeOrToken: ESTreeNode | AST.Token): ESTreeComment[];
+	getCommentsBefore(nodeOrToken: ESTree.Node | AST.Token): ESTree.Comment[];
 
-	getCommentsAfter(nodeOrToken: ESTreeNode | AST.Token): ESTreeComment[];
+	getCommentsAfter(nodeOrToken: ESTree.Node | AST.Token): ESTree.Comment[];
 
-	getCommentsInside(node: ESTreeNode): ESTreeComment[];
+	getCommentsInside(node: ESTree.Node): ESTree.Comment[];
 
-	getScope(node: ESTreeNode): Scope.Scope;
+	getScope(node: ESTree.Node): Scope.Scope;
 
 	isSpaceBetween(
-		first: ESTreeNode | AST.Token,
-		second: ESTreeNode | AST.Token,
+		first: ESTree.Node | AST.Token,
+		second: ESTree.Node | AST.Token,
 	): boolean;
 
-	isGlobalReference(node: ESTreeIdentifier): boolean;
+	isGlobalReference(node: ESTree.Identifier): boolean;
 
-	markVariableAsUsed(name: string, refNode?: ESTreeNode): boolean;
+	markVariableAsUsed(name: string, refNode?: ESTree.Node): boolean;
 
 	traverse(): Iterable<TraversalStep>;
 }
@@ -442,7 +455,7 @@ export namespace SourceCode {
 
 	interface UnaryNodeCursorWithSkipOptions {
 		<T extends AST.Token>(
-			node: ESTreeNode,
+			node: ESTree.Node,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -451,18 +464,18 @@ export namespace SourceCode {
 						skip?: number | undefined;
 				  },
 		): T | null;
-		<T extends AST.Token | ESTreeComment>(
-			node: ESTreeNode,
+		<T extends AST.Token | ESTree.Comment>(
+			node: ESTree.Node,
 			options: {
 				filter: (
-					tokenOrComment: AST.Token | ESTreeComment,
+					tokenOrComment: AST.Token | ESTree.Comment,
 				) => tokenOrComment is T;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
 		): T | null;
 		(
-			node: ESTreeNode,
+			node: ESTree.Node,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -473,19 +486,20 @@ export namespace SourceCode {
 				| number,
 		): AST.Token | null;
 		(
-			node: ESTreeNode,
+			node: ESTree.Node,
 			options: {
 				filter?:
-					((token: AST.Token | ESTreeComment) => boolean) | undefined;
+					| ((token: AST.Token | ESTree.Comment) => boolean)
+					| undefined;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
-		): AST.Token | ESTreeComment | null;
+		): AST.Token | ESTree.Comment | null;
 	}
 
 	interface UnaryNodeCursorWithCountOptions {
 		<T extends AST.Token>(
-			node: ESTreeNode,
+			node: ESTree.Node,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -494,18 +508,18 @@ export namespace SourceCode {
 						count?: number | undefined;
 				  },
 		): T[];
-		<T extends AST.Token | ESTreeComment>(
-			node: ESTreeNode,
+		<T extends AST.Token | ESTree.Comment>(
+			node: ESTree.Node,
 			options: {
 				filter: (
-					tokenOrComment: AST.Token | ESTreeComment,
+					tokenOrComment: AST.Token | ESTree.Comment,
 				) => tokenOrComment is T;
 				includeComments: boolean;
 				count?: number | undefined;
 			},
 		): T[];
 		(
-			node: ESTreeNode,
+			node: ESTree.Node,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -516,19 +530,20 @@ export namespace SourceCode {
 				| number,
 		): AST.Token[];
 		(
-			node: ESTreeNode,
+			node: ESTree.Node,
 			options: {
 				filter?:
-					((token: AST.Token | ESTreeComment) => boolean) | undefined;
+					| ((token: AST.Token | ESTree.Comment) => boolean)
+					| undefined;
 				includeComments: boolean;
 				count?: number | undefined;
 			},
-		): Array<AST.Token | ESTreeComment>;
+		): Array<AST.Token | ESTree.Comment>;
 	}
 
 	interface UnaryCursorWithSkipOptions {
 		<T extends AST.Token>(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -537,18 +552,18 @@ export namespace SourceCode {
 						skip?: number | undefined;
 				  },
 		): T | null;
-		<T extends AST.Token | ESTreeComment>(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+		<T extends AST.Token | ESTree.Comment>(
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter: (
-					tokenOrComment: AST.Token | ESTreeComment,
+					tokenOrComment: AST.Token | ESTree.Comment,
 				) => tokenOrComment is T;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
 		): T | null;
 		(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -559,19 +574,20 @@ export namespace SourceCode {
 				| number,
 		): AST.Token | null;
 		(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter?:
-					((token: AST.Token | ESTreeComment) => boolean) | undefined;
+					| ((token: AST.Token | ESTree.Comment) => boolean)
+					| undefined;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
-		): AST.Token | ESTreeComment | null;
+		): AST.Token | ESTree.Comment | null;
 	}
 
 	interface UnaryCursorWithCountOptions {
 		<T extends AST.Token>(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -580,18 +596,18 @@ export namespace SourceCode {
 						count?: number | undefined;
 				  },
 		): T[];
-		<T extends AST.Token | ESTreeComment>(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+		<T extends AST.Token | ESTree.Comment>(
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter: (
-					tokenOrComment: AST.Token | ESTreeComment,
+					tokenOrComment: AST.Token | ESTree.Comment,
 				) => tokenOrComment is T;
 				includeComments: boolean;
 				count?: number | undefined;
 			},
 		): T[];
 		(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -602,20 +618,21 @@ export namespace SourceCode {
 				| number,
 		): AST.Token[];
 		(
-			node: ESTreeNode | AST.Token | ESTreeComment,
+			node: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter?:
-					((token: AST.Token | ESTreeComment) => boolean) | undefined;
+					| ((token: AST.Token | ESTree.Comment) => boolean)
+					| undefined;
 				includeComments: boolean;
 				count?: number | undefined;
 			},
-		): Array<AST.Token | ESTreeComment>;
+		): Array<AST.Token | ESTree.Comment>;
 	}
 
 	interface BinaryCursorWithSkipOptions {
 		<T extends AST.Token>(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -624,20 +641,20 @@ export namespace SourceCode {
 						skip?: number | undefined;
 				  },
 		): T | null;
-		<T extends AST.Token | ESTreeComment>(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+		<T extends AST.Token | ESTree.Comment>(
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter: (
-					tokenOrComment: AST.Token | ESTreeComment,
+					tokenOrComment: AST.Token | ESTree.Comment,
 				) => tokenOrComment is T;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
 		): T | null;
 		(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -648,21 +665,22 @@ export namespace SourceCode {
 				| number,
 		): AST.Token | null;
 		(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter?:
-					((token: AST.Token | ESTreeComment) => boolean) | undefined;
+					| ((token: AST.Token | ESTree.Comment) => boolean)
+					| undefined;
 				includeComments: boolean;
 				skip?: number | undefined;
 			},
-		): AST.Token | ESTreeComment | null;
+		): AST.Token | ESTree.Comment | null;
 	}
 
 	interface BinaryCursorWithCountOptions {
 		<T extends AST.Token>(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options:
 				| ((token: AST.Token) => token is T)
 				| {
@@ -671,20 +689,20 @@ export namespace SourceCode {
 						count?: number | undefined;
 				  },
 		): T[];
-		<T extends AST.Token | ESTreeComment>(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+		<T extends AST.Token | ESTree.Comment>(
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter: (
-					tokenOrComment: AST.Token | ESTreeComment,
+					tokenOrComment: AST.Token | ESTree.Comment,
 				) => tokenOrComment is T;
 				includeComments: boolean;
 				count?: number | undefined;
 			},
 		): T[];
 		(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options?:
 				| {
 						filter?: ((token: AST.Token) => boolean) | undefined;
@@ -695,15 +713,16 @@ export namespace SourceCode {
 				| number,
 		): AST.Token[];
 		(
-			left: ESTreeNode | AST.Token | ESTreeComment,
-			right: ESTreeNode | AST.Token | ESTreeComment,
+			left: ESTree.Node | AST.Token | ESTree.Comment,
+			right: ESTree.Node | AST.Token | ESTree.Comment,
 			options: {
 				filter?:
-					((token: AST.Token | ESTreeComment) => boolean) | undefined;
+					| ((token: AST.Token | ESTree.Comment) => boolean)
+					| undefined;
 				includeComments: boolean;
 				count?: number | undefined;
 			},
-		): Array<AST.Token | ESTreeComment>;
+		): Array<AST.Token | ESTree.Comment>;
 	}
 }
 
@@ -711,7 +730,7 @@ export namespace SourceCode {
 
 export type JSSyntaxElement = {
 	type: string;
-	loc?: ESTreeSourceLocation | null | undefined;
+	loc?: ESTree.SourceLocation | null | undefined;
 };
 
 export namespace Rule {
@@ -727,7 +746,7 @@ export namespace Rule {
 		create(context: RuleContext): RuleListener;
 	}
 
-	type NodeTypes = ESTreeNode["type"];
+	type NodeTypes = ESTree.Node["type"];
 
 	interface NodeListener extends CustomRuleVisitorWithExit<
 		{
@@ -745,7 +764,7 @@ export namespace Rule {
 
 	type Node =
 		| (AST.Program & { parent: null })
-		| (Exclude<ESTreeNode, ESTreeProgram> & NodeParentExtension);
+		| (Exclude<ESTree.Node, ESTree.Program> & NodeParentExtension);
 
 	interface RuleListener extends NodeListener {
 		onCodePathStart?(codePath: CodePath, node: Node): void;
@@ -858,7 +877,7 @@ export namespace Rule {
 	type ReportDescriptorMessage = ViolationMessage;
 	type ReportDescriptorLocation = ViolationLocation<JSSyntaxElement>;
 
-	type RuleFixer = RuleTextEditor<ESTreeNode | AST.Token>;
+	type RuleFixer = RuleTextEditor<ESTree.Node | AST.Token>;
 	type Fix = RuleTextEdit;
 }
 

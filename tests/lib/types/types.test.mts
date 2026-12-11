@@ -183,12 +183,16 @@ const loc = sourceCode.getLocFromIndex(0);
 loc.line; // $ExpectType number
 loc.column; // $ExpectType number
 
+sourceCode.getLoc(AST).start; // $ExpectType Position
+sourceCode.getLoc(AST).end; // $ExpectType Position
+sourceCode.getAllComments()[0].loc; // $ExpectType SourceLocation | null | undefined
+
 sourceCode.getIndexFromLoc({ line: 0, column: 0 });
 
 sourceCode.getTokenByRangeStart(0); // $ExpectType Token | null
-sourceCode.getTokenByRangeStart(0, { includeComments: true }); // $ExpectType ESTreeComment | Token | null
+sourceCode.getTokenByRangeStart(0, { includeComments: true }); // $ExpectType Comment | Token | null
 sourceCode.getTokenByRangeStart(0, { includeComments: false }); // $ExpectType Token | null
-sourceCode.getTokenByRangeStart(0, { includeComments: false as boolean }); // $ExpectType ESTreeComment | Token | null
+sourceCode.getTokenByRangeStart(0, { includeComments: false as boolean }); // $ExpectType Comment | Token | null
 
 sourceCode.getFirstToken(AST); // $ExpectType Token | null
 sourceCode.getFirstToken(AST, 0);
@@ -207,7 +211,7 @@ sourceCode.getFirstToken(AST, {
 	skip: 0,
 	filter: t => t.type === "Identifier",
 });
-sourceCode.getFirstToken(AST, { includeComments: true }); // $ExpectType ESTreeComment | Token | null
+sourceCode.getFirstToken(AST, { includeComments: true }); // $ExpectType Comment | Token | null
 sourceCode.getFirstToken(AST, { includeComments: true, skip: 0 });
 // prettier-ignore
 sourceCode.getFirstToken(AST, { // $ExpectType (Token & { type: "Identifier"; }) | null
@@ -371,7 +375,7 @@ sourceCode.getFirstTokenBetween(AST, AST, {
 	filter: (t): t is AST.Token & { type: "Identifier" } =>
 		t.type === "Identifier",
 });
-sourceCode.getFirstTokenBetween(AST, AST, { includeComments: true }); // $ExpectType ESTreeComment | Token | null
+sourceCode.getFirstTokenBetween(AST, AST, { includeComments: true }); // $ExpectType Comment | Token | null
 sourceCode.getFirstTokenBetween(AST, AST, { includeComments: true, skip: 0 });
 // prettier-ignore
 sourceCode.getFirstTokenBetween(AST, AST, { // $ExpectType (Token & { type: "Identifier"; }) | null
@@ -397,7 +401,7 @@ sourceCode.getFirstTokensBetween(AST, AST, {
 	count: 0,
 	filter: t => t.type === "Identifier",
 });
-sourceCode.getFirstTokensBetween(AST, AST, { includeComments: true }); // $ExpectType (ESTreeComment | Token)[]
+sourceCode.getFirstTokensBetween(AST, AST, { includeComments: true }); // $ExpectType (Comment | Token)[]
 sourceCode.getFirstTokensBetween(AST, AST, { includeComments: true, count: 0 });
 // prettier-ignore
 sourceCode.getFirstTokensBetween(AST, AST, { // $ExpectType (Token & { type: "Identifier"; })[]
@@ -460,7 +464,7 @@ sourceCode.getTokens(AST, {
 	filter: (t): t is AST.Token & { type: "Identifier" } =>
 		t.type === "Identifier",
 });
-sourceCode.getTokens(AST, { includeComments: true }); // $ExpectType (ESTreeComment | Token)[]
+sourceCode.getTokens(AST, { includeComments: true }); // $ExpectType (Comment | Token)[]
 // prettier-ignore
 sourceCode.getTokens(AST, { // $ExpectType (Token & { type: "Identifier"; })[]
 	includeComments: true,
@@ -484,7 +488,7 @@ sourceCode.markVariableAsUsed("foo", AST);
 
 sourceCode.getDeclaredVariables(AST); // $ExpectType Variable[]
 
-sourceCode.getAncestors(AST); // $ExpectType ESTreeNode[]
+sourceCode.getAncestors(AST); // $ExpectType Node[]
 
 const estreeAncestors: Node[] = sourceCode.getAncestors(AST);
 sourceCode.getScope(estreeAncestors[0]);
@@ -549,35 +553,39 @@ reference.isWriteOnly();
 reference.isReadWrite();
 
 let catchDef!: Extract<Scope.DefinitionType, { type: "CatchClause" }>;
-catchDef.node; // $ExpectType ESTreeCatchClause
+catchDef.node; // $ExpectType CatchClause
 catchDef.parent; // $ExpectType null
 
 let classNameDef!: Extract<Scope.DefinitionType, { type: "ClassName" }>;
-classNameDef.node; // $ExpectType ESTreeClassDeclaration | ESTreeClassExpression
+classNameDef.node; // $ExpectType ClassDeclaration | ClassExpression
 classNameDef.parent; // $ExpectType null
 
 let functionNameDef!: Extract<Scope.DefinitionType, { type: "FunctionName" }>;
-functionNameDef.node; // $ExpectType ESTreeFunctionDeclaration | ESTreeFunctionExpression
+functionNameDef.node; // $ExpectType FunctionDeclaration | FunctionExpression
 functionNameDef.parent; // $ExpectType null
 
 let implicitGlobalVarDef!: Extract<
 	Scope.DefinitionType,
 	{ type: "ImplicitGlobalVariable" }
 >;
-implicitGlobalVarDef.node; // $ExpectType ESTreeAssignmentExpression | ESTreeForInStatement | ESTreeForOfStatement
+implicitGlobalVarDef.node; // $ExpectType AssignmentExpression | ForInStatement | ForOfStatement
 implicitGlobalVarDef.parent; // $ExpectType null
 
 let importBindingDef!: Extract<Scope.DefinitionType, { type: "ImportBinding" }>;
-importBindingDef.node; // $ExpectType ESTreeImportSpecifier | ESTreeImportDefaultSpecifier | ESTreeImportNamespaceSpecifier
-importBindingDef.parent; // $ExpectType ESTreeImportDeclaration
+importBindingDef.node; // $ExpectType ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier
+importBindingDef.parent; // $ExpectType ImportDeclaration
+importBindingDef.parent.specifiers; // $ExpectType (ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier)[]
+importBindingDef.parent.loc; // $ExpectType SourceLocation | null | undefined
 
 let parameterDef!: Extract<Scope.DefinitionType, { type: "Parameter" }>;
-parameterDef.node; // $ExpectType ESTreeFunctionDeclaration | ESTreeFunctionExpression | ESTreeArrowFunctionExpression
+parameterDef.node; // $ExpectType FunctionDeclaration | FunctionExpression | ArrowFunctionExpression
 parameterDef.parent; // $ExpectType null
 
 let variableDef!: Extract<Scope.DefinitionType, { type: "Variable" }>;
-variableDef.node; // $ExpectType ESTreeVariableDeclarator
-variableDef.parent; // $ExpectType ESTreeVariableDeclaration
+variableDef.node; // $ExpectType VariableDeclarator
+variableDef.parent; // $ExpectType VariableDeclaration
+variableDef.parent.declarations; // $ExpectType VariableDeclarator[]
+variableDef.parent.loc; // $ExpectType SourceLocation | null | undefined
 
 // #endregion
 

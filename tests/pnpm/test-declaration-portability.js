@@ -19,7 +19,22 @@ const definition = /** @type {any} */ (null);
 const program = /** @type {any} */ (null);
 
 export const loc = sourceCode.getLoc(program);
+export const locStart = loc.start;
+export const locEnd = loc.end;
 export const comments = sourceCode.getAllComments();
+export const commentLoc = comments[0].loc;
+
+/** @type {Extract<Scope.DefinitionType, { type: "Variable" }>} */
+const variableDefinition = /** @type {any} */ (null);
+
+export const variableDeclarators = variableDefinition.parent.declarations;
+export const variableDeclarationLoc = variableDefinition.parent.loc;
+
+/** @type {Extract<Scope.DefinitionType, { type: "ImportBinding" }>} */
+const importBindingDefinition = /** @type {any} */ (null);
+
+export const importSpecifiers = importBindingDefinition.parent.specifiers;
+export const importDeclarationLoc = importBindingDefinition.parent.loc;
 export const ancestors = sourceCode.getAncestors(program);
 export const nodeByRangeIndex = sourceCode.getNodeByRangeIndex(0);
 export const position = sourceCode.getLocFromIndex(0);
