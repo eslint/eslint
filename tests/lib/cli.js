@@ -12,6 +12,7 @@
 const assert = require("chai").assert,
 	stdAssert = require("node:assert"),
 	{ ESLint } = require("../../lib/eslint"),
+	{ suppressionsSnapshot } = require("../../lib/eslint/eslint"),
 	path = require("node:path"),
 	sinon = require("sinon"),
 	fs = require("node:fs"),
@@ -1252,7 +1253,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.stub();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1276,7 +1280,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.stub();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1310,7 +1317,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.mock().once();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1351,7 +1361,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.mock().withExactArgs(report);
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1393,7 +1406,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.mock().withExactArgs(report);
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1407,7 +1423,10 @@ describe("cli", () => {
 				const fakeESLint = sinon.mock().never();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1444,7 +1463,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.mock().never();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1475,7 +1497,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.stub();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1518,7 +1543,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.mock().never();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1560,7 +1588,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.mock().never();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1603,7 +1634,10 @@ describe("cli", () => {
 				fakeESLint.outputFixes = sinon.mock().never();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1620,7 +1654,10 @@ describe("cli", () => {
 				const fakeESLint = sinon.mock().never();
 
 				localCLI = proxyquire("../../lib/cli", {
-					"./eslint/eslint": { ESLint: fakeESLint },
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
 					"./shared/logging": log,
 				});
 
@@ -1630,6 +1667,254 @@ describe("cli", () => {
 				);
 
 				assert.strictEqual(exitCode, 2);
+			});
+		});
+
+		describe("when passed --fix and a suppressions file location that does not exist", () => {
+			it("should exit with an error before linting", async () => {
+				const fakeESLint = sinon.stub();
+				const localCLI = proxyquire("../../lib/cli", {
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
+					"./shared/logging": log,
+				});
+
+				const exitCode = await localCLI.execute([
+					"argv0",
+					"argv1",
+					"--fix",
+					`--suppressions-location=${path.join(os.tmpdir(), "missing-eslint-suppressions.json")}`,
+					".",
+				]);
+
+				assert.strictEqual(exitCode, 2);
+				assert.strictEqual(fakeESLint.callCount, 0);
+			});
+		});
+
+		describe("when passed --fix and no suppressions file exists", () => {
+			const originalCwd = process.cwd;
+
+			beforeEach(() => {
+				process.cwd = () =>
+					getFixturePath("suppressions-autofix", "nested");
+			});
+
+			afterEach(() => {
+				process.cwd = originalCwd;
+			});
+
+			it("should not pass a suppressions snapshot to ESLint", async () => {
+				const fakeESLint = sinon.stub();
+
+				Object.defineProperties(
+					fakeESLint.prototype,
+					Object.getOwnPropertyDescriptors(ESLint.prototype),
+				);
+				sinon.stub(fakeESLint.prototype, "lintFiles").returns([]);
+				sinon
+					.stub(fakeESLint.prototype, "loadFormatter")
+					.returns({ format: () => "done" });
+				fakeESLint.outputFixes = sinon.stub();
+
+				const localCLI = proxyquire("../../lib/cli", {
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
+					"./shared/logging": log,
+				});
+
+				const exitCode = await localCLI.execute([
+					"argv0",
+					"argv1",
+					"--fix",
+					".",
+				]);
+
+				assert.strictEqual(exitCode, 0);
+				assert.strictEqual(fakeESLint.callCount, 1);
+				assert.isUndefined(
+					fakeESLint.firstCall.args[0][suppressionsSnapshot],
+				);
+			});
+		});
+
+		describe("when passed --fix or --fix-dry-run and a suppressions file exists", () => {
+			const suppressions = {
+				"foo.js": { "no-var": { count: 1 } },
+			};
+			let localCLI;
+			const suppressionsFile = path.join(
+				os.tmpdir(),
+				"eslint-suppressions-autofix.json",
+			);
+
+			/**
+			 * Creates a fake ESLint class.
+			 * @returns {Function} The fake ESLint class.
+			 */
+			function createFakeESLint() {
+				const fakeESLint = sinon.stub();
+
+				Object.defineProperties(
+					fakeESLint.prototype,
+					Object.getOwnPropertyDescriptors(ESLint.prototype),
+				);
+				sinon.stub(fakeESLint.prototype, "lintFiles").returns([]);
+				sinon
+					.stub(fakeESLint.prototype, "loadFormatter")
+					.returns({ format: () => "done" });
+				fakeESLint.outputFixes = sinon.stub();
+
+				return fakeESLint;
+			}
+
+			beforeEach(() => {
+				fs.writeFileSync(
+					suppressionsFile,
+					JSON.stringify(suppressions),
+				);
+			});
+
+			afterEach(() => {
+				fs.rmSync(suppressionsFile, { force: true });
+			});
+
+			["--fix", "--fix-dry-run"].forEach(flag => {
+				it(`should pass the contents of the suppressions file to ESLint when ${flag} is used`, async () => {
+					const fakeESLint = createFakeESLint();
+
+					localCLI = proxyquire("../../lib/cli", {
+						"./eslint/eslint": {
+							ESLint: fakeESLint,
+							suppressionsSnapshot,
+						},
+						"./shared/logging": log,
+					});
+
+					const exitCode = await localCLI.execute([
+						"argv0",
+						"argv1",
+						flag,
+						`--suppressions-location=${suppressionsFile}`,
+						".",
+					]);
+
+					assert.strictEqual(exitCode, 0);
+					assert.strictEqual(fakeESLint.callCount, 1);
+					assert.deepStrictEqual(
+						fakeESLint.firstCall.args[0][suppressionsSnapshot],
+						suppressions,
+					);
+				});
+			});
+
+			it("should not pass the contents of the suppressions file to ESLint when neither --fix nor --fix-dry-run is used", async () => {
+				const fakeESLint = createFakeESLint();
+
+				localCLI = proxyquire("../../lib/cli", {
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
+					"./shared/logging": log,
+				});
+
+				const exitCode = await localCLI.execute([
+					"argv0",
+					"argv1",
+					`--suppressions-location=${suppressionsFile}`,
+					".",
+				]);
+
+				assert.strictEqual(exitCode, 0);
+				assert.strictEqual(fakeESLint.callCount, 1);
+				assert.isUndefined(
+					fakeESLint.firstCall.args[0][suppressionsSnapshot],
+				);
+			});
+
+			it("should pass the contents of the suppressions file to ESLint.fromOptionsModule() when concurrency is enabled", async () => {
+				const fakeESLint = createFakeESLint();
+
+				fakeESLint.fromOptionsModule = sinon
+					.stub()
+					.resolves(Object.create(fakeESLint.prototype));
+
+				localCLI = proxyquire("../../lib/cli", {
+					"./eslint/eslint": {
+						ESLint: fakeESLint,
+						suppressionsSnapshot,
+					},
+					"./shared/logging": log,
+				});
+
+				const exitCode = await localCLI.execute([
+					"argv0",
+					"argv1",
+					"--fix-dry-run",
+					"--concurrency=2",
+					`--suppressions-location=${suppressionsFile}`,
+					".",
+				]);
+
+				assert.strictEqual(exitCode, 0);
+				assert.strictEqual(fakeESLint.callCount, 0);
+				assert.strictEqual(fakeESLint.fromOptionsModule.callCount, 1);
+				assert.deepStrictEqual(
+					fakeESLint.fromOptionsModule.firstCall.args[1][
+						suppressionsSnapshot
+					],
+					suppressions,
+				);
+			});
+
+			describe("when the suppressions file is in the current working directory", () => {
+				const originalCwd = process.cwd;
+
+				beforeEach(() => {
+					process.cwd = () => getFixturePath("suppressions-autofix");
+				});
+
+				afterEach(() => {
+					process.cwd = originalCwd;
+				});
+
+				it("should not apply fixes for rules that are suppressed for the file", async () => {
+					const source = fs.readFileSync(
+						getFixturePath("suppressions-autofix", "suppressed.js"),
+						"utf8",
+					);
+
+					const exitCode = await cli.execute([
+						"argv0",
+						"argv1",
+						"--no-config-lookup",
+						"--no-ignore",
+						"--fix-dry-run",
+						"--format=json",
+						"suppressed.js",
+					]);
+
+					assert.strictEqual(exitCode, 0);
+
+					const [result] = JSON.parse(log.info.args[0][0]);
+
+					assert.strictEqual(
+						result.output,
+						source.replace("!!foo", "foo"),
+					);
+					assert.deepStrictEqual(result.messages, []);
+					assert.deepStrictEqual(
+						result.suppressedMessages.map(
+							message => message.ruleId,
+						),
+						["no-var"],
+					);
+				});
 			});
 		});
 
