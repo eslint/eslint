@@ -1,0 +1,22 @@
+name: Nightly Rebuild of Latest Docs
+
+# Rebuilds the `latest` docs every night so that data fetched at build time,
+# such as the donation banner's numbers, stays current between releases.
+
+on:
+    schedule:
+        # “At 00:00.” https://crontab.guru/#0_0_*_*_*
+        - cron: "0 0 * * *"
+    workflow_dispatch: ~
+
+permissions: {}
+
+jobs:
+    rebuild:
+        name: "Trigger rebuild of latest docs on Netlify"
+        runs-on: ubuntu-latest
+        steps:
+            - name: Call Netlify build hook
+              env:
+                  BUILD_HOOK_URL: ${{ secrets.NETLIFY_DOCS_BUILD_HOOK }}
+              run: curl --fail --silent --show-error -X POST -d {} "$BUILD_HOOK_URL?trigger_branch=latest"

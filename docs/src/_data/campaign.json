@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "id": "monthly-20k",
+  "monthlyGoal": 20000,
+  "dismissDays": 7
+}

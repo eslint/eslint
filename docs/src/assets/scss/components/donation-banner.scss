@@ -1,0 +1,189 @@
+/* The fundraising banner at the top of every page (partials/donation-banner.html) */
+
+.donation-banner {
+	--donation-banner-background: var(--color-primary-50);
+	--donation-banner-text: var(--color-neutral-700);
+	--donation-banner-strong: var(--color-neutral-900);
+	--donation-banner-track: var(--color-primary-200);
+	--donation-banner-fill: var(--color-primary-800);
+
+	background-color: var(--donation-banner-background);
+	color: var(--donation-banner-text);
+	border-top: 4px solid var(--link-color);
+	border-block-start: 4px solid var(--link-color);
+	border-bottom: 1px solid var(--divider-color);
+	border-block-end: 1px solid var(--divider-color);
+	font-size: var(--step--1, 0.875rem);
+	line-height: 1.4;
+
+	[data-theme="dark"] & {
+		--donation-banner-background: var(--color-neutral-800);
+		--donation-banner-text: var(--color-neutral-200);
+		--donation-banner-strong: #fff;
+		--donation-banner-track: var(--color-neutral-600);
+		--donation-banner-fill: var(--color-primary-400);
+	}
+
+	.donation-banner-dismissed & {
+		display: none;
+	}
+}
+
+// the banner carries the brand stripe that is normally on top of the header
+html:not(.donation-banner-dismissed) .donation-banner ~ .site-header {
+	border-top: 0;
+	border-block-start: 0;
+
+	/*
+	 * the banner has its own donate button, so hide the header's while the
+	 * banner is shown, keeping its space so the navigation doesn't move
+	 */
+	.donate-link {
+		visibility: hidden;
+	}
+}
+
+// lines up with the header's `.docs-wrapper`
+.donation-banner__inner {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-template-areas: "progress actions";
+	align-items: center;
+	gap: 0.5rem 1rem;
+	max-width: 1700px;
+	margin: 0 auto;
+	padding: 0.625rem var(--space-s-l);
+
+	// facts get their own row once they fit on one line
+	@media all and (min-width: 600px) {
+		grid-template-areas:
+			"progress actions"
+			"facts facts";
+	}
+
+	@media all and (min-width: 1024px) {
+		grid-template-columns: minmax(15rem, auto) 1fr auto;
+		grid-template-areas: "progress facts actions";
+		gap: 1.5rem;
+	}
+}
+
+.donation-banner__progress {
+	grid-area: progress;
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	min-width: 0;
+}
+
+.donation-banner__status {
+	margin: 0;
+
+	strong {
+		color: var(--donation-banner-strong);
+		font-weight: 500;
+	}
+}
+
+.donation-banner__meter {
+	height: 0.375rem;
+	border-radius: 999px;
+	background-color: var(--donation-banner-track);
+	overflow: hidden;
+	max-width: 20rem;
+}
+
+.donation-banner__meter-fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background-color: var(--donation-banner-fill);
+}
+
+.donation-banner__facts {
+	grid-area: facts;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+
+	// phones are too narrow to show a fact without wrapping
+	@media all and (max-width: 599px) {
+		display: none;
+	}
+
+	@media all and (min-width: 1024px) {
+		padding-left: 1.5rem;
+		padding-inline-start: 1.5rem;
+		border-left: 1px solid var(--divider-color);
+		border-inline-start: 1px solid var(--divider-color);
+	}
+}
+
+.donation-banner__fact {
+	margin: 0;
+	animation: donation-banner-fade 0.4s ease-out;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
+
+.donation-banner__learn-more {
+	color: var(--link-color);
+	font-weight: 500;
+	white-space: nowrap;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+
+	&:hover {
+		text-decoration-thickness: 2px;
+	}
+}
+
+.donation-banner__actions {
+	grid-area: actions;
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.donation-banner__cta.c-btn {
+	padding: 0.375rem 1rem;
+	font-size: inherit;
+	min-height: 0;
+	white-space: nowrap;
+}
+
+.donation-banner__dismiss {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--border-radius);
+	background: none;
+	color: inherit;
+	cursor: pointer;
+
+	&[hidden] {
+		display: none;
+	}
+
+	&:hover {
+		background-color: var(--donation-banner-track);
+		color: var(--donation-banner-strong);
+	}
+}
+
+@keyframes donation-banner-fade {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}

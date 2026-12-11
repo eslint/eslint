@@ -124,6 +124,15 @@ module.exports = function (eleventyConfig) {
 		}).format(value),
 	);
 
+	// replace each placeholder in a string, such as `CURRENT`, with its value
+	eleventyConfig.addFilter("fill", (text, values) =>
+		Object.entries(values).reduce(
+			(result, [placeholder, value]) =>
+				result.replaceAll(placeholder, String(value)),
+			text,
+		),
+	);
+
 	/*
 	 * parse markdown from includes, used for author bios
 	 * Source: https://github.com/11ty/eleventy/issues/658
