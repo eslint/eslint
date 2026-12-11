@@ -22,7 +22,7 @@ Use the standard iteration protocols instead: define a `[Symbol.iterator]` metho
 
 ## Rule Details
 
-This rule reports any read of or assignment to the `__iterator__` property. It checks dot notation (`foo.__iterator__`) and bracket notation with a static name, such as a string literal (`foo["__iterator__"]`) or a template literal without expressions (``foo[`__iterator__`]``).
+This rule reports member access to the `__iterator__` property, whether it is read or assigned. It checks dot notation (`foo.__iterator__`) and bracket notation with a static name, such as a string literal (`foo["__iterator__"]`) or a template literal without expressions (``foo[`__iterator__`]``).
 
 Examples of **incorrect** code for this rule:
 
