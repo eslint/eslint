@@ -83,6 +83,7 @@ Alternatively, you can use the [ESLint Node.js API](../../integrate/nodejs-api) 
 
 Example output (formatted for easier reading):
 
+{% raw %}
 ```json
 {
     "results": [
@@ -981,6 +982,7 @@ Example output (formatted for easier reading):
     }
 }
 ```
+{% endraw %}
 
 ### json
 
@@ -990,6 +992,7 @@ Alternatively, you can use the [ESLint Node.js API](../../integrate/nodejs-api) 
 
 Example output (formatted for easier reading):
 
+{% raw %}
 ```json
 [
     {
@@ -1251,6 +1254,7 @@ Example output (formatted for easier reading):
     }
 ]
 ```
+{% endraw %}
 
 ### stylish
 
@@ -1258,6 +1262,7 @@ Human-readable output format. This is the default formatter.
 
 Example output:
 
+{% raw %}
 ```text
 
 /var/lib/jenkins/workspace/eslint Release/eslint/fullOfProblems.js
@@ -1275,3 +1280,4 @@ Example output:
   1 error and 4 warnings potentially fixable with the `--fix` option.
 
 ```
+{% endraw %}
