@@ -572,7 +572,7 @@ module.exports = {
 };
 ```
 
-Once you have an instance of `SourceCode`, you can use the following methods on it to work with the code:
+Once you have an instance of `SourceCode`, you can use its methods to work with the code. Methods that find tokens before or after a given input, or between two inputs, can accept tokens and comments in addition to nodes.
 
 - `getText(node, beforeCount, afterCount)`: Returns the source code for the given node, token, or comment, and optionally, a specified number of characters before and after its range. If `node` is omitted or `undefined`, the entire source text is returned (see the [dedicated section](#accessing-the-source-text)).
 - `getAllComments()`: Returns an array of all comments in the source (see the [dedicated section](#accessing-comments)).
@@ -585,16 +585,16 @@ Once you have an instance of `SourceCode`, you can use the following methods on 
 - `getFirstTokens(node, countOptions)`: Returns the first `count` tokens representing the given node.
 - `getLastToken(node, skipOptions)`: Returns the last token representing the given node.
 - `getLastTokens(node, countOptions)`: Returns the last `count` tokens representing the given node.
-- `getTokenAfter(nodeOrToken, skipOptions)`: Returns the first token after the given node, token, or comment.
-- `getTokensAfter(nodeOrToken, countOptions)`: Returns `count` tokens after the given node, token, or comment.
-- `getTokenBefore(nodeOrToken, skipOptions)`: Returns the first token before the given node, token, or comment.
-- `getTokensBefore(nodeOrToken, countOptions)`: Returns `count` tokens before the given node, token, or comment.
-- `getFirstTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the first token between the given nodes, tokens, or comments.
-- `getFirstTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the first `count` tokens between the given nodes, tokens, or comments.
-- `getLastTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the last token between the given nodes, tokens, or comments.
-- `getLastTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the last `count` tokens between the given nodes, tokens, or comments.
-- `getTokens(node, countOptions)`: Returns tokens for the given node.
-- `getTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns tokens between the given nodes, tokens, or comments.
+- `getTokenAfter(nodeOrToken, skipOptions)`: Returns the first token after the given node or token.
+- `getTokensAfter(nodeOrToken, countOptions)`: Returns `count` tokens after the given node or token.
+- `getTokenBefore(nodeOrToken, skipOptions)`: Returns the first token before the given node or token.
+- `getTokensBefore(nodeOrToken, countOptions)`: Returns `count` tokens before the given node or token.
+- `getFirstTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the first token between two nodes or tokens.
+- `getFirstTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the first `count` tokens between two nodes or tokens.
+- `getLastTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the last token between two nodes or tokens.
+- `getLastTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the last `count` tokens between two nodes or tokens.
+- `getTokens(node, beforeCount, afterCount)`: Returns tokens for the given node.
+- `getTokensBetween(nodeOrToken1, nodeOrToken2, padding)`: Returns all tokens between two nodes or tokens.
 - `getTokenByRangeStart(index, rangeOptions)`: Returns the token whose range starts at the given index in the source.
 - `getNodeByRangeIndex(index)`: Returns the deepest node in the AST containing the given source index.
 - `getLocFromIndex(index)`: Returns an object with `line` and `column` properties, corresponding to the location of the given source index. `line` is 1-based and `column` is 0-based.
