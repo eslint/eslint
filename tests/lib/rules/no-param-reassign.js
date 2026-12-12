@@ -177,6 +177,31 @@ ruleTester.run("no-param-reassign", rule, {
 				},
 			],
 		},
+		{
+			code: "function foo(a) { let b; ({ b = a } = obj); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "function foo(a) { let b; ({ b = a.c } = obj); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "function foo(a) { let b; ([b = a] = arr); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "function foo(a) { let b; ({ c: { b = a } } = obj); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "function foo(a) { let b; for ({ b = a } of arr); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
 	],
 
 	invalid: [
@@ -570,6 +595,28 @@ ruleTester.run("no-param-reassign", rule, {
 			code: "function foo(a) { a[b] ??= c; }",
 			options: [{ props: true }],
 			languageOptions: { ecmaVersion: 2021 },
+			errors: [
+				{
+					messageId: "assignmentToFunctionParamProp",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function foo(a) { ({ b: a.c = 1 } = obj); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "assignmentToFunctionParamProp",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function foo(a) { let b; ({ b = (a.c = 1) } = obj); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
 					messageId: "assignmentToFunctionParamProp",
