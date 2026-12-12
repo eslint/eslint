@@ -49,8 +49,11 @@ import { Linter as ESLinter } from "eslint/universal";
 import { builtinRules, shouldUseFlatConfig } from "eslint/use-at-your-own-risk";
 import type {
 	Comment,
+	Node,
 	PrivateIdentifier,
+	Program,
 	PropertyDefinition,
+	SourceLocation,
 	StaticBlock,
 	WhileStatement,
 } from "estree";
@@ -192,6 +195,10 @@ sourceCode.isSpaceBetween(TOKEN, AST);
 const loc = sourceCode.getLocFromIndex(0);
 loc.line; // $ExpectType number
 loc.column; // $ExpectType number
+
+sourceCode.getLoc(AST).start; // $ExpectType Position
+sourceCode.getLoc(AST).end; // $ExpectType Position
+sourceCode.getAllComments()[0].loc; // $ExpectType SourceLocation | null | undefined
 
 sourceCode.getIndexFromLoc({ line: 0, column: 0 });
 
@@ -515,6 +522,16 @@ sourceCode.getDeclaredVariables(AST); // $ExpectType Variable[]
 
 sourceCode.getAncestors(AST); // $ExpectType Node[]
 
+const estreeAncestors: Node[] = sourceCode.getAncestors(AST);
+sourceCode.getScope(estreeAncestors[0]);
+const estreeComments: Comment[] = sourceCode.getAllComments();
+sourceCode.getCommentsBefore(estreeAncestors[0]).push(estreeComments[0]);
+const estreeLocation: SourceLocation = sourceCode.getLoc(estreeAncestors[0]);
+sourceCode.getIndexFromLoc(estreeLocation.start);
+const estreeProgram: Program = AST;
+estreeProgram.body.push(...AST.body);
+AST.body.push(...estreeProgram.body);
+
 // #endregion
 
 // #region Scope
@@ -589,6 +606,8 @@ implicitGlobalVarDef.parent; // $ExpectType null
 let importBindingDef!: Extract<Scope.DefinitionType, { type: "ImportBinding" }>;
 importBindingDef.node; // $ExpectType ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier
 importBindingDef.parent; // $ExpectType ImportDeclaration
+importBindingDef.parent.specifiers; // $ExpectType (ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier)[]
+importBindingDef.parent.loc; // $ExpectType SourceLocation | null | undefined
 
 let parameterDef!: Extract<Scope.DefinitionType, { type: "Parameter" }>;
 parameterDef.node; // $ExpectType FunctionDeclaration | FunctionExpression | ArrowFunctionExpression
@@ -597,6 +616,8 @@ parameterDef.parent; // $ExpectType null
 let variableDef!: Extract<Scope.DefinitionType, { type: "Variable" }>;
 variableDef.node; // $ExpectType VariableDeclarator
 variableDef.parent; // $ExpectType VariableDeclaration
+variableDef.parent.declarations; // $ExpectType VariableDeclarator[]
+variableDef.parent.loc; // $ExpectType SourceLocation | null | undefined
 
 // #endregion
 
