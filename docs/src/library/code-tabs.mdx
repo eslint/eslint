@@ -1,0 +1,91 @@
+---
+title: Code block tabs
+---
+
+import CodeTab from "@/components/CodeTab.astro";
+import CodeTabs from "@/components/CodeTabs.astro";
+
+Code block tabs show the same code in different variations, such as a command for each package manager.
+
+## Usage
+
+In MDX pages, use the `CodeTabs` component found in `components/CodeTabs.astro`. Give it the labels of the tabs, and place one `CodeTab` with a code block inside of it for each of the tabs. Make sure to leave space above and below each code block to ensure it is rendered correctly.
+
+````mdx
+import CodeTab from "@/components/CodeTab.astro";
+import CodeTabs from "@/components/CodeTabs.astro";
+
+<CodeTabs tabs={["npm", "yarn"]}>
+<CodeTab title="npm">
+
+```shell
+npm install --save-dev
+```
+
+</CodeTab>
+<CodeTab title="yarn">
+
+```shell
+yarn install
+```
+
+</CodeTab>
+</CodeTabs>
+````
+
+## Example
+
+<CodeTabs tabs={["npm", "yarn"]}>
+<CodeTab title="npm">
+
+```shell
+npm install --save-dev
+```
+
+</CodeTab>
+<CodeTab title="yarn">
+
+```shell
+yarn install
+```
+
+</CodeTab>
+</CodeTabs>
+
+## Package manager tabs in Markdown pages
+
+Markdown pages, such as the pages of the documentation, can't use components. They have two special code blocks instead that render a command as tabs for npm, yarn, pnpm, and bun. The content of the code block is YAML. These code blocks are not available in MDX pages such as this one.
+
+### `npm_tabs`
+
+Use an `npm_tabs` code block for a command of the package manager itself, such as installing packages. It accepts:
+
+- `command`: the npm command to run: `install`, `init`, or `init-create` (for `npm init <package>`). It is translated to the matching command of each package manager.
+- `packages`: a list of the packages the command applies to
+- `args` (optional): a list of command line arguments to pass to the command. `--global`, `--save-dev`, and `-y` are supported and translated for each package manager.
+- `comment` (optional): a comment to show above the command
+
+````markdown
+```npm_tabs
+command: install
+packages: [eslint]
+args: [--save-dev]
+```
+````
+
+### `npx_tabs`
+
+Use an `npx_tabs` code block for running a package, such as the `eslint` command line interface. It accepts:
+
+- `package`: the package to run
+- `args`: a list of the command line arguments to pass to the package
+- `comment` (optional): a comment to show above the command
+- `previousCommands` (optional): a list of commands whose output is piped into the command
+
+````markdown
+```npx_tabs
+package: eslint
+args: [--fix, file.js]
+comment: Fix the problems in a file
+```
+````

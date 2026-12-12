@@ -1,6 +1,6 @@
 ---
 title: Node.js API Reference
-eleventyNavigation:
+navigation:
     key: node.js api
     parent: integrate eslint
     title: Node.js API Reference

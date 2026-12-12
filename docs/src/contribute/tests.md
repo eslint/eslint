@@ -1,6 +1,6 @@
 ---
 title: Run the Tests
-eleventyNavigation:
+navigation:
     key: run tests
     parent: contribute to eslint
     title: Run the Tests

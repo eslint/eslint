@@ -1,0 +1,32 @@
+---
+/**
+ * @fileoverview The footer shown in the aside of documentation pages.
+ */
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import SocialIcons from "./SocialIcons.astro";
+import ThemeSwitcher from "./ThemeSwitcher.astro";
+import { site } from "@/lib/site";
+
+interface Props {
+	/**
+	 * The URL of the current page without the path prefix, such as
+	 * `/rules/no-undef.html` or `/use/`.
+	 */
+	pageUrl: string;
+}
+
+const { pageUrl } = Astro.props;
+---
+
+<footer class="docs-footer">
+	<div class="docs-socials-and-legal">
+		<div class="docs-social-icons">
+			<SocialIcons />
+		</div>
+		<div class="docs-copyright" set:html={site.footer.copyright} />
+	</div>
+	<div class="docs-switchers">
+		<ThemeSwitcher />
+		<LanguageSwitcher pageUrl={pageUrl} />
+	</div>
+</footer>

@@ -1,0 +1,20 @@
+---
+/**
+ * @fileoverview The page for choosing between the versions of the documentation.
+ */
+import Hero from "@/components/Hero.astro";
+import VersionsList from "@/components/VersionsList.astro";
+import MainLayout from "@/layouts/MainLayout.astro";
+---
+
+<MainLayout title="Versions" hook="versions-page" pageUrl="/versions/">
+	<Hero title="ESLint Versions" supportingText="Choose the documentation version" />
+
+	<section class="versions-section section">
+		<div class="content-container">
+			<nav aria-labelledby="versions-label">
+				<VersionsList />
+			</nav>
+		</div>
+	</section>
+</MainLayout>

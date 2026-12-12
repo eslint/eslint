@@ -12,7 +12,7 @@ const { docsExampleCodeToParsableCode } = require("./code-block-utils");
  * @param {string} data.code The example code.
  * @param {JSLanguageOptions | undefined} data.languageOptions The language options to be passed to the Playground.
  * @param {Object} data.codeBlockToken The `markdown-it` token for the code block inside the container.
- * @param {Object} data.env Additional Eleventy metadata, if available.
+ * @param {Object} data.env Details about the page being rendered, if available.
  * @returns {string | undefined} If a text is returned, it will be appended to the rendered output
  * of `markdown-it`.
  */

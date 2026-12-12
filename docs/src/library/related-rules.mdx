@@ -1,0 +1,27 @@
+---
+title: Related rules
+---
+
+import RelatedRules from "@/components/RelatedRules.astro";
+
+The `RelatedRules` component is used to add one or more related rules to a rule.
+
+## Usage
+
+The component expects an array of rule names.
+
+```astro
+---
+import RelatedRules from "@/components/RelatedRules.astro";
+---
+
+<RelatedRules rules={["no-extra-semi", "no-unexpected-multiline", "semi-spacing"]} />
+```
+
+Rule pages don't use the component directly. The rules listed under `related_rules` in the front matter of a rule page are rendered with this component.
+
+## Example
+
+<RelatedRules
+	rules={["no-extra-semi", "no-unexpected-multiline", "semi-spacing"]}
+/>

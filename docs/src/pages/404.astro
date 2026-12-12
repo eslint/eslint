@@ -1,0 +1,44 @@
+---
+/**
+ * @fileoverview The page shown when a page can't be found.
+ */
+import MainLayout from "@/layouts/MainLayout.astro";
+import { links, site, url } from "@/lib/site";
+
+const text = site["404_page"];
+---
+
+<MainLayout hook="404_page" pageUrl="/404.html">
+	<section class="404 section">
+		<div class="content-container grid">
+			<div class="span-1-5">
+				<h1 class="section-title h0">
+					<span class="eyebrow">{text.title}</span>
+					{text.subtitle}
+				</h1>
+				<p class="section-supporting-text">
+					{text.description}
+				</p>
+				<div class="eslint-actions">
+					<a href="/" class="c-btn c-btn--primary c-btn--large"
+						>{text.actions.back_to_home}</a
+					>
+					<a
+						href={links.docs}
+						class="c-btn c-btn--secondary c-btn--large"
+						>{text.actions.browse_docs}</a
+					>
+				</div>
+			</div>
+
+			<div class="content-container span-7-12">
+				<img
+					width="480"
+					height="366"
+					src={url("/assets/images/404.png")}
+					alt=""
+				/>
+			</div>
+		</div>
+	</section>
+</MainLayout>

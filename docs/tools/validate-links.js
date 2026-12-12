@@ -41,8 +41,8 @@ function skipFilter(report) {
 	try {
 		await hyperlink(
 			{
-				inputUrls: ["../_site/index.html"],
-				root: path.resolve(__dirname, "../_site"),
+				inputUrls: ["../dist/index.html"],
+				root: path.resolve(__dirname, "../dist"),
 				canonicalRoot: "https://eslint.org/docs/head/",
 				recursive: true,
 				internalOnly: true,

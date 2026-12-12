@@ -1,0 +1,35 @@
+---
+/**
+ * @fileoverview The index pages of directories of documentation, which are
+ * the `index.md` files in the `docs` collection. They are separate from the
+ * other documentation pages so that they are published as `index.html` files.
+ */
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { getCollection } from "astro:content";
+import DocLayout from "@/layouts/DocLayout.astro";
+
+export const getStaticPaths = (async () => {
+	const entries = await getCollection("docs");
+
+	return entries
+		.filter(entry => entry.data.title && entry.data.url.endsWith("/"))
+		.map(entry => ({
+			// `/use/configure/` -> `use/configure`
+			params: { dir: entry.data.url.slice(1, -1) || undefined },
+			props: { entry },
+		}));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { entry } = Astro.props;
+const { data } = entry;
+---
+
+<DocLayout
+	title={data.title!}
+	pageUrl={data.url}
+	inputPath={data.inputPath}
+	content={entry.rendered?.html}
+	editLink={data.edit_link}
+/>

@@ -1,6 +1,6 @@
 ---
 title: AI Usage Policy
-eleventyNavigation:
+navigation:
     key: ai policy
     parent: contribute to eslint
     title: AI Usage Policy

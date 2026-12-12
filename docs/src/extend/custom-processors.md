@@ -1,6 +1,6 @@
 ---
 title: Custom Processors
-eleventyNavigation:
+navigation:
     key: custom processors
     parent: create plugins
     title: Custom Processors
