@@ -236,6 +236,19 @@ ruleTester.run("require-atomic-updates", rule, {
 
 		`
             let foo = 0;
+            async function f() {
+                let next;
+                while (condition) {
+                    next = foo + 1;
+                    await something;
+                    next = foo + 1;
+                }
+                foo = next;
+            }
+        `,
+
+		`
+            let foo = 0;
             async function f(stream) {
                 const start = foo;
                 for (const chunk of stream) {
@@ -1333,6 +1346,34 @@ ruleTester.run("require-atomic-updates", rule, {
                         foo = start + 1;
                         return;
                     }
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f() {
+                    let next;
+                    while (condition) {
+                        next = foo + 1;
+                        await something;
+                    }
+                    foo = next;
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                let foo = 0;
+                async function f(cond) {
+                    let next = 0;
+                    if (cond) {
+                        next = foo + 1;
+                        await something;
+                    }
+                    foo = next;
                 }
             `,
 			errors: [VARIABLE_ERROR],
