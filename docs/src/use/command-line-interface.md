@@ -650,12 +650,6 @@ This option causes ESLint to report directive comments like `// eslint-disable-l
 
 This can be useful to prevent future errors from unexpectedly being suppressed, by cleaning up old `eslint-disable` and `eslint-enable` comments which are no longer applicable.
 
-::: warning
-When using this option, it is possible that new errors start being reported whenever ESLint or custom rules are upgraded.
-
-For example, suppose a rule has a bug that causes it to report a false positive, and an `eslint-disable` comment is added to suppress the incorrect report. If the bug is then fixed in a patch release of ESLint, the `eslint-disable` comment becomes unused since ESLint is no longer generating an incorrect report. This results in a new reported error for the unused directive if the `--report-unused-disable-directives` option is used.
-:::
-
 ##### `--report-unused-disable-directives` example
 
 {{ npx_tabs ({
