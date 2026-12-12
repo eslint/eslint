@@ -4208,7 +4208,7 @@ export interface ESLintRules extends Linter.RulesRecord {
 	 * @since 8.1.0
 	 * @see https://eslint.org/docs/latest/rules/no-unused-private-class-members
 	 */
-    
+
 	"no-unused-private-class-members": Linter.RuleEntry<[]>;
 
 	/**
