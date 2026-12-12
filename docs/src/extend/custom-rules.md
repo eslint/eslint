@@ -572,7 +572,7 @@ module.exports = {
 };
 ```
 
-Once you have an instance of `SourceCode`, you can use the following methods on it to work with the code:
+Once you have an instance of `SourceCode`, you can use its methods to work with the code. Methods that find tokens before or after a given input, or between two inputs, can accept tokens and comments in addition to nodes.
 
 - `getText(node, beforeCount, afterCount)`: Returns the source code for the given node, token, or comment, and optionally, a specified number of characters before and after its range. If `node` is omitted or `undefined`, the entire source text is returned (see the [dedicated section](#accessing-the-source-text)).
 - `getAllComments()`: Returns an array of all comments in the source (see the [dedicated section](#accessing-comments)).
@@ -593,13 +593,15 @@ Once you have an instance of `SourceCode`, you can use the following methods on 
 - `getFirstTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the first `count` tokens between two nodes or tokens.
 - `getLastTokenBetween(nodeOrToken1, nodeOrToken2, skipOptions)`: Returns the last token between two nodes or tokens.
 - `getLastTokensBetween(nodeOrToken1, nodeOrToken2, countOptions)`: Returns the last `count` tokens between two nodes or tokens.
-- `getTokens(node)`: Returns all tokens for the given node.
-- `getTokensBetween(nodeOrToken1, nodeOrToken2)`: Returns all tokens between two nodes.
+- `getTokens(node, beforeCount, afterCount)`: Returns tokens for the given node.
+- `getTokensBetween(nodeOrToken1, nodeOrToken2, padding)`: Returns all tokens between two nodes or tokens.
 - `getTokenByRangeStart(index, rangeOptions)`: Returns the token whose range starts at the given index in the source.
 - `getNodeByRangeIndex(index)`: Returns the deepest node in the AST containing the given source index.
 - `getLocFromIndex(index)`: Returns an object with `line` and `column` properties, corresponding to the location of the given source index. `line` is 1-based and `column` is 0-based.
 - `getIndexFromLoc(loc)`: Returns the index of a given location in the source code, where `loc` is an object with a 1-based `line` key and a 0-based `column` key.
-- `commentsExistBetween(nodeOrToken1, nodeOrToken2)`: Returns `true` if comments exist between two nodes.
+- `getLoc(nodeOrToken)`: Returns an object with `start` and `end` positions for the given node, token, or comment.
+- `getRange(nodeOrToken)`: Returns an array containing the start index (inclusive) and the end index (exclusive) of the given node, token, or comment.
+- `commentsExistBetween(nodeOrToken1, nodeOrToken2)`: Returns `true` if comments exist between the given nodes, tokens, or comments.
 - `getAncestors(node)`: Returns an array of the ancestors of the given node, starting at the root of the AST and continuing through the direct parent of the given node. This array does not include the given node itself.
 - `getDeclaredVariables(node)`: Returns a list of [variables](./scope-manager-interface#variable-interface) declared by the given node. This information can be used to track references to variables.
     - If the node is a `VariableDeclaration`, all variables declared in the declaration are returned.
