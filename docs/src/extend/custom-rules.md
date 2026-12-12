@@ -359,19 +359,19 @@ Best practices for fixes:
 1. Make fixes as small as possible. Fixes that are unnecessarily large could conflict with other fixes, and prevent them from being applied.
 1. Only make one fix per message. This is enforced because you must return the result of the fixer operation from `fix()`.
 1. Since all rules are run again after the initial round of fixes is applied, it's not necessary for a rule to check whether the code style of a fix will cause errors to be reported by another rule.
-    - For example, suppose a fixer would like to surround an object key with quotes, but it's not sure whether the user would prefer single or double quotes.
+    - For example, suppose a fixer would like to use `let` or `const` for a variable declaration instead of `var`, but it's not sure which one the user would prefer.
 
         ```js
-        { foo: 1 }
+        var foo = "bar";
 
         // should get fixed to either
-        { 'foo': 1 }
+        let foo = "bar";
 
         // or
-        { "foo": 1 }
+        const foo = "bar";
         ```
 
-    - This fixer can just select a quote type arbitrarily. If it guesses wrong, the resulting code will be automatically reported and fixed by the [`quotes`](../rules/quotes) rule.
+    - This fixer can choose `let` as safer option, same as `no-var` rule. If this is not the preference, the resulting code will be automatically reported and fixed by the [`prefer-const`](../rules/prefer-const) rule.
 
 Note: Making fixes as small as possible is a best practice, but in some cases it may be correct to extend the range of the fix in order to intentionally prevent other rules from making fixes in a surrounding range in the same pass. For instance, if replacement text declares a new variable, it can be useful to prevent other changes in the scope of the variable as they might cause name collisions.
 
@@ -523,23 +523,23 @@ Some rules require options in order to function correctly. These options appear 
 
 ```json
 {
-	"quotes": ["error", "double"]
+	"func-names": ["error", "as-needed"]
 }
 ```
 
-The `quotes` rule in this example has one option, `"double"` (the `error` is the error level). You can retrieve the options for a rule by using `context.options`, which is an array containing every configured option for the rule. In this case, `context.options[0]` would contain `"double"`:
+The `func-names` rule in this example has one option, `"as-needed"` (the `error` is the error level). You can retrieve the options for a rule by using `context.options`, which is an array containing every configured option for the rule. In this case, `context.options[0]` would contain `"as-needed"`:
 
 ```js
 module.exports = {
 	meta: {
 		schema: [
 			{
-				enum: ["single", "double", "backtick"],
+				enum: ["always", "as-needed", "never"],
 			},
 		],
 	},
 	create: function (context) {
-		var isDouble = context.options[0] === "double";
+		var isAsNeeded = context.options[0] === "as-needed";
 
 		// ...
 	},
@@ -1039,25 +1039,25 @@ ESLint has a built-in method to track the performance of individual rules. Setti
 $ TIMING=1 eslint lib
 Rule                    | Time (ms) | Relative
 :-----------------------|----------:|--------:
-no-multi-spaces         |    52.472 |     6.1%
+no-empty                |    52.472 |     6.1%
 camelcase               |    48.684 |     5.7%
 no-irregular-whitespace |    43.847 |     5.1%
-valid-jsdoc             |    40.346 |     4.7%
-handle-callback-err     |    39.153 |     4.6%
-space-infix-ops         |    35.444 |     4.1%
+eqeqeq                  |    40.346 |     4.7%
+array-callback-return   |    39.153 |     4.6%
+no-unused-vars          |    35.444 |     4.1%
 no-undefined            |    25.693 |     3.0%
 no-shadow               |    22.759 |     2.7%
-no-empty-class          |    21.976 |     2.6%
-semi                    |    19.359 |     2.3%
+prefer-const            |    21.976 |     2.6%
+strict                  |    19.359 |     2.3%
 ```
 
 To test one rule explicitly, combine the `--no-config-lookup` and `--rule` options:
 
 ```bash
-$ TIMING=1 eslint --no-config-lookup --rule "quotes: [2, 'double']" lib
+$ TIMING=1 eslint --no-config-lookup --rule "eqeqeq: [2, 'smart']" lib
 Rule   | Time (ms) | Relative
 :------|----------:|--------:
-quotes |    18.066 |   100.0%
+eqeqeq |    18.066 |   100.0%
 ```
 
 To see a longer list of results (more than 10), set the environment variable to another value such as `TIMING=50` or `TIMING=all`.
