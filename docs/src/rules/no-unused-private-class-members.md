@@ -81,6 +81,13 @@ class C {
         this.#usedAccessor = 42;
     }
 }
+
+class D {
+    #usedInLogicalAssignment = false;
+    method() {
+        this.#usedInLogicalAssignment ||= true;
+    }
+}
 ```
 
 :::

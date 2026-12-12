@@ -164,6 +164,47 @@ ruleTester.run("no-unused-private-class-members", rule, {
         this.#x = 1;
     }
 }`,
+
+		//--------------------------------------------------------------------------
+		// Logical assignments (https://github.com/eslint/eslint/issues/21677)
+		//--------------------------------------------------------------------------
+		`class Foo {
+    #usedInLogicalOrAssignment = false;
+    method() {
+        this.#usedInLogicalOrAssignment ||= true;
+    }
+}`,
+		`class Foo {
+    #usedInLogicalAndAssignment = true;
+    method() {
+        this.#usedInLogicalAndAssignment &&= false;
+    }
+}`,
+		`class Foo {
+    #usedInNullishCoalescingAssignment;
+    method() {
+        this.#usedInNullishCoalescingAssignment ??= 1;
+    }
+}`,
+		`class Foo {
+    static #usedInStaticBlock = false;
+    static {
+        this.#usedInStaticBlock ||= true;
+    }
+}`,
+		`class Foo {
+    static #usedInStaticMethod;
+    static init() {
+        Foo.#usedInStaticMethod ??= 1;
+    }
+}`,
+		`class Foo {
+    #initialized = false;
+    async init() {
+        this.#initialized ||= !!await this.updateComplete;
+        this.update();
+    }
+}`,
 	],
 	invalid: [
 		{
