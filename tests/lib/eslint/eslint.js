@@ -1730,8 +1730,11 @@ describe("ESLint", () => {
 				});
 			});
 
-			it("should fail to load a TS config file if jiti is not installed", async () => {
+			it("should fail to load a TS config file if jiti is not installed and native type stripping is not enabled", async () => {
 				sinon.stub(ConfigLoader, "loadJiti").rejects();
+				if ("typescript" in process.features) {
+					sinon.stub(process.features, "typescript").value(false);
+				}
 
 				const cwd = getFixturePath("ts-config-files", "ts");
 
@@ -7938,8 +7941,11 @@ describe("ESLint", () => {
 				});
 			});
 
-			it("should fail to load a TS config file if jiti is not installed", async () => {
+			it("should fail to load a TS config file if jiti is not installed and native type stripping is not enabled", async () => {
 				sinon.stub(ConfigLoader, "loadJiti").rejects();
+				if ("typescript" in process.features) {
+					sinon.stub(process.features, "typescript").value(false);
+				}
 
 				const cwd = getFixturePath("ts-config-files", "ts");
 
@@ -7952,6 +7958,29 @@ describe("ESLint", () => {
 						"The 'jiti' library is required for loading TypeScript configuration files. Make sure to install it.",
 				});
 			});
+
+			// eslint-disable-next-line n/no-unsupported-features/node-builtins -- experimental feature
+			(process.features.typescript === "strip" ? it : it.skip)(
+				"should load a TS config file natively if jiti is not installed and native type stripping is enabled",
+				async () => {
+					sinon.stub(ConfigLoader, "loadJiti").rejects();
+
+					const cwd = getFixturePath("ts-config-files", "ts");
+
+					eslint = new ESLint({
+						cwd,
+					});
+
+					const results = await eslint.lintFiles("foo.js");
+
+					assert.strictEqual(results.length, 1);
+					assert.strictEqual(results[0].messages.length, 1);
+					assert.strictEqual(
+						results[0].messages[0].ruleId,
+						"no-undef",
+					);
+				},
+			);
 
 			it("should fail to load a TS config file if an outdated version of jiti is installed (1.x)", async () => {
 				sinon
