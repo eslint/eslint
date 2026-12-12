@@ -211,6 +211,40 @@ describe("LintResultCache", () => {
 				}
 			});
 
+			it("contains custom rule implementations during hashing", () => {
+
+				/**
+				 * Gets the string hashed for a config whose only difference is
+				 * the implementation of a local custom rule.
+				 * @param {Function} create The rule's create function.
+				 * @returns {string} The hashed string.
+				 */
+				function getHashInput(create) {
+					hashStub.resetHistory();
+					new LintResultCache(
+						cacheFileLocation,
+						"metadata",
+					).getCachedLintResults(filePath, {
+						plugins: {
+							local: { rules: { check: { create } } },
+						},
+						rules: { "local/check": "error" },
+					});
+					assert.ok(hashStub.calledOnce);
+					return hashStub.firstCall.args[0];
+				}
+
+				const noReport = () => ({});
+				const report = () => ({
+					Identifier(node) {
+						throw new Error(node.name);
+					},
+				});
+
+				assert.strictEqual(getHashInput(noReport), getHashInput(noReport));
+				assert.notStrictEqual(getHashInput(noReport), getHashInput(report));
+			});
+
 			it("contains the options that affect the lint results during hashing", () => {
 				/**
 				 * Gets the string hashed for the config with the given options.
