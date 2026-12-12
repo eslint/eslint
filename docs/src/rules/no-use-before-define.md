@@ -60,6 +60,18 @@ var b = 1;
     }
 }
 
+{
+    const C = class {
+        foo() {
+            return C;
+        }
+    }.prototype.foo();
+}
+
+const c = (() => c)();
+
+const d = (async () => { d; })();
+
 export { foo };
 const foo = 1;
 ```
@@ -116,6 +128,22 @@ function g() {
     }
 }
 
+{
+    const C = class {
+        foo() {
+            return C;
+        }
+
+        bar() {
+            return "bar";
+        }
+    }.prototype.bar();
+}
+
+const c = (() => "b")();
+
+const d = (async () => { await 0; void d; })();
+
 const foo = 1;
 export { foo };
 ```
@@ -131,6 +159,7 @@ export { foo };
         "classes": true,
         "variables": true,
         "allowNamedExports": false,
+        "ignoreSelfReferencesInCallbacks": false,
         "enums": true,
         "typedefs": true,
         "ignoreTypeReferences": true
@@ -155,11 +184,16 @@ export { foo };
   This flag determines whether or not the rule checks variable declarations in upper scopes.
   If this is `true`, the rule warns on every reference to a variable before the variable declaration.
   Otherwise, the rule ignores a reference if the declaration is in an upper scope, while still reporting the reference if it's in the same scope as the declaration.
-  References inside a synchronous, non-generator function expression that is called directly before the declaration (an IIFE) are also reported, because the function body runs immediately.
+  References inside an immediately invoked function expression (IIFE) that is called before the declaration are still reported, because its body runs immediately.
+  For an async IIFE, only the references before its first `await` are reported, because the code after the `await` runs later. Generator functions are not treated as IIFEs, because their bodies don't run until the iterator is advanced.
   Default is `true`.
 * `allowNamedExports` (`boolean`) -
   If this flag is set to `true`, the rule always allows references in `export {};` declarations.
   These references are safe even if the variables are declared later in the code.
+  Default is `false`.
+* `ignoreSelfReferencesInCallbacks` (`boolean`) -
+  If this flag is set to `true`, the rule allows a variable to reference itself inside a callback passed to a function call in its own initializer, such as `const a = foo(() => a);`.
+  Otherwise, the rule reports such references, because the rule cannot know whether the called function runs the callback before the variable is initialized, which would cause a TDZ error.
   Default is `false`.
 
 This rule additionally supports TypeScript type syntax. The following options enable checking for the references to `type`, `interface` and `enum` declarations:
@@ -175,7 +209,7 @@ This rule additionally supports TypeScript type syntax. The following options en
   Default is `true`.
 
 This rule accepts `"nofunc"` string as an option.
-`"nofunc"` is the same as `{ "functions": false, "classes": true, "variables": true, "allowNamedExports": false, "enums": true, "typedefs": true, "ignoreTypeReferences": true }`.
+`"nofunc"` is the same as `{ "functions": false, "classes": true, "variables": true, "allowNamedExports": false, "ignoreSelfReferencesInCallbacks": false, "enums": true, "typedefs": true, "ignoreTypeReferences": true }`.
 
 ### functions
 
@@ -371,6 +405,54 @@ export function foo() {
     return d;
 }
 const d = 1;
+```
+
+:::
+
+### ignoreSelfReferencesInCallbacks
+
+Examples of **incorrect** code for the `{ "ignoreSelfReferencesInCallbacks": false }` option:
+
+::: incorrect { "sourceType": "script" }
+
+```js
+/*eslint no-use-before-define: ["error", { "ignoreSelfReferencesInCallbacks": false }]*/
+
+const a = test((t) => { console.log(`foo: ${a}`); return t; });
+
+const b = foo("bar", () => b);
+
+const d = array.map(x => d.length);
+```
+
+:::
+
+Examples of **correct** code for the `{ "ignoreSelfReferencesInCallbacks": false }` option:
+
+::: correct { "sourceType": "script" }
+
+```js
+/*eslint no-use-before-define: ["error", { "ignoreSelfReferencesInCallbacks": false }]*/
+
+const a = () => a;
+
+const b = test((t) => { console.log(t); return; });
+
+const c = array.map(x => y.length);
+```
+
+:::
+
+Examples of **correct** code for the `{ "ignoreSelfReferencesInCallbacks": true }` option:
+
+::: correct
+
+```js
+/*eslint no-use-before-define: ["error", { "ignoreSelfReferencesInCallbacks": true }]*/
+
+const a = foo(() => a);
+
+const b = array.map(x => b.length);
 ```
 
 :::
