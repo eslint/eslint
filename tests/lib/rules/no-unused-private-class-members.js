@@ -48,6 +48,30 @@ ruleTester.run("no-unused-private-class-members", rule, {
     }
 }`,
 		`class Foo {
+    #cache;
+    method() {
+        this.#cache ??= new Map();
+    }
+}`,
+		`class Foo {
+    #flag = false;
+    method() {
+        this.#flag ||= true;
+    }
+}`,
+		`class Foo {
+    #value = 1;
+    method() {
+        this.#value &&= 2;
+    }
+}`,
+		`class Foo {
+    static #instance;
+    static method() {
+        Foo.#instance ??= new Foo();
+    }
+}`,
+		`class Foo {
     #usedMember = 42;
     method() {
         return someGlobalMethod(this.#usedMember);
