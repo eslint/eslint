@@ -371,7 +371,7 @@ Best practices for fixes:
         const foo = "bar";
         ```
 
-    - This fixer can choose `let` as safer option, same as `no-var` rule. If this is not the preference, the resulting code will be automatically reported and fixed by the [`prefer-const`](../rules/prefer-const) rule.
+    - This fixer can choose `let`, as the `no-var` rule does. If `foo` is never reassigned, [`prefer-const`](../rules/prefer-const) rule will then report it and fix it to `const`.
 
 Note: Making fixes as small as possible is a best practice, but in some cases it may be correct to extend the range of the fix in order to intentionally prevent other rules from making fixes in a surrounding range in the same pass. For instance, if replacement text declares a new variable, it can be useful to prevent other changes in the scope of the variable as they might cause name collisions.
 
