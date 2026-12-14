@@ -80,7 +80,7 @@ Use an `npx_tabs` code block for running a package, such as the `eslint` command
 - `package`: the package to run
 - `args`: a list of the command line arguments to pass to the package
 - `comment` (optional): a comment to show above the command
-- `previousCommands` (optional): a list of commands whose output is piped into the command
+- `previousCommands` (optional): the words of one command whose output is piped into the command. The words are joined with spaces, so `[cat, file.js]` becomes `cat file.js | npx eslint`.
 
 ````markdown
 ```npx_tabs
