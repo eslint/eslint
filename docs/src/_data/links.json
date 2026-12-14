@@ -17,6 +17,7 @@
   "fixProblems": "https://eslint.org/docs/latest/use/command-line-interface#fix-problems",
   "donate": "/donate",
   "donatePage": "https://eslint.org/donate/",
+  "donateNow": "https://eslint.org/donate-now/",
   "openCollective": "https://opencollective.com/eslint",
   "githubSponsors": "https://github.com/sponsors/eslint"
 }
