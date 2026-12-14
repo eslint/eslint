@@ -24,7 +24,7 @@ const { specifiers } = Astro.props;
 
 {specifiers.map((specifier, index) => (
 	<>
-		<a href={specifier.plugin ? specifier.rule.url : specifier.rule.name} class="rule-list-item"><code>{specifier.rule.name}</code></a>
+		<a href={specifier.plugin ? specifier.rule.url : url(`/rules/${specifier.rule.name}`)} class="rule-list-item"><code>{specifier.rule.name}</code></a>
 		{specifier.plugin && (
 			<span> in <a href={specifier.plugin.url && url(specifier.plugin.url)}><code>{specifier.plugin.name}</code></a> </span>
 		)}
