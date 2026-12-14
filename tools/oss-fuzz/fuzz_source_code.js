@@ -64,6 +64,13 @@ module.exports.fuzz = function (data) {
 		},
 	};
 
+	/*
+	 * Read before `consumeRemainingAsString()`, which drains the provider:
+	 * anything consumed after it would always come back as the lower bound of
+	 * its range. Mapped into the parsed text length below.
+	 */
+	const offsetSeed = provider.consumeIntegralInRange(0, 0xffffffff);
+
 	const code = provider.consumeRemainingAsString();
 
 	try {
@@ -106,7 +113,7 @@ module.exports.fuzz = function (data) {
 
 	sourceCode.getLines();
 	if (text.length > 0) {
-		const offset = provider.consumeIntegralInRange(0, text.length - 1);
+		const offset = offsetSeed % text.length;
 
 		sourceCode.getLocFromIndex(offset);
 	}
