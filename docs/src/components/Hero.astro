@@ -3,6 +3,7 @@
  * @fileoverview The hero section shown at the top of pages that aren't
  * documentation pages.
  */
+import Ad from "./Ad.astro";
 
 interface Props {
 	title: string;
@@ -45,6 +46,8 @@ const { title, supportingText, post, primaryButton, secondaryButton } =
 				</div>
 			)}
 		</div>
-		<div class="span-10-12 hero-ad"></div>
+		<div class="span-10-12 hero-ad">
+			<Ad />
+		</div>
 	</div>
 </div>
