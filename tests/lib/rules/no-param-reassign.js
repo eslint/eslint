@@ -202,6 +202,11 @@ ruleTester.run("no-param-reassign", rule, {
 			options: [{ props: true }],
 			languageOptions: { ecmaVersion: 6 },
 		},
+		{
+			code: "function foo(a) { let b; for ({ b = a } in obj); }",
+			options: [{ props: true }],
+			languageOptions: { ecmaVersion: 6 },
+		},
 	],
 
 	invalid: [
