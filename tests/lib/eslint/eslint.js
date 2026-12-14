@@ -7805,6 +7805,36 @@ describe("ESLint", () => {
 				},
 			);
 
+			// eslint-disable-next-line n/no-unsupported-features/node-builtins -- experimental feature
+			(process.features.typescript === "strip" ? it : it.skip)(
+				"should tell the user to install jiti if it is not installed and the TS config file uses non-erasable syntax",
+				async () => {
+					sinon.stub(ConfigLoader, "loadJiti").rejects();
+
+					const cwd = getFixturePath(
+						"ts-config-files",
+						"ts",
+						"typescript-enum",
+					);
+
+					eslint = new ESLint({
+						cwd,
+					});
+
+					await assert.rejects(eslint.lintFiles("foo.js"), error => {
+						assert.match(
+							error.message,
+							/If you need to use that syntax, install the 'jiti' library/u,
+						);
+						assert.strictEqual(
+							error.cause.code,
+							"ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX",
+						);
+						return true;
+					});
+				},
+			);
+
 			it("should fail to load a TS config file if an outdated version of jiti is installed (1.x)", async () => {
 				sinon
 					.stub(ConfigLoader, "loadJiti")
