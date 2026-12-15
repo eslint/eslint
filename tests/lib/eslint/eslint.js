@@ -13244,6 +13244,54 @@ describe("ESLint", () => {
 			assert.strictEqual(actualWorkerCount, 0);
 		});
 
+		for (const [changed, expected] of [
+			[0, 0],
+			[1, 0],
+			[2, 2],
+			[3, 3],
+			[4, 4],
+			[5, 4],
+		]) {
+			it(`should use ${expected} workers with concurrency 4 and ${changed} changed files`, async () => {
+				const cwd = await fsp.mkdtemp(
+					path.join(os.tmpdir(), "eslint-cache-"),
+				);
+
+				try {
+					const filePaths = Array.from({ length: 5 }, (_, index) =>
+						path.join(cwd, `file-${index}.js`),
+					);
+					const options = {
+						cache: true,
+						cwd,
+						overrideConfigFile: true,
+					};
+
+					for (const filePath of filePaths) {
+						fs.writeFileSync(filePath, "");
+					}
+					await new ESLint(options).lintFiles(filePaths);
+
+					// Keep cache hits first so the worker count must skip them.
+					for (const filePath of filePaths.slice(
+						filePaths.length - changed,
+					)) {
+						fs.writeFileSync(filePath, "void 0;");
+					}
+
+					const eslint = new ESLint({ ...options, concurrency: 4 });
+
+					await eslint.lintText("");
+					assert.strictEqual(
+						calculateWorkerCount(eslint, filePaths),
+						expected,
+					);
+				} finally {
+					await fsp.rm(cwd, { recursive: true, force: true });
+				}
+			});
+		}
+
 		describe('when `concurrency` is "auto" with caching enabled', () => {
 			let cacheLocation;
 
