@@ -1,13 +1,11 @@
 ---
 title: Integrate with the Node.js API Tutorial
-eleventyNavigation:
+navigation:
     key: integrate with the node.js api tutorial
     parent: integrate eslint
     title: Integrate with the Node.js API Tutorial
     order: 1
 ---
-
-{%- from 'components/npm_tabs.macro.html' import npm_tabs with context %}
 
 This guide walks you through integrating the `ESLint` class to lint files and
 retrieve results, which can be useful for creating integrations with other
@@ -67,19 +65,17 @@ cd eslint-integration
 
 Initialize the project with a `package.json` file:
 
-{{ npm_tabs({
-    command: "init",
-    packages: [],
-    args: ["-y"]
-}) }}
+```npm_tabs
+command: "init"
+args: ["-y"]
+```
 
 Install the `eslint` package as a dependency (**not** as a dev dependency):
 
-{{ npm_tabs({
-    command: "install",
-    packages: ["eslint"],
-    args: []
-}) }}
+```npm_tabs
+command: "install"
+packages: ["eslint"]
+```
 
 Create a new file called `example-eslint-integration.js` in the project root:
 

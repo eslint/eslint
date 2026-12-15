@@ -1,6 +1,6 @@
 ---
 title: Maintain ESLint
-eleventyNavigation:
+navigation:
     key: maintain eslint
     title: Maintain ESLint
     order: 5

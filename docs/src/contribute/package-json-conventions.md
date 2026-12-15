@@ -1,6 +1,6 @@
 ---
 title: Package.json Conventions
-eleventyNavigation:
+navigation:
     key: package.json conventions
     parent: contribute to eslint
     title: Package.json Conventions

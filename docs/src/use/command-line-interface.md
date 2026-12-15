@@ -1,14 +1,11 @@
 ---
 title: Command Line Interface Reference
-eleventyNavigation:
+navigation:
     key: command line interface
     parent: use eslint
     title: Command Line Interface Reference
     order: 4
 ---
-
-{%- from 'components/npm_tabs.macro.html' import npm_tabs with context %}
-{%- from 'components/npx_tabs.macro.html' import npx_tabs %}
 
 The ESLint Command Line Interface (CLI) lets you execute linting from the terminal. The CLI has a variety of options that you can pass to configure ESLint.
 
@@ -18,45 +15,44 @@ ESLint requires [Node.js](https://nodejs.org/) for installation. Follow the inst
 
 Most users use [`npx`](https://docs.npmjs.com/cli/v8/commands/npx) to run ESLint on the command line like this:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["[options]", "[file|dir|glob]*"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["[options]", "[file|dir|glob]*"]
+```
 
 Such as:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["file1.js", "file2.js"],
-    comment: "Run on two files"
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["file1.js", "file2.js"]
+comment: "Run on two files"
+```
 
 or
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["lib/**"],
-    comment: "Run on multiple files"
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["lib/**"]
+comment: "Run on multiple files"
+```
 
 Please note that when passing a glob as a parameter, it is expanded by your shell. The results of the expansion can vary depending on your shell, and its configuration. If you want to use node `glob` syntax, you have to quote your parameter (using double quotes if you need it to run in Windows), as follows:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"lib/**\""]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"lib/**\""]
+```
 
 You can also omit the file arguments and ESLint will use `.`. For instance, these two lines perform the same operation:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["."]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["."]
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: []
-}) }}
+```npx_tabs
+package: "eslint"
+```
 
 **Note:** You can also use alternative package managers such as [Yarn](https://yarnpkg.com/) or [pnpm](https://pnpm.io/) to run ESLint. For pnpm use `pnpm dlx eslint` and for Yarn use `yarn dlx eslint`.
 
@@ -66,17 +62,17 @@ Options that accept multiple values can be specified by repeating the option or 
 
 Examples of options that accept multiple values:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--global", "describe", "--global", "it",  "tests/"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--global", "describe", "--global", "it", "tests/"]
+```
 
 OR
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--global", "describe,it", "tests/"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--global", "describe,it", "tests/"]
+```
 
 ## Options
 
@@ -166,10 +162,10 @@ Disables use of configuration from files.
 
 ##### `--no-config-lookup` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--no-config-lookup", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--no-config-lookup", "file.js"]
+```
 
 #### `-c`, `--config`
 
@@ -180,10 +176,10 @@ This option allows you to specify an additional configuration file for ESLint (s
 
 ##### `-c`, `--config` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["-c", "~/my.eslint.config.js", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["-c", "~/my.eslint.config.js", "file.js"]
+```
 
 This example uses the configuration file at `~/my.eslint.config.js`, which is used instead of searching for an `eslint.config.js` file.
 
@@ -195,10 +191,10 @@ This option runs `npx @eslint/config-inspector@latest` to start the [config insp
 
 ##### `--inspect-config` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--inspect-config"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--inspect-config"]
+```
 
 #### `--ext`
 
@@ -212,23 +208,23 @@ This option is primarily intended for use in combination with the [`--no-config-
 
 ##### `--ext` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: [".", "--ext", ".ts"],
-    comment: "Include .ts files"
-}) }}
+```npx_tabs
+package: "eslint"
+args: [".", "--ext", ".ts"]
+comment: "Include .ts files"
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: [".", "--ext", ".ts", "--ext", ".tsx"],
-    comment: "Include .ts and .tsx files"
-}) }}
+```npx_tabs
+package: "eslint"
+args: [".", "--ext", ".ts", "--ext", ".tsx"]
+comment: "Include .ts and .tsx files"
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: [".", "--ext", ".ts,.tsx"],
-    comment: "Also include .ts and .tsx files"
-}) }}
+```npx_tabs
+package: "eslint"
+args: [".", "--ext", ".ts,.tsx"]
+comment: "Also include .ts and .tsx files"
+```
 
 #### `--global`
 
@@ -239,15 +235,15 @@ This option defines global variables so that they are not flagged as undefined b
 
 ##### `--global` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--global", "require,exports:true", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--global", "require,exports:true", "file.js"]
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--global", "require", "--global", "exports:true"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--global", "require", "--global", "exports:true"]
+```
 
 #### `--parser`
 
@@ -259,11 +255,11 @@ This option allows you to specify a parser to be used by ESLint.
 
 ##### `--parser` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--parser", "@typescript-eslint/parser", "file.ts"],
-    comment: "Use TypeScript ESLint parser"
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--parser", "@typescript-eslint/parser", "file.ts"]
+comment: "Use TypeScript ESLint parser"
+```
 
 #### `--parser-options`
 
@@ -274,19 +270,19 @@ This option allows you to specify parser options to be used by ESLint. The avail
 
 ##### `--parser-options` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--stdin", "--parser-options", "ecmaVersion:6"],
-    comment: "fails with a parsing error",
-    previousCommands: ["echo \'3 ** 4\'"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--stdin", "--parser-options", "ecmaVersion:6"]
+comment: "fails with a parsing error"
+previousCommands: ["echo '3 ** 4'"]
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--stdin", "--parser-options", "ecmaVersion:7"],
-    comment: "succeeds, yay!",
-    previousCommands: ["echo \'3 ** 4\'"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--stdin", "--parser-options", "ecmaVersion:7"]
+comment: "succeeds, yay!"
+previousCommands: ["echo '3 ** 4'"]
+```
 
 ### Specify Rules and Plugins
 
@@ -301,15 +297,15 @@ Before using the plugin, you have to install it using npm.
 
 ##### `--plugin` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--plugin", "jquery", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--plugin", "jquery", "file.js"]
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--plugin", "eslint-plugin-mocha", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--plugin", "eslint-plugin-mocha", "file.js"]
+```
 
 #### `--rule`
 
@@ -324,29 +320,29 @@ To ignore rules in configuration files and only run rules specified in the comma
 
 ##### `--rule` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--rule", "\'quotes: [error, double]\'"],
-    comment: "Apply single rule"
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--rule", "'quotes: [error, double]'"]
+comment: "Apply single rule"
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--rule", "\'guard-for-in: error\'", "--rule", "\'brace-style: [error, 1tbs]\'"],
-    comment: "Apply multiple rules"
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--rule", "'guard-for-in: error'", "--rule", "'brace-style: [error, 1tbs]'"]
+comment: "Apply multiple rules"
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--rule", "\'jquery/dollar-sign: error\'"],
-    comment: "Apply rule from jquery plugin"
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--rule", "'jquery/dollar-sign: error'"]
+comment: "Apply rule from jquery plugin"
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--rule", "\'quotes: [error, double]\'", "--no-config-lookup"],
-    comment: "Only apply rule from the command line"
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--rule", "'quotes: [error, double]'", "--no-config-lookup"]
+comment: "Only apply rule from the command line"
+```
 
 ### Fix Problems
 
@@ -367,10 +363,10 @@ If you want to fix code from `stdin` or otherwise want to get the fixes without 
 
 ##### `--fix` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--fix", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--fix", "file.js"]
+```
 
 #### `--fix-dry-run`
 
@@ -384,11 +380,11 @@ This flag can be useful for integrations (e.g. editor plugins) which need to aut
 
 ##### `--fix-dry-run` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--stdin", "--fix-dry-run", "--format", "json"],
-    previousCommands: ["getSomeText"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--stdin", "--fix-dry-run", "--format", "json"]
+previousCommands: ["getSomeText"]
+```
 
 #### `--fix-type`
 
@@ -405,20 +401,20 @@ This option is helpful if you are using another program to format your code, but
 
 ##### `--fix-type` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--fix", "--fix-type", "suggestion", "."]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--fix", "--fix-type", "suggestion", "."]
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--fix", "--fix-type", "suggestion", "--fix-type", "problem", "."]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--fix", "--fix-type", "suggestion", "--fix-type", "problem", "."]
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--fix", "--fix-type", "suggestion,layout", "."]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--fix", "--fix-type", "suggestion,layout", "."]
+```
 
 ### Ignore Files
 
@@ -430,10 +426,10 @@ Disables excluding of files from [`--ignore-pattern`](#--ignore-pattern) flags a
 
 ##### `--no-ignore` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--no-ignore", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--no-ignore", "file.js"]
+```
 
 #### `--ignore-pattern`
 
@@ -444,10 +440,10 @@ This option allows you to specify patterns of files to ignore.
 
 ##### `--ignore-pattern` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--ignore-pattern", "\"/lib/\"", "--ignore-pattern", "\"/src/vendor/*\"", "."]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--ignore-pattern", "\"/lib/\"", "--ignore-pattern", "\"/src/vendor/*\"", "."]
+```
 
 ### Use stdin
 
@@ -459,11 +455,11 @@ This option tells ESLint to read and lint source code from STDIN instead of from
 
 ##### `--stdin` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--stdin"],
-    previousCommands: ["cat myFile.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--stdin"]
+previousCommands: ["cat myFile.js"]
+```
 
 #### `--stdin-filename`
 
@@ -476,11 +472,11 @@ This is useful when processing files from STDIN and you have rules which depend 
 
 ##### `--stdin-filename` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--stdin", "--stdin-filename", "myfile.js"],
-    previousCommands: ["cat myFile.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--stdin", "--stdin-filename", "myfile.js"]
+previousCommands: ["cat myFile.js"]
+```
 
 ### Handle Warnings
 
@@ -492,10 +488,10 @@ This option allows you to disable reporting on warnings and running of rules set
 
 ##### `--quiet` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--quiet", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--quiet", "file.js"]
+```
 
 #### `--max-warnings`
 
@@ -512,10 +508,10 @@ When used alongside `--quiet`, this will cause rules marked as warn to still be 
 
 ##### `--max-warnings` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--max-warnings", "10", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--max-warnings", "10", "file.js"]
+```
 
 ### Output
 
@@ -528,10 +524,10 @@ Write the output of linting results to a specified file.
 
 ##### `-o`, `--output-file` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["-o", "./test/test.html"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["-o", "./test/test.html"]
+```
 
 #### `-f`, `--format`
 
@@ -547,49 +543,48 @@ An npm-installed formatter is resolved with or without `eslint-formatter-` prefi
 
 When specified, the given format is output to the console. If you'd like to save that output into a file, you can do so on the command line like so:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["-f", "json", "file.js", ">", "results.json"],
-    comment: "Saves the output into the `results.json` file."
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["-f", "json", "file.js", ">", "results.json"]
+comment: "Saves the output into the `results.json` file."
+```
 
 ##### `-f`, `--format` example
 
 Use the built-in `json` formatter:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--format", "json", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--format", "json", "file.js"]
+```
 
 Use a local custom formatter:
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["-f", "./customformat.js", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["-f", "./customformat.js", "file.js"]
+```
 
 Use an npm-installed formatter:
 
-{{ npm_tabs({
-    command: "install",
-    packages: ["eslint-formatter-pretty"],
-    args: []
-}) }}
+```npm_tabs
+command: "install"
+packages: ["eslint-formatter-pretty"]
+```
 
 Then run one of the following commands
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["-f", "pretty", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["-f", "pretty", "file.js"]
+```
 
 or alternatively
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["-f", "eslint-formatter-pretty", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["-f", "eslint-formatter-pretty", "file.js"]
+```
 
 #### `--color` and `--no-color`
 
@@ -607,15 +602,15 @@ When neither `--color` nor `--no-color` is specified, the formatter may decide w
 
 ##### `--color` and `--no-color` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--color", "file.js", "|", "cat"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--color", "file.js", "|", "cat"]
+```
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--no-color", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--no-color", "file.js"]
+```
 
 ### Inline Configuration Comments
 
@@ -637,10 +632,10 @@ This allows you to set an ESLint config without files modifying it. All inline c
 
 ##### `--no-inline-config` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--no-inline-config", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--no-inline-config", "file.js"]
+```
 
 #### `--report-unused-disable-directives`
 
@@ -658,10 +653,10 @@ For example, suppose a rule has a bug that causes it to report a false positive,
 
 ##### `--report-unused-disable-directives` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--report-unused-disable-directives", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--report-unused-disable-directives", "file.js"]
+```
 
 #### `--report-unused-disable-directives-severity`
 
@@ -676,10 +671,10 @@ Same as [`--report-unused-disable-directives`](#--report-unused-disable-directiv
 
 ##### `--report-unused-disable-directives-severity` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--report-unused-disable-directives-severity", "warn", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--report-unused-disable-directives-severity", "warn", "file.js"]
+```
 
 #### `--report-unused-inline-configs`
 
@@ -720,10 +715,10 @@ For example, if a module is changed in a way that introduces a problem in an unc
 
 ##### `--cache` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--cache", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--cache", "file.js"]
+```
 
 #### `--cache-file`
 
@@ -743,10 +738,10 @@ If the directory for the cache does not exist make sure you add a trailing `/` o
 
 ##### `--cache-location` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"src/**/*.js\"", "--cache", "--cache-location", "\"/Users/user/.eslintcache/\""]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"src/**/*.js\"", "--cache", "--cache-location", "\"/Users/user/.eslintcache/\""]
+```
 
 #### `--cache-strategy`
 
@@ -762,10 +757,10 @@ The `content` strategy can be useful in cases where the modification time of you
 
 ##### `--cache-strategy` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"src/**/*.js\"", "--cache", "--cache-strategy", "content"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"src/**/*.js\"", "--cache", "--cache-strategy", "content"]
+```
 
 ### Suppress Violations
 
@@ -777,10 +772,10 @@ Suppresses existing violations, so that they are not being reported in subsequen
 
 ##### `--suppress-all` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"src/**/*.js\"", "--suppress-all"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"src/**/*.js\"", "--suppress-all"]
+```
 
 #### `--suppress-rule`
 
@@ -791,10 +786,10 @@ Suppresses violations for specific rules, so that they are not being reported in
 
 ##### `--suppress-rule` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"src/**/*.js\"", "--suppress-rule", "no-console", "--suppress-rule", "indent"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"src/**/*.js\"", "--suppress-rule", "no-console", "--suppress-rule", "indent"]
+```
 
 #### `--suppressions-location`
 
@@ -806,10 +801,10 @@ Specify the path to the suppressions location. Can be a file or a directory.
 
 ##### `--suppressions-location` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"src/**/*.js\"", "--suppressions-location", "\".eslint-suppressions-example.json\""]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"src/**/*.js\"", "--suppressions-location", "\".eslint-suppressions-example.json\""]
+```
 
 #### `--prune-suppressions`
 
@@ -819,10 +814,10 @@ Prune unused suppressions from the suppressions file. This option is useful when
 
 ##### `--prune-suppressions` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"src/**/*.js\"", "--prune-suppressions"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"src/**/*.js\"", "--prune-suppressions"]
+```
 
 #### `--pass-on-unpruned-suppressions`
 
@@ -832,10 +827,10 @@ Ignore unused suppressions. By default, ESLint exits with exit code `2` and disp
 
 ##### `--pass-on-unpruned-suppressions` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["\"src/**/*.js\"", "--pass-on-unpruned-suppressions"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["\"src/**/*.js\"", "--pass-on-unpruned-suppressions"]
+```
 
 ### Miscellaneous
 
@@ -849,10 +844,10 @@ The resulting configuration file is created in the current directory.
 
 ##### `--init` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--init"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--init"]
+```
 
 #### `--env-info`
 
@@ -864,10 +859,10 @@ The ESLint team may ask for this information to help solve bugs. When you use th
 
 ##### `--env-info` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--env-info"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--env-info"]
+```
 
 #### `--no-error-on-unmatched-pattern`
 
@@ -877,10 +872,10 @@ This option prevents errors when a quoted glob pattern is unmatched. This does n
 
 ##### `--no-error-on-unmatched-pattern` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--no-error-on-unmatched-pattern", "--ext", ".ts", "\"lib/*\""]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--no-error-on-unmatched-pattern", "--ext", ".ts", "\"lib/*\""]
+```
 
 #### `--exit-on-fatal-error`
 
@@ -890,10 +885,10 @@ This option causes ESLint to exit with exit code 2 if one or more fatal parsing 
 
 ##### `--exit-on-fatal-error` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--exit-on-fatal-error", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--exit-on-fatal-error", "file.js"]
+```
 
 #### `--no-warn-ignored`
 
@@ -903,10 +898,10 @@ This option suppresses both `File ignored by default` and `File ignored because 
 
 ##### `--no-warn-ignored` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--no-warn-ignored", "--max-warnings", "0", "ignored-file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--no-warn-ignored", "--max-warnings", "0", "ignored-file.js"]
+```
 
 #### `--pass-on-no-patterns`
 
@@ -916,10 +911,10 @@ This option allows ESLint to exit with code 0 when no file or directory patterns
 
 ##### `--pass-on-no-patterns` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--pass-on-no-patterns"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--pass-on-no-patterns"]
+```
 
 #### `--debug`
 
@@ -931,10 +926,10 @@ This information is useful when you're seeing a problem and having a hard time p
 
 ##### `--debug` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--debug", "test.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--debug", "test.js"]
+```
 
 #### `-h`, `--help`
 
@@ -944,10 +939,10 @@ This option outputs the help menu, displaying all of the available options. All 
 
 ##### `-h`, `--help` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--help"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--help"]
+```
 
 #### `-v`, `--version`
 
@@ -957,10 +952,10 @@ This option outputs the current ESLint version onto the console. All other optio
 
 ##### `-v`, `--version` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--version"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--version"]
+```
 
 #### `--print-config`
 
@@ -971,10 +966,10 @@ This option outputs the configuration to be used for the file passed. When prese
 
 ##### `--print-config` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--print-config", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--print-config", "file.js"]
+```
 
 #### `--stats`
 
@@ -986,10 +981,10 @@ This option is intended for use with custom formatters that display statistics. 
 
 ##### `--stats` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--stats", "--format", "json", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--stats", "--format", "json", "file.js"]
+```
 
 #### `--flag`
 
@@ -1000,10 +995,10 @@ This option enables one or more feature flags for ESLint.
 
 ##### `--flag` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--flag", "x_feature", "file.js"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--flag", "x_feature", "file.js"]
+```
 
 #### `--mcp`
 
@@ -1014,10 +1009,10 @@ This option starts the ESLint MCP server for use with AI agents.
 
 ##### `--mcp` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--mcp"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--mcp"]
+```
 
 #### `--concurrency`
 
@@ -1031,10 +1026,10 @@ The value `off` causes all files to be linted in the main thread. The value `aut
 
 ##### `--concurrency` example
 
-{{ npx_tabs ({
-    package: "eslint",
-    args: ["--concurrency", "auto"]
-}) }}
+```npx_tabs
+package: "eslint"
+args: ["--concurrency", "auto"]
+```
 
 ## Exit Codes
 

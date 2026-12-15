@@ -1,13 +1,11 @@
 ---
 title: MCP Server Setup
-eleventyNavigation:
+navigation:
     key: mcp server
     parent: use eslint
     title: MCP Server Setup
     order: 5
 ---
-
-{%- from 'components/npm_tabs.macro.html' import npm_tabs with context %}
 
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is an open standard that enables AI models to interact with external tools and services through a unified interface. The ESLint CLI contains an MCP server that you can register with your code editor to allow LLMs to use ESLint directly.
 
@@ -142,11 +140,11 @@ If your project uses a TypeScript configuration file (`eslint.config.ts`, `eslin
 
 When you run the MCP server with `npx @eslint/mcp@latest`, ESLint is installed into a temporary directory and cannot resolve `jiti` from your project's `node_modules`. To use `jiti` for TypeScript config loading, install both `@eslint/mcp` and `jiti` locally:
 
-{{ npm_tabs({
-    command: "install",
-    packages: ["@eslint/mcp", "jiti"],
-    args: ["--save-dev"]
-}) }}
+```npm_tabs
+command: "install"
+packages: ["@eslint/mcp", "jiti"]
+args: ["--save-dev"]
+```
 
 Then update your MCP configuration to use the locally installed server (without `@latest`, so `npx` resolves the local binary):
 

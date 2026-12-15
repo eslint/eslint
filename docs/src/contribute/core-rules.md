@@ -1,6 +1,6 @@
 ---
 title: Contribute to Core Rules
-eleventyNavigation:
+navigation:
     key: contribute core rule
     parent: contribute to eslint
     title: Contribute to Core Rules

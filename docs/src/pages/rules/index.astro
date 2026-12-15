@@ -1,0 +1,93 @@
+---
+/**
+ * @fileoverview The list of all rules, which is generated from the metadata
+ * of the rules in `src/_data/rules.json`.
+ */
+import Rule from "@/components/Rule.astro";
+import RuleCategories from "@/components/RuleCategories.astro";
+import DocLayout from "@/layouts/DocLayout.astro";
+import { rules, rulesCategories } from "@/lib/data";
+import { markdownInline, slugify } from "@/lib/site";
+
+type RuleType = keyof typeof rules.types;
+
+const types = Object.entries(rules.types) as Array<
+	[RuleType, (typeof rules.types)[RuleType]]
+>;
+const { deprecated, removed } = rulesCategories;
+---
+
+<DocLayout
+	title="Rules Reference"
+	pageUrl="/rules/"
+	inputPath="src/pages/rules/index.astro"
+>
+	<p>
+		Rules in ESLint are grouped by type to help you understand their
+		purpose. Each rule has emojis denoting:
+	</p>
+
+	<RuleCategories index recommended fixable frozen hasSuggestions />
+
+	{
+		types.map(([type, typeRules]) => (
+			<>
+				<h2 id={slugify(rulesCategories[type].displayName)}>
+					{rulesCategories[type].displayName}
+				</h2>
+				<p set:html={rulesCategories[type].description} />
+				{typeRules.map(rule => (
+					<Rule
+						name={rule.name}
+						descriptionHTML={markdownInline(rule.description)}
+						categories={{
+							recommended: rule.recommended,
+							fixable: rule.fixable,
+							frozen: rule.frozen,
+							hasSuggestions: rule.hasSuggestions,
+						}}
+					/>
+				))}
+			</>
+		))
+	}
+
+	{
+		rules.deprecated && (
+			<>
+				<h2 id={slugify(deprecated.displayName)}>
+					{deprecated.displayName}
+				</h2>
+				<p set:html={deprecated.description} />
+				{rules.deprecated.map(rule => (
+					<Rule
+						name={rule.name}
+						deprecated
+						replacedBy={rule.replacedBy}
+						categories={{
+							recommended: rule.recommended,
+							fixable: rule.fixable,
+							hasSuggestions: rule.hasSuggestions,
+						}}
+					/>
+				))}
+			</>
+		)
+	}
+
+	{
+		rules.removed && (
+			<>
+				<h2 id={slugify(removed.displayName)}>{removed.displayName}</h2>
+				<p set:html={removed.description} />
+				{rules.removed.map(rule => (
+					<Rule
+						name={rule.removed}
+						removed
+						replacedBy={rule.replacedBy}
+					/>
+				))}
+			</>
+		)
+	}
+</DocLayout>

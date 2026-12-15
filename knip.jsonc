@@ -34,8 +34,14 @@
       ],
     },
     "docs": {
-      "entry": ["src/assets/scss/{styles,print}.scss"],
-      "ignore": ["src/assets/js/search.js", "_examples/**"],
+      "entry": [
+        "postcss.config.mjs",
+        "src/library/*.mdx",
+
+        // added to a layout when a release line nears its end of life
+        "src/components/DeprecationNotice.astro",
+      ],
+      "ignore": ["public/**", "_examples/**"],
     },
     "packages/eslint-config-eslint": {
       "entry": ["tests/types/**/*.mts"],

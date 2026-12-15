@@ -1,6 +1,6 @@
 ---
 title: Propose a New Rule
-eleventyNavigation:
+navigation:
     key: propose rule
     parent: contribute to eslint
     title: Propose a New Rule

@@ -1,6 +1,6 @@
 ---
 title: Configure Language Options
-eleventyNavigation:
+navigation:
     key: configure language options
     parent: configure
     title: Configure Language Options

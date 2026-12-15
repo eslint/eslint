@@ -1,0 +1,66 @@
+---
+/**
+ * @fileoverview The categories a rule belongs to, each with an explanation
+ * of what the category means for the rule.
+ */
+interface Props {
+	/**
+	 * Whether to style the categories as a group, as on the rules index and
+	 * on the page of a rule that belongs to at least one category.
+	 */
+	index?: boolean;
+
+	/** Whether the `recommended` config enables the rule. */
+	recommended?: boolean;
+
+	/** Whether the rule is fixable, or the kind of fix (`meta.fixable`). */
+	fixable?: boolean | string;
+
+	/** Whether the rule is frozen. */
+	frozen?: boolean;
+
+	/** Whether the rule provides suggestions. */
+	hasSuggestions?: boolean;
+}
+
+const { index, recommended, fixable, frozen, hasSuggestions } = Astro.props;
+---
+
+<div class={index ? "rule-categories" : ""} aria-label="Rule Categories">
+	{recommended === true && (
+		<div class="rule-category">
+			<span class="rule-category__icon">✅ <span class="visually-hidden">Recommended</span></span>
+			<p class="rule-category__description">
+				Using the <code>recommended</code> config from <code>@eslint/js</code> in a <a
+					href="../use/configure/configuration-files#use-predefined-configurations">configuration file</a>
+				enables this rule
+			</p>
+		</div>
+	)}
+	{fixable && (
+		<div class="rule-category">
+			<span class="rule-category__icon">🔧 <span class="visually-hidden">Fixable</span></span>
+			<p class="rule-category__description">
+				Some problems reported by this rule are automatically fixable by the <code>--fix</code> <a
+					href="../use/command-line-interface#--fix">command line</a> option
+			</p>
+		</div>
+	)}
+	{hasSuggestions === true && (
+		<div class="rule-category">
+			<span class="rule-category__icon">💡 <span class="visually-hidden">hasSuggestions</span></span>
+			<p class="rule-category__description">
+				Some problems reported by this rule are manually fixable by editor <a
+					href="../use/core-concepts#rule-suggestions">suggestions</a>
+			</p>
+		</div>
+	)}
+	{frozen === true && (
+		<div class="rule-category">
+			<span class="rule-category__icon">❄️ <span class="visually-hidden">Frozen</span></span>
+			<p class="rule-category__description">
+				This rule is currently <a href="../contribute/core-rules#frozen-rules">frozen</a> and is not accepting feature requests.
+			</p>
+		</div>
+	)}
+</div>

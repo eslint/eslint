@@ -1,6 +1,6 @@
 ---
 title: Contribute to ESLint
-eleventyNavigation:
+navigation:
     key: contribute to eslint
     title: Contribute to ESLint
     order: 4

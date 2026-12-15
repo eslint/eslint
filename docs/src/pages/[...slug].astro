@@ -1,0 +1,37 @@
+---
+/**
+ * @fileoverview The documentation pages, except for the index pages of
+ * directories. The pages are the Markdown files in the `docs` collection.
+ */
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { getCollection, render } from "astro:content";
+import DocLayout from "@/layouts/DocLayout.astro";
+
+export const getStaticPaths = (async () => {
+	const entries = await getCollection("docs");
+
+	return entries
+		.filter(entry => entry.data.title && !entry.data.url.endsWith("/"))
+		.map(entry => ({
+			params: { slug: entry.id },
+			props: { entry },
+		}));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { entry } = Astro.props;
+const { data } = entry;
+---
+
+<DocLayout
+	title={data.title!}
+	pageUrl={data.url}
+	inputPath={data.inputPath}
+	content={entry.rendered?.html}
+	editLink={data.edit_link}
+	relatedRules={data.related_rules}
+	furtherReading={data.further_reading}
+	handledByTypescript={data.handled_by_typescript}
+	extraTypescriptInfo={data.extra_typescript_info}
+/>

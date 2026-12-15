@@ -1,0 +1,240 @@
+---
+/**
+ * @fileoverview The HTML document that every page is rendered into.
+ */
+import "../assets/scss/styles.scss";
+import printStylesheet from "../assets/scss/print.scss?url";
+import Analytics from "../components/Analytics.astro";
+import { rulesMeta } from "../lib/data";
+import { NOINDEX, config, prettyURL, site, url } from "../lib/site";
+
+interface Props {
+	/** The page title. Defaults to the title in the site file for the hook. */
+	title?: string;
+
+	/** Identifies the type of page. Used for the body class and default title. */
+	hook?: string;
+
+	/**
+	 * The URL of the page from the root of the site, such as
+	 * `/rules/semi.html` or `/use/`.
+	 */
+	pageUrl: string;
+}
+
+const { title, hook, pageUrl } = Astro.props;
+const ruleMeta = title
+	? (rulesMeta as Record<string, any>)[title]
+	: undefined;
+const pageTitle = site.shared.title_format.replace(
+	"PAGE_TITLE",
+	title ?? site[hook!]?.title,
+);
+const pageDesc = site.shared.description;
+const relativePageUrl = prettyURL(url(pageUrl));
+const coverImage = [
+	`https://${site.hostname}/og`,
+	`?title=${encodeURIComponent(title ?? "")}`,
+	`&summary=${encodeURIComponent(pageDesc)}`,
+	`&is_rule=${ruleMeta !== undefined}`,
+	`&recommended=${ruleMeta?.docs.recommended ?? ""}`,
+	`&fixable=${ruleMeta?.fixable ?? ""}`,
+	`&suggestions=${ruleMeta?.hasSuggestions ?? ""}`,
+].join("");
+const coverImageAlt = site.shared.eslint_logo_alt;
+const fullPageUrl = `https://${site.hostname}${relativePageUrl}`;
+
+const fonts = {
+	consolas: url("/assets/fonts/Consolas.woff"),
+	spaceGrotesk: url("/assets/fonts/SpaceGrotesk-Medium-subset"),
+	inter: url("/assets/fonts/Inter-Regular-subset"),
+	interSemiBold: url("/assets/fonts/Inter-SemiBold-subset"),
+	spaceMono: url("/assets/fonts/SpaceMono-Regular-subset"),
+};
+const fontStyles = `
+	/* Overrides for funky punctuators */
+	@font-face {
+		font-family: "Mono Punctuators";
+		src: url("${fonts.consolas}") format("woff");
+		font-weight: 400;
+		unicode-range: U+40, U+7B, U+7D, U+28, U+29;
+		font-display: swap;
+	}
+
+	/* Space Grotesk for headings */
+	@font-face {
+		font-family: "Space Grotesk";
+		src:
+			url("${fonts.spaceGrotesk}.woff2") format("woff2"),
+			url("${fonts.spaceGrotesk}.zopfli.woff") format("woff");
+		font-weight: 500;
+		font-display: swap;
+	}
+
+	/* Inter for body text */
+
+	@font-face {
+		font-family: Inter;
+		src:
+			url("${fonts.inter}.woff2") format("woff2"),
+			url("${fonts.inter}.zopfli.woff") format("woff");
+		font-weight: 400;
+		font-display: swap;
+	}
+
+	@font-face {
+		font-family: Inter;
+		src:
+			url("${fonts.interSemiBold}.woff2") format("woff2"),
+			url("${fonts.interSemiBold}.zopfli.woff") format("woff");
+		font-weight: 500;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	/* Space Mono for code snippets */
+
+	@font-face {
+		font-family: "Space Mono";
+		src:
+			url("${fonts.spaceMono}.woff2") format("woff2"),
+			url("${fonts.spaceMono}.zopfli.woff") format("woff");
+		font-weight: 400;
+		font-display: swap;
+	}
+
+	/* Country Flags for Windows */
+	@font-face {
+		font-family: "Twemoji Country Flags";
+		unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+		src: url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2") format("woff2");
+	}
+`;
+---
+
+<!doctype html>
+<html lang={config.lang} class="no-js" id="site_top">
+	<head>
+		<meta charset="UTF-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		{NOINDEX && <meta name="robots" content="noindex" />}
+
+		<!-- SEO -->
+		<title>{pageTitle}</title>
+		<meta name="description" content={pageDesc} />
+		<link rel="canonical" href={fullPageUrl} />
+
+		<!-- https://github.com/eslint/eslint/issues/15844 -->
+		<base href={relativePageUrl} />
+
+		<!-- favicon -->
+		<link rel="icon" href="/favicon.ico" sizes="any" /><!-- 32×32 -->
+		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" /><!-- 180×180 -->
+		<link rel="manifest" href="/manifest.webmanifest" />
+
+		<!-- social sharing previews. Make sure every page template has title, desc, and cover url -->
+		<!-- Open graph -->
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDesc} />
+		<meta property="og:image" content={coverImage} />
+		<meta property="og:image:alt" content={coverImageAlt} />
+		<meta property="og:locale" content={site.locale.replace("-", "_")} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={fullPageUrl} />
+		<!-- Twitter -->
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:site" content="@geteslint" />
+		<meta name="twitter:description" content={pageDesc} />
+		<meta name="twitter:image" content={coverImage} />
+		<meta name="twitter:creator" content="@geteslint" />
+
+		<script is:inline type="module">
+			// This is a capable browser, let's improve the UI further!
+			document.documentElement.classList.add("enhanced");
+			document.documentElement.classList.remove("no-js");
+		</script>
+
+		<link
+			rel="preload"
+			href={`${fonts.spaceGrotesk}.woff2`}
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href={`${fonts.inter}.woff2`}
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href={`${fonts.spaceMono}.woff2`}
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href={fonts.consolas}
+			as="font"
+			type="font/woff"
+			crossorigin
+		/>
+		<link rel="preconnect" href="https://www.googletagmanager.com/" />
+
+		<script is:inline>
+			(function () {
+				var theme = window.localStorage.getItem("theme");
+				if (theme && theme !== "system")
+					document.documentElement.setAttribute("data-theme", theme);
+				else if (
+					window.matchMedia("(prefers-color-scheme: dark)").matches
+				)
+					document.documentElement.setAttribute("data-theme", "dark");
+				else
+					document.documentElement.setAttribute(
+						"data-theme",
+						"light",
+					);
+			})();
+		</script>
+
+		<style is:inline set:html={fontStyles}></style>
+		<script is:inline src={url("/assets/js/themes.js")}></script>
+		<script>
+			import "../scripts/search.js";
+		</script>
+		<link rel="stylesheet" href={printStylesheet} media="print" />
+		<script is:inline src="https://unpkg.com/anchor-js@4.3.1/anchor.min.js"
+		></script>
+	</head>
+
+	<body class={hook}>
+		<a href="#main" class="c-btn c-btn--primary" id="skip-link"
+			>Skip to main content</a
+		>
+
+		<slot />
+
+		<script is:inline src={url("/assets/js/css-vars-ponyfill@2.js")}
+		></script>
+		<script is:inline src={url("/assets/js/focus-visible.js")}></script>
+		<script is:inline src={url("/assets/js/main.js")}></script>
+		<script is:inline src={url("/assets/js/tabs.js")}></script>
+		<script is:inline src={url("/assets/js/scroll-up-btn.js")}></script>
+		<Analytics />
+		{
+			hook === "component-library" && (
+				<script
+					is:inline
+					src={url("/assets/js/components-index.js")}
+				/>
+			)
+		}
+	</body>
+</html>

@@ -1,0 +1,30 @@
+---
+/**
+ * @fileoverview An entry in the index of documentation pages, along with
+ * the entries nested under it. Used by `DocsIndex.astro`.
+ */
+import type { NavEntry } from "@/lib/navigation";
+import { prettyURL, url } from "@/lib/site";
+
+interface Props {
+	/** The page to link to. */
+	entry: NavEntry;
+
+	/**
+	 * The URL of the current page without the path prefix, such as
+	 * `/rules/no-undef.html` or `/use/`.
+	 */
+	pageUrl: string;
+}
+
+const { entry, pageUrl } = Astro.props;
+const hasChildren = entry.children.length > 0;
+---
+
+<li class="docs-index__item" data-has-children={hasChildren ? "" : undefined}>
+	<a href={prettyURL(url(entry.url))} aria-current={entry.url === pageUrl ? "true" : undefined}>{entry.title}</a>{hasChildren && (
+		<ul data-child-list>
+			{entry.children.map(child => <Astro.self entry={child} pageUrl={pageUrl} />)}
+		</ul>
+	)}
+</li>

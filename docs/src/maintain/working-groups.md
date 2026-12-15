@@ -1,6 +1,6 @@
 ---
 title: Working Groups
-eleventyNavigation:
+navigation:
     key: working groups
     parent: maintain eslint
     title: Working Groups

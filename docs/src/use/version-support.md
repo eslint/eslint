@@ -1,5 +1,5 @@
 ---
-eleventyNavigation:
+navigation:
     key: Version Support
     url: https://eslint.org/version-support/
     parent: use eslint

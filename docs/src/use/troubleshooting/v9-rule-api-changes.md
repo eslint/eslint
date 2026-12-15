@@ -1,6 +1,6 @@
 ---
 title: "TypeError: context.getScope is not a function"
-eleventyNavigation:
+navigation:
     key: v9 rule api changes
     parent: troubleshooting
     title: "TypeError: context.getScope is not a function"

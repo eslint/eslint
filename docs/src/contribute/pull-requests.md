@@ -1,6 +1,6 @@
 ---
 title: Submit a Pull Request
-eleventyNavigation:
+navigation:
     key: submit pull request
     parent: contribute to eslint
     title: Submit a Pull Request

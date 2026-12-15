@@ -1,0 +1,116 @@
+---
+/**
+ * @fileoverview The fundraising banner shown at the top of every page. It
+ * shows how close the monthly donations are to the goal in
+ * `_data/campaign.json` along with a rotating set of facts about ESLint.
+ *
+ * Visitors can hide the banner. It stays hidden for `dismissDays` days, or
+ * until the campaign `id` changes.
+ */
+import { getDonationBanner } from "@/lib/data";
+import { fill, links, site } from "@/lib/site";
+
+const donationBanner = await getDonationBanner();
+const text = site.donation_banner;
+
+// `<` is escaped so that the value can't end the script element
+const hideScript = donationBanner.enabled
+	? `
+    // hide the banner before it is drawn if the visitor dismissed it
+    (function () {
+        try {
+            var saved = JSON.parse(localStorage.getItem("donation-banner") || "null");
+            if (
+                saved &&
+                saved.id === ${JSON.stringify(donationBanner.id).replaceAll("<", "\\u003c")} &&
+                Date.now() - saved.time < ${Number(donationBanner.dismissDays)} * 864e5
+            ) {
+                document.documentElement.classList.add("donation-banner-dismissed");
+            }
+        } catch (error) {
+            // storage isn't available, so always show the banner
+        }
+    })();
+`
+	: "";
+---
+
+{donationBanner.enabled && (
+	<>
+		<script is:inline set:html={hideScript} />
+		<aside class="donation-banner" id="donation-banner" aria-label={text.label} data-campaign={donationBanner.id}>
+			<div class="donation-banner__inner">
+				<div class="donation-banner__progress">
+					<p class="donation-banner__status" set:html={fill(text.status, donationBanner.values)} />
+					<div class="donation-banner__meter" aria-hidden="true">
+						<span class="donation-banner__meter-fill" style={`width: ${donationBanner.percent}%`}></span>
+					</div>
+				</div>
+
+				<ul class="donation-banner__facts">
+					{text.facts.map((fact: string, index: number) => (
+						<li class="donation-banner__fact" hidden={index > 0}>
+							{fill(fact, donationBanner.values)} <a class="donation-banner__learn-more" href={links.donatePage}>{text.learn_more}</a>
+						</li>
+					))}
+				</ul>
+
+				<div class="donation-banner__actions">
+					<a class="c-btn c-btn--primary donation-banner__cta" href={links.openCollective}>{text.cta}</a>
+					<button type="button" class="donation-banner__dismiss" aria-label={text.dismiss} title={text.dismiss} hidden>
+						<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+							<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+						</svg>
+					</button>
+				</div>
+			</div>
+		</aside>
+		<script is:inline>
+    (function () {
+        var banner = document.getElementById("donation-banner");
+        var dismiss = banner.querySelector(".donation-banner__dismiss");
+        var facts = banner.querySelectorAll(".donation-banner__fact");
+        var current = 0;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        // dismissing needs JavaScript, so only show the button now
+        dismiss.hidden = false;
+        dismiss.addEventListener("click", function () {
+            document.documentElement.classList.add("donation-banner-dismissed");
+            try {
+                localStorage.setItem(
+                    "donation-banner",
+                    JSON.stringify({ id: banner.dataset.campaign, time: Date.now() })
+                );
+            } catch (error) {
+                // storage isn't available, so only hide it for now
+            }
+        });
+
+        if (facts.length < 2 || reduceMotion) {
+            return;
+        }
+
+        function show(index) {
+            facts[current].hidden = true;
+            current = index;
+            facts[current].hidden = false;
+        }
+
+        // start on a random fact so returning visitors see something new
+        show(Math.floor(Math.random() * facts.length));
+
+        // pause while the pointer is over the banner or focus is inside it
+        function isPaused() {
+            return banner.matches(":hover") || banner.contains(document.activeElement);
+        }
+
+        setInterval(function () {
+            if (!isPaused() && !document.hidden) {
+                show((current + 1) % facts.length);
+            }
+        }, 7000);
+    })();
+		</script>
+	</>
+)}

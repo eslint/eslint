@@ -1,6 +1,6 @@
 ---
 title: Custom Rules
-eleventyNavigation:
+navigation:
     key: custom rules
     parent: create plugins
     title: Custom Rules
@@ -226,15 +226,13 @@ The node contains all the information necessary to figure out the line and colum
 You can also use placeholders in the message and provide `data`:
 
 ```js
-{% raw %}
 context.report({
-    node: node,
-    message: "Unexpected identifier: {{ identifier }}",
-    data: {
-        identifier: node.name
-    }
+	node: node,
+	message: "Unexpected identifier: {{ identifier }}",
+	data: {
+		identifier: node.name,
+	},
 });
-{% endraw %}
 ```
 
 Note that leading and trailing whitespace is optional in message parameters.
@@ -252,32 +250,30 @@ The node contains all the information necessary to figure out the line and colum
 Rule file:
 
 ```js
-{% raw %}
 // avoid-name.js
 
 module.exports = {
-    meta: {
-        messages: {
-            avoidName: "Avoid using variables named '{{ name }}'"
-        }
-    },
-    create(context) {
-        return {
-            Identifier(node) {
-                if (node.name === "foo") {
-                    context.report({
-                        node,
-                        messageId: "avoidName",
-                        data: {
-                            name: "foo",
-                        }
-                    });
-                }
-            }
-        };
-    }
+	meta: {
+		messages: {
+			avoidName: "Avoid using variables named '{{ name }}'",
+		},
+	},
+	create(context) {
+		return {
+			Identifier(node) {
+				if (node.name === "foo") {
+					context.report({
+						node,
+						messageId: "avoidName",
+						data: {
+							name: "foo",
+						},
+					});
+				}
+			},
+		};
+	},
 };
-{% endraw %}
 ```
 
 In the file to lint:
@@ -405,27 +401,25 @@ In some cases fixes aren't appropriate to be automatically applied, for example,
 To provide suggestions, use the `suggest` key in the report argument with an array of suggestion objects. The suggestion objects represent individual suggestions that could be applied and require either a `desc` key string that describes what applying the suggestion would do or a `messageId` key (see [below](#suggestion-messageids)), and a `fix` key that is a function defining the suggestion result. This `fix` function follows the same API as regular fixes (described above in [applying fixes](#applying-fixes)).
 
 ```js
-{% raw %}
 context.report({
-    node: node,
-    message: "Unnecessary escape character: \\{{character}}.",
-    data: { character },
-    suggest: [
-        {
-            desc: "Remove the `\\`. This maintains the current functionality.",
-            fix: function(fixer) {
-                return fixer.removeRange(range);
-            }
-        },
-        {
-            desc: "Replace the `\\` with `\\\\` to include the actual backslash character.",
-            fix: function(fixer) {
-                return fixer.insertTextBeforeRange(range, "\\");
-            }
-        }
-    ]
+	node: node,
+	message: "Unnecessary escape character: \\{{character}}.",
+	data: { character },
+	suggest: [
+		{
+			desc: "Remove the `\\`. This maintains the current functionality.",
+			fix: function (fixer) {
+				return fixer.removeRange(range);
+			},
+		},
+		{
+			desc: "Replace the `\\` with `\\\\` to include the actual backslash character.",
+			fix: function (fixer) {
+				return fixer.insertTextBeforeRange(range, "\\");
+			},
+		},
+	],
 });
-{% endraw %}
 ```
 
 **Important:** The `meta.hasSuggestions` property is mandatory for rules that provide suggestions. ESLint will throw an error if a rule attempts to produce a suggestion but does not [export](#rule-structure) this property.
@@ -444,40 +438,40 @@ Suggestions are intended to provide fixes. ESLint will automatically remove the 
 Instead of using a `desc` key for suggestions a `messageId` can be used instead. This works the same way as `messageId`s for the overall error (see [messageIds](#messageids)). Here is an example of how to use a suggestion `messageId` in a rule:
 
 ```js
-{% raw %}
 module.exports = {
-    meta: {
-        messages: {
-            unnecessaryEscape: "Unnecessary escape character: \\{{character}}.",
-            removeEscape: "Remove the `\\`. This maintains the current functionality.",
-            escapeBackslash: "Replace the `\\` with `\\\\` to include the actual backslash character."
-        },
-        hasSuggestions: true
-    },
-    create: function(context) {
-        // ...
-        context.report({
-            node: node,
-            messageId: 'unnecessaryEscape',
-            data: { character },
-            suggest: [
-                {
-                    messageId: "removeEscape", // suggestion messageId
-                    fix: function(fixer) {
-                        return fixer.removeRange(range);
-                    }
-                },
-                {
-                    messageId: "escapeBackslash", // suggestion messageId
-                    fix: function(fixer) {
-                        return fixer.insertTextBeforeRange(range, "\\");
-                    }
-                }
-            ]
-        });
-    }
+	meta: {
+		messages: {
+			unnecessaryEscape: "Unnecessary escape character: \\{{character}}.",
+			removeEscape:
+				"Remove the `\\`. This maintains the current functionality.",
+			escapeBackslash:
+				"Replace the `\\` with `\\\\` to include the actual backslash character.",
+		},
+		hasSuggestions: true,
+	},
+	create: function (context) {
+		// ...
+		context.report({
+			node: node,
+			messageId: "unnecessaryEscape",
+			data: { character },
+			suggest: [
+				{
+					messageId: "removeEscape", // suggestion messageId
+					fix: function (fixer) {
+						return fixer.removeRange(range);
+					},
+				},
+				{
+					messageId: "escapeBackslash", // suggestion messageId
+					fix: function (fixer) {
+						return fixer.insertTextBeforeRange(range, "\\");
+					},
+				},
+			],
+		});
+	},
 };
-{% endraw %}
 ```
 
 #### Placeholders in Suggestion Messages
@@ -487,34 +481,32 @@ You can also use placeholders in the suggestion message. This works the same way
 Please note that you have to provide `data` on the suggestion's object. Suggestion messages cannot use properties from the overall error's `data`.
 
 ```js
-{% raw %}
 module.exports = {
-    meta: {
-        messages: {
-            unnecessaryEscape: "Unnecessary escape character: \\{{character}}.",
-            removeEscape: "Remove `\\` before {{character}}.",
-        },
-        hasSuggestions: true
-    },
-    create: function(context) {
-        // ...
-        context.report({
-            node: node,
-            messageId: "unnecessaryEscape",
-            data: { character }, // data for the unnecessaryEscape overall message
-            suggest: [
-                {
-                    messageId: "removeEscape",
-                    data: { character }, // data for the removeEscape suggestion message
-                    fix: function(fixer) {
-                        return fixer.removeRange(range);
-                    }
-                }
-            ]
-        });
-    }
+	meta: {
+		messages: {
+			unnecessaryEscape: "Unnecessary escape character: \\{{character}}.",
+			removeEscape: "Remove `\\` before {{character}}.",
+		},
+		hasSuggestions: true,
+	},
+	create: function (context) {
+		// ...
+		context.report({
+			node: node,
+			messageId: "unnecessaryEscape",
+			data: { character }, // data for the unnecessaryEscape overall message
+			suggest: [
+				{
+					messageId: "removeEscape",
+					data: { character }, // data for the removeEscape suggestion message
+					fix: function (fixer) {
+						return fixer.removeRange(range);
+					},
+				},
+			],
+		});
+	},
 };
-{% endraw %}
 ```
 
 ### Accessing Options Passed to a Rule

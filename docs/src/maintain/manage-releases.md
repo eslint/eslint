@@ -1,6 +1,6 @@
 ---
 title: Manage Releases
-eleventyNavigation:
+navigation:
     key: manage releases
     parent: maintain eslint
     title: Manage Releases
@@ -153,8 +153,8 @@ In this phase, we should also prepare infrastructure for v9.x maintenance:
 
 #### Three Months after the Final Release
 
-- In the `eslint/eslint.org` repository, submit a PR to update the text in `src/_includes/partials/deprecation-notice.html` to "ESLint v9.x end-of-life is (insert date here) and will not be maintained after that. Upgrade or consider long-term support options". Update the link on "Upgrade" to point to the ESLint v10 migration guide. In the same PR, add {% raw %}`{% include 'partials/deprecation-notice.html' %}`{% endraw %} to `src/_includes/layouts/base.html`, right before {% raw %}`{{ content | safe }}`{% endraw %}. The PR should be reviewed and approved in time, but merged exactly three months after the final release.
-- In the `eslint/eslint` repository, submit two PRs (one should target the `v9.x` branch, the other should target the `v9.x-dev` branch) to update the text in `docs/src/_includes/partials/deprecation-notice.html` to "ESLint v9.x end-of-life is (insert date here) and will not be maintained after that. Upgrade or consider long-term support options". Update the link on "Upgrade" to point to the ESLint v10 migration guide. In the same PRs, add {% raw %}`{% include 'partials/deprecation-notice.html' %}`{% endraw %} to `docs/src/_includes/layouts/base.html`, right before {% raw %}`{{ content | safe }}`{% endraw %}. The PRs should be reviewed and approved in time, but merged exactly three months after the final release.
+- In the `eslint/eslint.org` repository, submit a PR to update the text in `src/_includes/partials/deprecation-notice.html` to "ESLint v9.x end-of-life is (insert date here) and will not be maintained after that. Upgrade or consider long-term support options". Update the link on "Upgrade" to point to the ESLint v10 migration guide. In the same PR, add `{% include 'partials/deprecation-notice.html' %}` to `src/_includes/layouts/base.html`, right before `{{ content | safe }}`. The PR should be reviewed and approved in time, but merged exactly three months after the final release.
+- In the `eslint/eslint` repository, submit two PRs (one should target the `v9.x` branch, the other should target the `v9.x-dev` branch) to update the text in `docs/src/_includes/partials/deprecation-notice.html` to "ESLint v9.x end-of-life is (insert date here) and will not be maintained after that. Upgrade or consider long-term support options". Update the link on "Upgrade" to point to the ESLint v10 migration guide. In the same PRs, add `{% include 'partials/deprecation-notice.html' %}` to `docs/src/_includes/layouts/base.html`, right before `{{ content | safe }}`. The PRs should be reviewed and approved in time, but merged exactly three months after the final release.
 
 #### Six Months after the Final Release
 
@@ -174,7 +174,7 @@ In this phase, we should also prepare infrastructure for v9.x maintenance:
 
 #### Nine Months after the Final Release
 
-- In the `eslint/eslint.org` repository, submit a PR to remove {% raw %}`{% include 'partials/deprecation-notice.html' %}`{% endraw %} from `src/_includes/layouts/base.html`. The PR should be reviewed and approved in time, but merged exactly nine months after the final release.
+- In the `eslint/eslint.org` repository, submit a PR to remove `{% include 'partials/deprecation-notice.html' %}` from `src/_includes/layouts/base.html`. The PR should be reviewed and approved in time, but merged exactly nine months after the final release.
 
 ## Troubleshooting
 

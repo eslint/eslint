@@ -1,0 +1,19 @@
+---
+/**
+ * @fileoverview The donation banner and the site header shown at the top of
+ * every page.
+ */
+import DonationBanner from "./DonationBanner.astro";
+import Logo from "./Logo.astro";
+import Navigation from "./Navigation.astro";
+---
+
+<DonationBanner />
+<header class="site-header">
+	<div class="docs-wrapper">
+		<a href="https://eslint.org" aria-label="ESLint Homepage" class="logo-link">
+			<Logo />
+		</a>
+		<Navigation />
+	</div>
+</header>

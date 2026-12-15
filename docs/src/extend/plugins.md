@@ -1,6 +1,6 @@
 ---
 title: Create Plugins
-eleventyNavigation:
+navigation:
     key: create plugins
     parent: extend eslint
     title: Create Plugins

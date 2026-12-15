@@ -1,0 +1,31 @@
+---
+title: alert
+---
+
+import Alert from "@/components/Alert.astro";
+
+The alert message comes in three different types: a warning, a tip, and an important note.
+
+## Usage
+
+There is one component for all types of alert. The component expects you to provide the type of alert, the text, and the URL for the “Learn more” link.
+
+```astro
+---
+// import the component
+import Alert from "@/components/Alert.astro";
+---
+
+<!-- use the component -->
+<Alert type="warning" text="This rule has been removed in version x.xx" url="/link/to/learn/more" />
+<Alert type="tip" text="Kind reminder to do something maybe" url="/link/to/learn/more" />
+<Alert type="important" text="This rule has been deprecated in version x.xx" url="/link/to/learn/more" />
+```
+
+The text may contain HTML. The “Learn more” link is left out when there is no URL.
+
+## Examples
+
+<Alert type="warning" text="warning text" url="/" />
+<Alert type="tip" text="tip text" url="/" />
+<Alert type="important" text="text" url="/" />

@@ -1,0 +1,20 @@
+---
+/**
+ * @fileoverview The page for choosing between the languages of the documentation.
+ */
+import Hero from "@/components/Hero.astro";
+import LanguagesList from "@/components/LanguagesList.astro";
+import MainLayout from "@/layouts/MainLayout.astro";
+---
+
+<MainLayout title="Languages" hook="languages-page" pageUrl="/languages/">
+	<Hero title="Languages" supportingText="Choose your language" />
+
+	<section class="languages-section section">
+		<div class="content-container">
+			<nav aria-labelledby="languages-label">
+				<LanguagesList />
+			</nav>
+		</div>
+	</section>
+</MainLayout>

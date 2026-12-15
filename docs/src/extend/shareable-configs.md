@@ -1,6 +1,6 @@
 ---
 title: Share Configurations
-eleventyNavigation:
+navigation:
     key: share configs
     parent: extend eslint
     title: Share Configurations

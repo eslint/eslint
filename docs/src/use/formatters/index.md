@@ -1,6 +1,6 @@
 ---
 title: Formatters Reference
-eleventyNavigation:
+navigation:
     key: formatters
     parent: use eslint
     title: Formatters Reference

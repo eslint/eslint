@@ -189,14 +189,7 @@ function generateRuleIndexPage() {
 			const basename = pair[1];
 			const rule = require(path.resolve(filename));
 
-			/*
-			 * Eleventy interprets the {{ }} in messages as being variables,
-			 * which can cause an error if there's syntax it doesn't expect.
-			 * Because we don't use this info in the website anyway, it's safer
-			 * to just remove it.
-			 *
-			 * Also removing the schema because we don't need it.
-			 */
+			// The website doesn't use the messages or the schema, so they are removed.
 			meta[basename] = {
 				...rule.meta,
 				schema: void 0,

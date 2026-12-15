@@ -1,0 +1,15 @@
+---
+/**
+ * @fileoverview The list of versions the documentation is available for.
+ */
+import { getESLintVersions } from "@/lib/data";
+
+const eslintVersions = await getESLintVersions();
+---
+
+<ul class="versions-list">
+	{eslintVersions.items.map(item => (
+		<li><a href={item.path} data-current={item.selected ? "true" : undefined}>{item.display}</a></li>
+	))}
+	<li><a href="https://eslint.org/version-support">Previous Versions</a></li>
+</ul>

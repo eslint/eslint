@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-eleventyNavigation:
+navigation:
     key: troubleshooting
     title: Troubleshooting
     parent: use eslint

@@ -1,6 +1,6 @@
 ---
 title: Code of Conduct
-eleventyNavigation:
+navigation:
     key: code of conduct
     parent: contribute to eslint
     title: Code of Conduct

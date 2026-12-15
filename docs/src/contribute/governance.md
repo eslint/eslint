@@ -1,6 +1,6 @@
 ---
 title: Governance
-eleventyNavigation:
+navigation:
     key: governance
     parent: contribute to eslint
     title: Governance

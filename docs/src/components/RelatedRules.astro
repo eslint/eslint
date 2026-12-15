@@ -1,0 +1,26 @@
+---
+/**
+ * @fileoverview A list of links to the rules that are related to a rule.
+ */
+import { url } from "@/lib/site";
+
+interface Props {
+	/** The names of the related rules, such as `["semi", "no-extra-semi"]`. */
+	rules: string[];
+}
+
+const { rules } = Astro.props;
+---
+
+<ul class="related-rules__list" role="list">
+	{rules.map(rule => (
+		<li class="related-rules__list__item">
+			<a href={url(`/rules/${rule}`)}>
+				<span>{rule}</span>
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+					<path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+				</svg>
+			</a>
+		</li>
+	))}
+</ul>

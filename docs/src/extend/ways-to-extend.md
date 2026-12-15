@@ -1,6 +1,6 @@
 ---
 title: Ways to Extend ESLint
-eleventyNavigation:
+navigation:
     key: ways to extend
     parent: extend eslint
     title: Ways to Extend ESLint

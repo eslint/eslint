@@ -1,6 +1,6 @@
 ---
 title: Integrate ESLint
-eleventyNavigation:
+navigation:
     key: integrate eslint
     title: integrate ESLint
     order: 3

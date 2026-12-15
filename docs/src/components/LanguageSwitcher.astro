@@ -1,0 +1,49 @@
+---
+/**
+ * @fileoverview Lets the visitor switch to another language.
+ */
+import { GIT_BRANCH, prettyURL, site } from "@/lib/site";
+
+interface Props {
+	/**
+	 * The URL of the current page without the path prefix, such as
+	 * `/rules/no-undef.html` or `/use/`. It is used to link to the same page
+	 * in the other languages.
+	 */
+	pageUrl: string;
+}
+
+const { pageUrl } = Astro.props;
+
+// the sites in `_data/sites`; English is the only one at the moment
+const sites: any[] = [site];
+---
+
+<div class="language-switcher">
+	<a href="/languages/" class="switcher-fallback">{site.footer.language_switcher.change_language}</a>
+	<div hidden role="region" class="switcher switcher--language" aria-labelledby="language-switcher-label"
+		id="language-switcher">
+		<span id="language-switcher-label" hidden>{site.footer.language_switcher.title}</span>
+		<div class="infobox visually-hidden" id="language-infobox">
+			{site.footer.language_switcher.description}
+		</div>
+		<label class="switcher__label" for="language-select">
+			<span class="label__text">
+				{site.footer.language_switcher.language}
+			</span>
+		</label>
+		<select name="language selector" id="language-select" aria-describedby="language-infobox"
+			class="c-custom-select switcher__select">
+			{sites.map(otherSite => (
+				<option
+					value={otherSite.language.code}
+					data-url={`https://${otherSite.hostname}/docs/latest${prettyURL(pageUrl)}`}
+					selected={site.language.code === otherSite.language.code}
+				>
+					{otherSite.language.flag} {otherSite.language.name}
+					{(site.language.code !== otherSite.language.code || GIT_BRANCH === "latest") && `(${otherSite.footer.language_switcher.latest})`}
+				</option>
+			))}
+		</select>
+	</div>
+</div>

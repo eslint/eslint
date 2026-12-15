@@ -1,0 +1,31 @@
+---
+/**
+ * @fileoverview A page of the component library. The pages are the MDX
+ * files in `src/library`.
+ */
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { getCollection, render } from "astro:content";
+import CodeBlock from "@/components/CodeBlock.astro";
+import ComponentsLayout from "@/layouts/ComponentsLayout.astro";
+
+export const getStaticPaths = (async () => {
+	const entries = await getCollection("library");
+
+	return entries.map(entry => ({
+		params: { slug: entry.id },
+		props: { entry },
+	}));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<ComponentsLayout
+	title={entry.data.title}
+	pageUrl={`/component-library/${entry.id}.html`}
+>
+	<Content components={{ pre: CodeBlock }} />
+</ComponentsLayout>
