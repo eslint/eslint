@@ -640,5 +640,32 @@ ruleTester.run("no-unneeded-ternary", rule, {
 			options: [{ defaultAssignment: false }],
 			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
 		},
+		{
+			code: "var a = ((x /* comment */)) ? true : false;",
+			output: "var a = !!((x /* comment */));",
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = ((x >= 500 /* comment */)) ? true : false;",
+			output: "var a = ((x >= 500 /* comment */));",
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = ((x === y /* comment */)) ? false : true;",
+			output: "var a = ((x !== y /* comment */));",
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = ((foo /* comment */)) ? foo : bar;",
+			output: "var a = ((foo /* comment */)) || bar;",
+			options: [{ defaultAssignment: false }],
+			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
+		},
+		{
+			code: "var a = foo ? foo : ((bar /* comment */));",
+			output: "var a = foo || ((bar /* comment */));",
+			options: [{ defaultAssignment: false }],
+			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
+		},
 	],
 });
