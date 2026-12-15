@@ -336,6 +336,34 @@ ruleTester.run("prefer-const", rule, {
 			],
 		},
 		{
+			code: "let {a: {b, c}} = obj, d = 1; d = 2; foo(b, c, d);",
+			output: null,
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let [[b, c]] = obj, d = 1; d = 2; foo(b, c, d);",
+			output: null,
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
 			code: "let f = (function() { let g = x; })(); f = 1;",
 			output: "let f = (function() { const g = x; })(); f = 1;",
 			errors: [
