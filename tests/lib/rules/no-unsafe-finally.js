@@ -26,6 +26,11 @@ ruleTester.run("no-unsafe-finally", rule, {
 		"var foo = function() { try { return 1 } catch(err) { return 2 } finally { var a = function(x) { if(!x) { throw new Error() } } } }",
 		"var foo = function() { try { return 1 } catch(err) { return 2 } finally { var a = function(x) { while(true) { if(x) { break } else { continue } } } } }",
 		"var foo = function() { try { return 1 } catch(err) { return 2 } finally { var a = function(x) { label: while(true) { if(x) { break label; } else { continue } } } } }",
+		"var foo = function() { try { return 1; } finally { try { throw new Error(); } catch {} } }",
+		"var foo = function() { try { return 1; } finally { try { if (x) { throw new Error(); } } catch (e) { log(e); } finally { clean(); } } }",
+		"var foo = function() { try { return 1; } finally { try { try { throw new Error(); } finally {} } catch {} } }",
+		"var foo = function() { try { return 1; } finally { try { try { throw new Error(); } catch (e) { throw e; } } catch {} } }",
+		"var foo = function() { try { return 1; } finally { try {} finally { try { throw new Error(); } catch {} } } }",
 		"var foo = function() { try {} finally { while (true) break; } }",
 		"var foo = function() { try {} finally { while (true) continue; } }",
 		"var foo = function() { try { return 1; } finally { a: while (true) { while (true) continue a; } } }",
@@ -114,6 +119,97 @@ ruleTester.run("no-unsafe-finally", rule, {
 					data: { nodeType: "ThrowStatement" },
 					line: 1,
 					column: 75,
+				},
+			],
+		},
+		{
+			code: "var foo = function() { try { return 1; } finally { try { throw new Error(); } catch (e) { throw e; } } }",
+			errors: [
+				{
+					messageId: "unsafeUsage",
+					data: { nodeType: "ThrowStatement" },
+					line: 1,
+					column: 91,
+					endLine: 1,
+					endColumn: 99,
+				},
+			],
+		},
+		{
+			code: "var foo = function() { try { return 1; } finally { try { throw new Error(); } finally {} } }",
+			errors: [
+				{
+					messageId: "unsafeUsage",
+					data: { nodeType: "ThrowStatement" },
+					line: 1,
+					column: 58,
+					endLine: 1,
+					endColumn: 76,
+				},
+			],
+		},
+		{
+			code: "var foo = function() { try { return 1; } finally { try {} catch {} finally { throw new Error(); } } }",
+			errors: [
+				{
+					messageId: "unsafeUsage",
+					data: { nodeType: "ThrowStatement" },
+					line: 1,
+					column: 78,
+					endLine: 1,
+					endColumn: 96,
+				},
+			],
+		},
+		{
+			code: "var foo = function() { try { return 1; } finally { try { try { work(); } finally { throw new Error(); } } catch {} } }",
+			errors: [
+				{
+					messageId: "unsafeUsage",
+					data: { nodeType: "ThrowStatement" },
+					line: 1,
+					column: 84,
+					endLine: 1,
+					endColumn: 102,
+				},
+			],
+		},
+		{
+			code: "var foo = function() { try { return 1; } finally { try { return 2; } catch {} } }",
+			errors: [
+				{
+					messageId: "unsafeUsage",
+					data: { nodeType: "ReturnStatement" },
+					line: 1,
+					column: 58,
+					endLine: 1,
+					endColumn: 67,
+				},
+			],
+		},
+		{
+			code: "var foo = function() { a: try { return 1; } finally { try { break a; } catch {} } }",
+			errors: [
+				{
+					messageId: "unsafeUsage",
+					data: { nodeType: "BreakStatement" },
+					line: 1,
+					column: 61,
+					endLine: 1,
+					endColumn: 69,
+				},
+			],
+		},
+		{
+			code: "var foo = function() { while (true) try { return 1; } finally { try { continue; } catch {} } }",
+			errors: [
+				{
+					messageId: "unsafeUsage",
+					data: { nodeType: "ContinueStatement" },
+					line: 1,
+					column: 71,
+					endLine: 1,
+					endColumn: 80,
 				},
 			],
 		},
