@@ -1618,5 +1618,117 @@ ruleTester.run("yoda", rule, {
 				},
 			],
 		},
+
+		// Preserve the grouping of chained comparisons when swapping operands.
+		{
+			code: "a === b === false",
+			output: "false === (a === b)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+				},
+			],
+		},
+		{
+			code: "i < lines.length > 0",
+			output: "0 < (i < lines.length)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: ">" },
+				},
+			],
+		},
+		{
+			code: "a == b != null",
+			output: "null != (a == b)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "!=" },
+				},
+			],
+		},
+		{
+			code: "a in b < 3",
+			output: "3 > (a in b)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "<" },
+				},
+			],
+		},
+		{
+			code: "a instanceof b > 1",
+			output: "1 < (a instanceof b)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: ">" },
+				},
+			],
+		},
+		{
+			code: "a === b === c === false",
+			output: "false === (a === b === c)",
+			options: ["always", { onlyEquality: true }],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+				},
+			],
+		},
+		{
+			code: "a /* comment */ === b === `x`",
+			output: "`x` === (a /* comment */ === b)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+				},
+			],
+		},
+		{
+			code: "a < b === false",
+			output: "false === a < b",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+				},
+			],
+		},
+		{
+			code: "(a === b) === false",
+			output: "false === (a === b)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+				},
+			],
+		},
+		{
+			code: "false === (a === b)",
+			output: "(a === b) === false",
+			options: ["never"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "right", operator: "===" },
+				},
+			],
+		},
 	],
 });
