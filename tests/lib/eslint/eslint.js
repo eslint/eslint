@@ -13244,15 +13244,14 @@ describe("ESLint", () => {
 			assert.strictEqual(actualWorkerCount, 0);
 		});
 
-		for (const [changed, expected] of [
-			[0, 0],
-			[1, 0],
-			[2, 2],
-			[3, 3],
-			[4, 4],
-			[5, 4],
-		]) {
-			it(`should use ${expected} workers with concurrency 4 and ${changed} changed files`, async () => {
+		/**
+		 * Defines a worker count test for a partially or fully cached run.
+		 * @param {number} changed The number of files changed since the last run.
+		 * @param {number} expected The expected number of workers.
+		 * @returns {Mocha.TestFunction} A Mocha test function.
+		 */
+		function testCachedWorkerCount(changed, expected) {
+			return it(`should use ${expected} workers with concurrency 4 and ${changed} changed files`, async () => {
 				const cwd = await fsp.mkdtemp(
 					path.join(os.tmpdir(), "eslint-cache-"),
 				);
@@ -13291,6 +13290,13 @@ describe("ESLint", () => {
 				}
 			});
 		}
+
+		testCachedWorkerCount(0, 0);
+		testCachedWorkerCount(1, 0);
+		testCachedWorkerCount(2, 2);
+		testCachedWorkerCount(3, 3);
+		testCachedWorkerCount(4, 4);
+		testCachedWorkerCount(5, 4);
 
 		describe('when `concurrency` is "auto" with caching enabled', () => {
 			let cacheLocation;
