@@ -626,6 +626,11 @@ ruleTester.run("no-unneeded-ternary", rule, {
 			errors: [{ messageId: "unnecessaryConditionalExpression" }],
 		},
 		{
+			code: "var a = x === 2 /* c */ ? true : false;",
+			output: null,
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
 			code: "var a = (x === 2 /* c */) ? true : false;",
 			output: null,
 			errors: [{ messageId: "unnecessaryConditionalExpression" }],
