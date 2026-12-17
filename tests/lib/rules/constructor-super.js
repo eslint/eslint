@@ -168,6 +168,7 @@ ruleTester.run("constructor-super", rule, {
 
 		// Await expression
 		"async function foo() { class A extends (await B) { constructor() { super(); } } }",
+		"async function foo() { class A extends (await (a || B)) { constructor() { super(); } } }",
 		{
 			code: "class A extends (await getBaseClass()) { constructor() { super(); } }",
 			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
@@ -645,6 +646,22 @@ ruleTester.run("constructor-super", rule, {
 			errors: [
 				{
 					messageId: "missingAll",
+				},
+			],
+		},
+		{
+			code: "async function foo() { class A extends (await null) { constructor() { super(); } } }",
+			errors: [
+				{
+					messageId: "badSuper",
+				},
+			],
+		},
+		{
+			code: "async function foo() { class A extends (await 100) { constructor() { super(); } } }",
+			errors: [
+				{
+					messageId: "badSuper",
 				},
 			],
 		},
