@@ -650,6 +650,33 @@ ruleTester.run("no-unused-vars", rule, {
 			languageOptions: { ecmaVersion: 2020 },
 		},
 
+		// https://github.com/eslint/eslint/issues/21702
+		{
+			code: "const { a = 1, ...rest } = obj;\nconsole.log(rest);",
+			options: [{ ignoreRestSiblings: true }],
+			languageOptions: { ecmaVersion: 2018 },
+		},
+		{
+			code: "const { x: a = 1, ...rest } = obj;\nconsole.log(rest);",
+			options: [{ ignoreRestSiblings: true }],
+			languageOptions: { ecmaVersion: 2018 },
+		},
+		{
+			code: "let a, rest;\n({ a = 1, ...rest } = obj);\nconsole.log(rest);",
+			options: [{ ignoreRestSiblings: true }],
+			languageOptions: { ecmaVersion: 2018 },
+		},
+		{
+			code: "(({ a = 1, ...rest }) => rest);",
+			options: [{ args: "all", ignoreRestSiblings: true }],
+			languageOptions: { ecmaVersion: 2018 },
+		},
+		{
+			code: "try {} catch ({ a = 1, ...rest }) { console.log(rest); }",
+			options: [{ ignoreRestSiblings: true }],
+			languageOptions: { ecmaVersion: 2018 },
+		},
+
 		// https://github.com/eslint/eslint/issues/10952
 		"/*eslint custom/use-every-a:1*/ !function(b, a) { return 1 }",
 
@@ -1866,6 +1893,47 @@ ruleTester.run("no-unused-vars", rule, {
 							data: { varName: "type" },
 						},
 					],
+				},
+			],
+		},
+		{
+			code: "const { a: { b = 1 }, ...rest } = obj;\nconsole.log(rest);",
+			options: [{ ignoreRestSiblings: true }],
+			languageOptions: { ecmaVersion: 2018 },
+			errors: [
+				{
+					line: 1,
+					column: 14,
+					messageId: "unusedVar",
+					data: {
+						varName: "b",
+						action: "assigned a value",
+						additional: "",
+					},
+					suggestions: [
+						{
+							output: "const {  ...rest } = obj;\nconsole.log(rest);",
+							messageId: "removeVar",
+							data: { varName: "b" },
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "const { a: [b = 1] = [], ...rest } = obj;\nconsole.log(rest);",
+			options: [{ ignoreRestSiblings: true }],
+			languageOptions: { ecmaVersion: 2018 },
+			errors: [
+				{
+					line: 1,
+					column: 13,
+					messageId: "unusedVar",
+					data: {
+						varName: "b",
+						action: "assigned a value",
+						additional: "",
+					},
 				},
 			],
 		},
