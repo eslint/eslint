@@ -1632,6 +1632,46 @@ ruleTester.run("yoda", rule, {
 			],
 		},
 		{
+			code: "a < b < 3",
+			output: "3 > (a < b)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "<" },
+				},
+			],
+		},
+		// The fixes overlap, so the inner comparison is fixed on the first pass.
+		{
+			code: "typeof address === 'object' === false",
+			output: "'object' === typeof address === false",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+					endColumn: 38,
+				},
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+					endColumn: 28,
+				},
+			],
+		},
+		{
+			code: "'object' === typeof address === false",
+			output: "false === ('object' === typeof address)",
+			options: ["always"],
+			errors: [
+				{
+					messageId: "expected",
+					data: { expectedSide: "left", operator: "===" },
+				},
+			],
+		},
+		{
 			code: "i < lines.length > 0",
 			output: "0 < (i < lines.length)",
 			options: ["always"],
