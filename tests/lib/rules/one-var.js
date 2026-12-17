@@ -2851,6 +2851,14 @@ ruleTesterTypeScript.run("one-var", rule, {
 			],
 		},
 		{
+			code: "const a = 1;\ndeclare const b: number;\nconst c = 2;",
+			output: null,
+			options: ["always"],
+			errors: [
+				{ messageId: "combine", data: { type: "const" }, line: 3 },
+			],
+		},
+		{
 			code: "declare let a: number, b: string;",
 			output: "declare let a: number; declare let b: string;",
 			options: ["never"],
