@@ -165,6 +165,13 @@ ruleTester.run("constructor-super", rule, {
 		"class A extends B { constructor() { try { return foo(); } finally { cleanup(); } } }",
 		"class A extends B { constructor() { try { return foo(); } catch (e) { super(); } finally { cleanup(); } } }",
 		"class A extends B { constructor() { while (a) { return super(); } super(); } }",
+
+		// Await expression
+		"async function foo() { class A extends (await B) { constructor() { super(); } } }",
+		{
+			code: "class A extends (await getBaseClass()) { constructor() { super(); } }",
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+		},
 	],
 	invalid: [
 		// inherit from non constructors.
@@ -630,6 +637,14 @@ ruleTester.run("constructor-super", rule, {
 			errors: [
 				{
 					messageId: "missingSome",
+				},
+			],
+		},
+		{
+			code: "async function foo() { class A extends (await B) { constructor() { } } }",
+			errors: [
+				{
+					messageId: "missingAll",
 				},
 			],
 		},
