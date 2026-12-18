@@ -12,7 +12,7 @@ Using `javascript:` URLs is considered by some as a form of `eval`. Code passed 
 
 ## Rule Details
 
-This rule reports string literals and untagged template literals whose static string value starts with `javascript:` (case-insensitive). It ignores tagged template literals and template literals whose value cannot be statically determined to start with `javascript:`.
+This rule reports string literals and untagged template literals without interpolations whose value starts with `javascript:` (case-insensitive). It ignores tagged template literals and template literals that contain expressions.
 
 Examples of **incorrect** code for this rule:
 
