@@ -31,6 +31,7 @@ ruleTester.run("no-unsafe-finally", rule, {
 		"var foo = function() { try { return 1; } finally { try { try { throw new Error(); } finally {} } catch {} } }",
 		"var foo = function() { try { return 1; } finally { try { try { throw new Error(); } catch (e) { throw e; } } catch {} } }",
 		"var foo = function() { try { return 1; } finally { try {} finally { try { throw new Error(); } catch {} } } }",
+		"var foo = function() { try { return 1; } finally { switch (x) { case 1: try { throw e; } catch {} } } };",
 		"var foo = function() { try {} finally { while (true) break; } }",
 		"var foo = function() { try {} finally { while (true) continue; } }",
 		"var foo = function() { try { return 1; } finally { a: while (true) { while (true) continue a; } } }",
