@@ -37,6 +37,8 @@ yarn add eslint -D
 pnpm install eslint -D
 # or
 bun add eslint -D
+# or
+vlt install eslint -D
 ```
 
 Then install this plugin:
@@ -49,6 +51,8 @@ yarn add @eslint/js -D
 pnpm install @eslint/js -D
 # or
 bun add @eslint/js -D
+# or
+vlt install @eslint/js -D
 ```
 
 ## Usage
