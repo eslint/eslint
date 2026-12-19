@@ -5,8 +5,9 @@ name: Nightly Rebuild of Latest Docs
 
 on:
     schedule:
-        # “At 00:00.” https://crontab.guru/#0_0_*_*_*
-        - cron: "0 0 * * *"
+        # “At 07:05.” https://crontab.guru/#5_7_*_*_*
+        # Five minutes later than the data update in eslint.org
+        - cron: "5 7 * * *"
     workflow_dispatch: ~
 
 permissions: {}
