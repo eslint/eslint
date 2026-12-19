@@ -81,14 +81,127 @@ function clearNoResults() {
 }
 
 /**
+ * Returns the base path of the currently selected docs version
+ * from the version switcher (e.g. "/docs/v8.x/", "/docs/latest/").
+ * @returns {string|null} The version base path, or null if unavailable.
+ */
+function getCurrentVersionPath() {
+	const versionSelect =
+		document.querySelector("#version-select") ||
+		document.querySelector("#nav-version-select");
+
+	if (versionSelect) {
+		const selected = versionSelect.options[versionSelect.selectedIndex];
+
+		if (selected) {
+			const dataUrl = selected.getAttribute("data-url");
+
+			if (dataUrl && !dataUrl.startsWith("http")) {
+				return dataUrl;
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * Parses a result URL. `URL.parse` reports invalid URLs as `null`.
+ * @param {string} url Absolute or relative URL.
+ * @param {string} base Base URL for relative values.
+ * @returns {URL|null} Parsed URL, or `null` when it cannot be parsed.
+ */
+function parseResultUrl(url, base) {
+	if (typeof URL.parse === "function") {
+		return URL.parse(url, base);
+	}
+
+	try {
+		return new URL(url, base);
+	} catch (error) {
+		if (error instanceof TypeError) {
+			return null;
+		}
+
+		throw error;
+	}
+}
+
+/**
+ * Returns the path of `url` that follows `versionPath`.
+ * @param {string} url Absolute or relative URL.
+ * @param {string} versionPath Version base path such as `/docs/v8.x/`.
+ * @returns {string|null} The remainder, or `null` when the version path is absent.
+ */
+function routeAfterVersionPath(url, versionPath) {
+	const parsed = parseResultUrl(url, window.location.href);
+
+	if (!parsed) {
+		return null;
+	}
+
+	const index = parsed.pathname.indexOf(versionPath);
+
+	if (index === -1) {
+		return null;
+	}
+
+	return parsed.pathname.slice(index + versionPath.length);
+}
+
+/**
+ * Rewrites an Algolia search result URL to point to the currently
+ * selected docs version instead of the indexed version (typically "latest").
+ * @param {string} url The original result URL from Algolia.
+ * @returns {string} The adjusted URL for the current version.
+ */
+function adjustSearchResultUrl(url) {
+	const currentVersionPath = getCurrentVersionPath();
+
+	if (!currentVersionPath) {
+		return url;
+	}
+
+	return url.replace(/\/docs\/[^/]+\//, currentVersionPath);
+}
+
+/**
+ * Reports whether a hit exists in the selected docs version.
+ * Versions that are not indexed stay visible. Indexed versions omit missing pages.
+ * @param {string} url The original result URL from Algolia.
+ * @returns {boolean} `true` when the result should be shown.
+ */
+function isVisibleSearchResult(url) {
+	const currentVersionPath = getCurrentVersionPath();
+
+	if (!currentVersionPath || typeof window.docsPageExists !== "function") {
+		return true;
+	}
+
+	const route = routeAfterVersionPath(
+		adjustSearchResultUrl(url),
+		currentVersionPath,
+	);
+
+	if (!route) {
+		return true;
+	}
+
+	return window.docsPageExists(currentVersionPath, route) !== false;
+}
+
+/**
  * Displays the given search results in the page.
  * @param {Array<object>} results The search results to display.
  * @returns {void}
  */
 function displaySearchResults(results) {
+	const visibleResults = results.filter(result =>
+		isVisibleSearchResult(result.url),
+	);
+
 	clearSearchResults();
 
-	if (results.length) {
+	if (visibleResults.length) {
 		const list = document.createElement("ul");
 		list.setAttribute("role", "list");
 		list.classList.add("search-results__list");
@@ -96,7 +209,7 @@ function displaySearchResults(results) {
 		resultsElement.setAttribute("data-results", "true");
 		activeIndex = -1;
 
-		for (const result of results) {
+		for (const result of visibleResults) {
 			const listItem = document.createElement("li");
 			listItem.classList.add("search-results__item");
 			const maxLvl = Math.max(
@@ -104,8 +217,15 @@ function displaySearchResults(results) {
 					Number(k.substring(3)),
 				),
 			);
+			const href = (
+				window.getSafeHref(
+					adjustSearchResultUrl(result.url),
+					window.location.href,
+				) || "#"
+			).replace(/&/gu, "&amp;");
+
 			listItem.innerHTML = `
-                <h2 class="search-results__item__title"><a href="${result.url}">${result.hierarchy.lvl0}</a></h2>
+                <h2 class="search-results__item__title"><a href="${href}">${result.hierarchy.lvl0}</a></h2>
                 <p class="search-results__item__context">${typeof result._highlightResult.content !== "undefined" ? result._highlightResult.content.value : result._highlightResult.hierarchy[`lvl${maxLvl}`].value}</p>
             `.trim();
 			list.append(listItem);
