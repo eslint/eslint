@@ -38,5 +38,15 @@
     "--global": "--global",
     "--save-dev": "--dev",
     "-y": "-y"
+  },
+  "toVltCommands": {
+    "install": "install",
+    "init": "init",
+    "init-create": "create"
+  },
+  "toVltArgs": {
+    "--global": "--global",
+    "--save-dev": "--save-dev",
+    "-y": "-y"
   }
 }

@@ -32,6 +32,8 @@ yarn add eslint -D
 pnpm install eslint -D
 # or
 bun add eslint -D
+# or
+vlt install eslint -D
 ```
 
 Then install this configuration:
@@ -44,6 +46,8 @@ yarn add eslint-config-eslint -D
 pnpm install eslint-config-eslint -D
 # or
 bun add eslint-config-eslint -D
+# or
+vlt install eslint-config-eslint -D
 ```
 
 ## Usage
