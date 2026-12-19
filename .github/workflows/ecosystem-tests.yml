@@ -24,6 +24,7 @@ jobs:
             matrix:
                 plugin:
                     - "@eslint/css"
+                    - "@eslint/docker"
                     - "@eslint/json"
                     - "@eslint/markdown"
                     - "@eslint/shell"

@@ -8,6 +8,15 @@
     "commit": "4490474e0ee3f987006b59ea45b01a7e83e8972a",
     "repository": "https://github.com/eslint/css"
   },
+  "@eslint/docker": {
+    "commands": {
+      "build": ["npm", "run", "build"],
+      "install": ["npm", "install"],
+      "test": ["npm", "run", "test"]
+    },
+    "commit": "fce74b229bc3639fa264daf7548fac91d251e226",
+    "repository": "https://github.com/eslint/docker"
+  },
   "@eslint/json": {
     "commands": {
       "build": ["npm", "run", "build"],
