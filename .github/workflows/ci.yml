@@ -143,7 +143,7 @@ jobs:
             - name: Check types compile (TypeScript 5.x)
               run: npm run test:types:5.x
 
-            - name: Check types compile (TypeScript 7 preview)
+            - name: Check types compile (TypeScript 7.x)
               run: npm run test:types:7.x
 
     test_package_manager:
