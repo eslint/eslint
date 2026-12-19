@@ -6,13 +6,11 @@ further_reading:
 ---
 
 
-Disallows `javascript:` URLs.
-
 Using `javascript:` URLs is considered by some as a form of `eval`. Code passed in `javascript:` URLs has to be parsed and evaluated by the browser in the same way that `eval` is processed.
 
 ## Rule Details
 
-This rule reports string literals and untagged template literals without interpolations whose value starts with `javascript:` (case-insensitive). It ignores tagged template literals and template literals that contain expressions.
+This rule reports string literals and untagged template literals without interpolations whose value starts with `javascript:` (case-insensitive).
 
 Examples of **incorrect** code for this rule:
 
