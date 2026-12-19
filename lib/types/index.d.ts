@@ -25,7 +25,7 @@
  * SOFTWARE
  */
 
-import * as ESTree from "estree";
+import * as estree from "estree";
 import type {
 	DeprecatedInfo,
 	Language,
@@ -77,6 +77,90 @@ import type {
 	CustomRuleTypeDefinitions,
 	CustomRuleVisitorWithExit,
 } from "@eslint/plugin-kit";
+
+//------------------------------------------------------------------------------
+// ESTree Types
+//------------------------------------------------------------------------------
+
+/*
+ * ESLint-owned `ESTree` namespace for the types referenced in this file, so
+ * that declarations emitted by dependent packages can name them through
+ * `eslint` even when `@types/estree` is not resolvable from those packages
+ * (for example with pnpm). A plain alias would be resolved back to the
+ * original ESTree name, so object types are wrapped in interfaces and union
+ * types in intersections. Properties that would otherwise keep the original
+ * ESTree types are overridden with these names.
+ */
+
+export namespace ESTree {
+	interface Position extends estree.Position {}
+
+	interface SourceLocation extends estree.SourceLocation {
+		start: Position;
+		end: Position;
+	}
+
+	interface BaseNode extends estree.BaseNode {}
+
+	type Node = estree.Node & {};
+
+	interface Program extends estree.Program {
+		body: Array<Directive | Statement | ModuleDeclaration>;
+	}
+
+	interface Directive extends estree.Directive {}
+
+	type Statement = estree.Statement & {};
+
+	type ModuleDeclaration = estree.ModuleDeclaration & {};
+
+	interface Comment extends estree.Comment {
+		loc?: SourceLocation | null | undefined;
+	}
+
+	interface Identifier extends estree.Identifier {}
+
+	type Expression = estree.Expression & {};
+
+	interface CatchClause extends estree.CatchClause {}
+
+	interface ClassDeclaration extends estree.ClassDeclaration {}
+
+	interface ClassExpression extends estree.ClassExpression {}
+
+	interface FunctionDeclaration extends estree.FunctionDeclaration {}
+
+	interface FunctionExpression extends estree.FunctionExpression {}
+
+	interface ArrowFunctionExpression extends estree.ArrowFunctionExpression {}
+
+	interface AssignmentExpression extends estree.AssignmentExpression {}
+
+	interface ForInStatement extends estree.ForInStatement {}
+
+	interface ForOfStatement extends estree.ForOfStatement {}
+
+	interface ImportSpecifier extends estree.ImportSpecifier {}
+
+	interface ImportDefaultSpecifier extends estree.ImportDefaultSpecifier {}
+
+	interface ImportNamespaceSpecifier
+		extends estree.ImportNamespaceSpecifier {}
+
+	interface ImportDeclaration extends estree.ImportDeclaration {
+		specifiers: Array<
+			ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier
+		>;
+		loc?: SourceLocation | null | undefined;
+	}
+
+	interface VariableDeclarator extends estree.VariableDeclarator {}
+
+	interface VariableDeclaration extends estree.VariableDeclaration {
+		declarations: VariableDeclarator[];
+		loc?: SourceLocation | null | undefined;
+	}
+}
 
 //------------------------------------------------------------------------------
 // Exports
