@@ -8,8 +8,6 @@ further_reading:
 ---
 
 
-Disallows the use of the obsolete `__iterator__` property.
-
 The `__iterator__` property was a non-standard SpiderMonkey extension to JavaScript that could be used to create custom iterators compatible with the `for...in` and `for each...in` constructs. It was never part of ECMAScript, and it has been removed from all JavaScript engines, so code that relies on it no longer works. Here's an example of how it used to work:
 
 ```js
@@ -22,7 +20,7 @@ Use the standard iteration protocols instead: define a `[Symbol.iterator]` metho
 
 ## Rule Details
 
-This rule reports member access to the `__iterator__` property, whether it is read or assigned. It checks dot notation (`foo.__iterator__`) and bracket notation with a static name, such as a string literal (`foo["__iterator__"]`) or a template literal without expressions (``foo[`__iterator__`]``).
+This rule reports member access to the `__iterator__` property, whether it is read or assigned.
 
 Examples of **incorrect** code for this rule:
 
