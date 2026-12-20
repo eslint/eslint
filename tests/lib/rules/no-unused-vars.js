@@ -374,6 +374,16 @@ ruleTester.run("no-unused-vars", rule, {
 			languageOptions: { ecmaVersion: 6 },
 		},
 		{
+			code: "const [_first = 0, second] = items; console.log(second);",
+			options: [{ destructuredArrayIgnorePattern: "^_" }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
+			code: "let _first, second; [_first = 0, second] = items; console.log(second);",
+			options: [{ destructuredArrayIgnorePattern: "^_" }],
+			languageOptions: { ecmaVersion: 6 },
+		},
+		{
 			code: `
             let _a, b;
             foo.forEach(item => {
