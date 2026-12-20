@@ -9695,6 +9695,71 @@ describe("ESLint", () => {
 				assert.strictEqual(results[0].output, expectedOutput);
 			});
 
+			it("should fix plugin rules inside processor code blocks when fixTypes matches", async () => {
+				const customPlugin = {
+					rules: {
+						"no-foo": {
+							meta: { type: "problem", fixable: "code" },
+							create(context) {
+								return {
+									Identifier(node) {
+										if (node.name === "foo") {
+											context.report({
+												node,
+												message: "Unexpected foo",
+												fix: fixer =>
+													fixer.replaceText(
+														node,
+														"bar",
+													),
+											});
+										}
+									},
+								};
+							},
+						},
+					},
+				};
+				const processorPlugin = {
+					processors: {
+						extract: {
+							supportsAutofix: true,
+							preprocess(text) {
+								return [{ text, filename: "0.js" }];
+							},
+							postprocess(messages) {
+								return messages[0];
+							},
+						},
+					},
+				};
+
+				eslint = new ESLint({
+					overrideConfigFile: true,
+					overrideConfig: [
+						{
+							files: ["**/*.md"],
+							plugins: { proc: processorPlugin },
+							processor: "proc/extract",
+						},
+						{
+							files: ["**/*.js"],
+							plugins: { custom: customPlugin },
+							rules: { "custom/no-foo": "error" },
+						},
+					],
+					fix: true,
+					fixTypes: ["problem"],
+				});
+
+				const results = await eslint.lintText("const foo = 1;\n", {
+					filePath: "README.md",
+				});
+
+				assert.strictEqual(results[0].output, "const bar = 1;\n");
+				assert.strictEqual(results[0].messages.length, 0);
+			});
+
 			it("should not fix style or problem rules when fixTypes has only 'suggestion'", async () => {
 				eslint = new ESLint({
 					cwd: path.join(fixtureDir, ".."),
