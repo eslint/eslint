@@ -7071,5 +7071,47 @@ function * generator() {
 			languageOptions: { ecmaVersion: 2015 },
 			errors: [{ messageId: "unexpectedNegation" }],
 		},
+		{
+			code: "foo()\nBoolean(~x) ? a() : b();",
+			output: "foo()\n~x ? a() : b();",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "foo()\n!!~x ? a() : b();",
+			output: "foo()\n~x ? a() : b();",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "const x = Boolean({ a: 1 }) ? b : c;",
+			output: "const x = { a: 1 } ? b : c;",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "const x = !!{ a: 1 } ? b : c;",
+			output: "const x = { a: 1 } ? b : c;",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "const x = Boolean(function() {}) ? b : c;",
+			output: "const x = function() {} ? b : c;",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "const f = () => Boolean(function() {}) ? b : c;",
+			output: "const f = () => function() {} ? b : c;",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "const g = () => !!function() {} ? b : c;",
+			output: "const g = () => function() {} ? b : c;",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
 	],
 });
