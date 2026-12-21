@@ -714,3 +714,25 @@ ruleTesterTypeScript.run("no-dupe-class-members", rule, {
 		},
 	],
 });
+
+const ruleTesterTSAccessor = new RuleTester({
+	languageOptions: {
+		parser: require("@typescript-eslint/parser"),
+	},
+});
+
+ruleTesterTSAccessor.run("no-dupe-class-members (accessor)", rule, {
+	valid: [
+		"class A { accessor foo; accessor bar; }",
+	],
+	invalid: [
+		{
+			code: "class A { accessor foo = 1; accessor foo = 2; }",
+			errors: [{ messageId: "unexpected", data: { name: "foo" } }],
+		},
+		{
+			code: "class A { accessor baz = 1; baz() {} }",
+			errors: [{ messageId: "unexpected", data: { name: "baz" } }],
+		},
+	],
+});
