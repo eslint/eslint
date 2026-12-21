@@ -29,8 +29,8 @@ jobs:
                     - "@eslint/markdown"
                     - "@eslint/shell"
                     - "@eslint-community/eslint-plugin-eslint-comments"
-                    # Uncomment when the tests for @typescript-eslint/typescript-eslint and eslint-plugin-unicorn are passing again.
-                    # - "@typescript-eslint/typescript-eslint"
+                    - "@typescript-eslint/typescript-eslint"
+                    # Uncomment when the test for eslint-plugin-unicorn is passing again.
                     # - "eslint-plugin-unicorn"
                     - "eslint-plugin-vue"
 
