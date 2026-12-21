@@ -5,7 +5,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "4490474e0ee3f987006b59ea45b01a7e83e8972a",
+    "commit": "6e2978b7ad0490bfd41ccdaf5bc164286fe3e3a0",
     "repository": "https://github.com/eslint/css"
   },
   "@eslint/docker": {
@@ -14,7 +14,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "fce74b229bc3639fa264daf7548fac91d251e226",
+    "commit": "43d0276c4b42154e303158d5e06a4a27d4092159",
     "repository": "https://github.com/eslint/docker"
   },
   "@eslint/json": {
@@ -32,7 +32,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "8b461962dc3d2fa2f3a7f5e8e2f49e6ef5aefb0f",
+    "commit": "b156a4193c00039a43a76bf5fd3c7ad0c3b51085",
     "repository": "https://github.com/eslint/markdown"
   },
   "@eslint/shell": {
@@ -58,7 +58,7 @@
       "install": ["pnpm", "install"],
       "test": ["pnpm", "run", "test"]
     },
-    "commit": "0ad6481b463fc1565839c0b288a58f1b3d709d26",
+    "commit": "923f347781ebedf7ef0b0745ebea452bbece34e8",
     "repository": "https://github.com/typescript-eslint/typescript-eslint"
   },
   "eslint-plugin-unicorn": {
@@ -75,7 +75,7 @@
       "install": ["npm", "install"],
       "test": ["npm", "run", "test"]
     },
-    "commit": "72bf5b164c331f2b7b8539a10bd5c29f71a44524",
+    "commit": "562383325b29b9ce1bea09bc742e9ee6bd0e401e",
     "repository": "https://github.com/vuejs/eslint-plugin-vue"
   }
 }
