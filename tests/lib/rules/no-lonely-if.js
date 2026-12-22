@@ -200,5 +200,59 @@ ruleTester.run("no-lonely-if", rule, {
 				"  }",
 			errors,
 		},
+		{
+			// Not fixed; the array would be interpreted as a property access on baz()
+			code:
+				"if (a) {\n" +
+				"  foo()\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"    bar()\n" +
+				"  } else baz()\n" +
+				"}\n" +
+				"[1, 2].forEach(qux)",
+			output: null,
+			errors,
+		},
+		{
+			// Not fixed; baz() would be interpreted as a function call
+			code:
+				"if (a) {\n" +
+				"  foo();\n" +
+				"} else {\n" +
+				"  if (b) bar();\n" +
+				"  else if (c) baz()\n" +
+				"}\n" +
+				"(function () {})()",
+			output: null,
+			errors,
+		},
+		{
+			// Not fixed; the next statement would be on the same line without a semicolon
+			code: "if (a) {} else { if (b) c(); else d() } e()",
+			output: null,
+			errors,
+		},
+		{
+			code:
+				"if (a) {\n" +
+				"  foo()\n" +
+				"} else {\n" +
+				"  if (b) bar()\n" +
+				"  else {\n" +
+				"    baz()\n" +
+				"  }\n" +
+				"}\n" +
+				"[1, 2].forEach(qux)",
+			output:
+				"if (a) {\n" +
+				"  foo()\n" +
+				"} else if (b) bar()\n" +
+				"  else {\n" +
+				"    baz()\n" +
+				"  }\n" +
+				"[1, 2].forEach(qux)",
+			errors,
+		},
 	],
 });
