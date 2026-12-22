@@ -4577,6 +4577,55 @@ try {
 			],
 		},
 		{
+			code: "foo: var bar = 0;",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				assignedError("bar", [
+					{
+						output: "foo: ;",
+						messageId: "removeVar",
+						data: { varName: "bar" },
+					},
+				]),
+			],
+		},
+		{
+			code: "foo: function bar() {}",
+			errors: [
+				definedError("bar", [
+					{
+						output: "foo: ;",
+						messageId: "removeVar",
+						data: { varName: "bar" },
+					},
+				]),
+			],
+		},
+		{
+			code: "if (foo) function bar() {}",
+			errors: [
+				definedError("bar", [
+					{
+						output: "if (foo) ;",
+						messageId: "removeVar",
+						data: { varName: "bar" },
+					},
+				]),
+			],
+		},
+		{
+			code: "if (foo) function bar() {} else baz();",
+			errors: [
+				definedError("bar", [
+					{
+						output: "if (foo) ; else baz();",
+						messageId: "removeVar",
+						data: { varName: "bar" },
+					},
+				]),
+			],
+		},
+		{
 			code: "for (;;) var foo;",
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
