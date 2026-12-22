@@ -310,6 +310,48 @@ ruleTester.run("no-lonely-if", rule, {
 			errors,
 		},
 		{
+			code:
+				"if (a) {\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"  } else do {} while (y);\n" +
+				"}\n" +
+				"e();",
+			output:
+				"if (a) {\n" +
+				"} else if (b) {\n" +
+				"  } else do {} while (y);\n" +
+				"e();",
+			languageOptions: { ecmaVersion: 5, sourceType: "script" },
+			errors,
+		},
+		{
+			// Not fixed; before ES2015, a semicolon is inserted after `do-while` only before a line break
+			code:
+				"if (a) {\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"  } else do {} while (y)\n" +
+				"} e();",
+			output: null,
+			languageOptions: { ecmaVersion: 5, sourceType: "script" },
+			errors,
+		},
+		{
+			code:
+				"if (a) {\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"  } else do {} while (y)\n" +
+				"} e();",
+			output:
+				"if (a) {\n" +
+				"} else if (b) {\n" +
+				"  } else do {} while (y) e();",
+			languageOptions: { ecmaVersion: 2015 },
+			errors,
+		},
+		{
 			// Not fixed; the next statement would be on the same line without a semicolon
 			code:
 				"if (a) {}\n" + "else {\n" + "  if (b) {} else c()\n" + "} d()",
