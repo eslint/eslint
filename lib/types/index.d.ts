@@ -102,8 +102,7 @@ export namespace ESTree {
 
 	type Node = estree.Node & {};
 
-	// `estree.ProgramBody` is only available since `@types/estree` v1.0.10.
-	type ProgramBody = estree.Program["body"][number] & {};
+	type ProgramBody = estree.ProgramBody & {};
 
 	interface Program extends estree.Program {
 		body: ProgramBody[];
