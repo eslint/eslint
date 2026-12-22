@@ -680,7 +680,7 @@ ruleTester.run("no-useless-catch", rule, {
 			],
 		},
 
-		// Name collision tests - fix should be disabled when removing try-catch would cause redeclaration
+		// Name collision tests - braces are kept when unwrapping would cause redeclaration
 		{
 			code: `
                 const foo = "bar";
@@ -691,7 +691,13 @@ ruleTester.run("no-useless-catch", rule, {
                     throw e;
                 }
             `,
-			output: null,
+			output: `
+                const foo = "bar";
+                {
+                    const foo = "baz";
+                    doSomething(foo);
+                }
+            `,
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
@@ -709,7 +715,13 @@ ruleTester.run("no-useless-catch", rule, {
                     throw e;
                 }
             `,
-			output: null,
+			output: `
+                let foo = "bar";
+                {
+                    let foo = "baz";
+                    doSomething(foo);
+                }
+            `,
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
@@ -729,7 +741,15 @@ ruleTester.run("no-useless-catch", rule, {
                     }
                 }
             `,
-			output: null,
+			output: `
+                function test() {
+                    const foo = "bar";
+                    {
+                        const foo = "baz";
+                        doSomething(foo);
+                    }
+                }
+            `,
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
@@ -747,7 +767,13 @@ ruleTester.run("no-useless-catch", rule, {
                     throw e;
                 }
             `,
-			output: null,
+			output: `
+                class Foo {}
+                {
+                    class Foo {}
+                    new Foo();
+                }
+            `,
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
@@ -765,7 +791,13 @@ ruleTester.run("no-useless-catch", rule, {
                     throw e;
                 }
             `,
-			output: null,
+			output: `
+                function foo() {}
+                {
+                    function foo() {}
+                    foo();
+                }
+            `,
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
@@ -786,7 +818,14 @@ ruleTester.run("no-useless-catch", rule, {
                 }
                 const foo = "outer";
             `,
-			output: null,
+			output: `
+                const bar = "bar";
+                {
+                    const foo = bar;
+                    doSomething(foo);
+                }
+                const foo = "outer";
+            `,
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
@@ -834,7 +873,15 @@ ruleTester.run("no-useless-catch", rule, {
                     }
                 }
             `,
-			output: null,
+			output: `
+                function test() {
+                    var foo = "bar";
+                    {
+                        let foo = "baz";
+                        doSomething(foo);
+                    }
+                }
+            `,
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
 				{
@@ -1619,6 +1666,108 @@ ruleTester.run("no-useless-catch", rule, {
             `,
 			languageOptions: { sourceType: "script" },
 			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+
+		// Adjacent empty tries are fixed in the same pass, so neither can rely on the other to end the prologue
+		{
+			code: `
+                function f(a = 0) {
+                    try {} catch (e) { throw e; }
+                    try {} catch (e) { throw e; }
+                    "use strict";
+                    return a;
+                }
+            `,
+			output: `
+                function f(a = 0) {
+                    {}
+                    {}
+                    "use strict";
+                    return a;
+                }
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: `
+                try {} catch (e) { throw e; }
+                try {} catch (e) { throw e; }
+                "use strict";
+                with (obj) {}
+            `,
+			output: `
+                {}
+                {}
+                "use strict";
+                with (obj) {}
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: `
+                function f(a = 0) {
+                    try {} catch (e) { throw e; }
+                    try { "use strict"; } catch (e) { throw e; }
+                    return a;
+                }
+            `,
+			output: `
+                function f(a = 0) {
+                    
+                    { "use strict"; }
+                    return a;
+                }
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: `
+                function f(a = 0) {
+                    try {} catch (e) { throw e; }
+                    try {} catch (e) { throw e; }
+                    return a;
+                }
+            `,
+			output: `
+                function f(a = 0) {
+                    
+                    
+                    return a;
+                }
+            `,
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
 				{
 					messageId: "unnecessaryCatch",
 				},
