@@ -163,7 +163,7 @@ The `ESLint` constructor takes an `options` object. If you omit the `options` ob
 ##### Cache-related
 
 - `options.cache` (`boolean`)<br>
-  Default is `false`. If `true` is present, the [`eslint.lintFiles()`][eslint-lintfiles] method caches lint results and uses it if each target file is not changed. Please mind that ESLint doesn't clear the cache when you upgrade ESLint plugins. In that case, you have to remove the cache file manually. The [`eslint.lintText()`][eslint-linttext] method doesn't use caches even if you pass the `options.filePath` to the method.
+  Default is `false`. If `true` is present, the [`eslint.lintFiles()`][eslint-lintfiles] method caches lint results and uses it if each target file is not changed. In some cases (such as when using cross-file rules, custom `ruleFilter` functions, non-serializable rule options, or plugins without version metadata), ESLint cannot detect changes and may reuse outdated results; see [Cache Limitations](../use/command-line-interface#cache-limitations) for details and workarounds. The [`eslint.lintText()`][eslint-linttext] method doesn't use caches even if you pass the `options.filePath` to the method.
 - `options.cacheLocation` (`string`)<br>
   Default is `.eslintcache`. The [`eslint.lintFiles()`][eslint-lintfiles] method writes caches into this file.
 - `options.cacheStrategy` (`string`)<br>
