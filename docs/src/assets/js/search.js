@@ -94,7 +94,7 @@ function getCurrentVersionPath() {
 		const selected = versionSelect.options[versionSelect.selectedIndex];
 
 		if (selected) {
-			const dataUrl = selected.getAttribute("data-url");
+			const dataUrl = (selected.getAttribute("data-url") || "").trim();
 
 			if (dataUrl && !dataUrl.startsWith("http")) {
 				return dataUrl;
