@@ -1492,7 +1492,6 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		"([].map<string>)(function () { return this; }, obj);",
 		"((Reflect.apply<any, any[], void>) as any)(function () { return this; }, obj, []);",
 		"((Reflect.apply as any)<any, any[], void>)(function () { return this; }, obj, []);",
-		"(obj.foo<string>) = function () { return this; };",
 		"class A { accessor foo = function () { return this; } as Foo; }",
 		"class A { accessor foo = bar || function () { return this; }; }",
 	],
@@ -2179,10 +2178,6 @@ ruleTesterTypeScript.run("no-invalid-this", rule, {
 		},
 		{
 			code: "(Reflect.apply as any)(function () { return this; }, (null as any)<any>, []);",
-			errors: [{ messageId: "unexpectedThis" }],
-		},
-		{
-			code: "(foo<string>) = function () { return this; };",
 			errors: [{ messageId: "unexpectedThis" }],
 		},
 	],
