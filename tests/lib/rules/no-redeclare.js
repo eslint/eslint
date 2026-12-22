@@ -178,8 +178,42 @@ ruleTester.run("no-redeclare", rule, {
 				globals: { a: "off" },
 			},
 		},
+		{ code: "class Object {}", options: [{ builtinGlobals: false }] },
+		{
+			code: "class Object {}",
+			options: [{ builtinGlobals: true }],
+			languageOptions: { sourceType: "module" },
+		},
 	],
 	invalid: [
+		{
+			code: "class Object {}",
+			options: [{ builtinGlobals: true }],
+			errors: [
+				{
+					messageId: "redeclaredAsBuiltin",
+					data: { id: "Object" },
+					line: 1,
+					column: 7,
+					endLine: 1,
+					endColumn: 13,
+				},
+			],
+		},
+		{
+			code: "/*global Foo*/ class Foo {}",
+			options: [{ builtinGlobals: true }],
+			errors: [
+				{
+					messageId: "redeclaredBySyntax",
+					data: { id: "Foo" },
+					line: 1,
+					column: 10,
+					endLine: 1,
+					endColumn: 13,
+				},
+			],
+		},
 		{
 			code: "var a = 3; var a = 10;",
 			languageOptions: { ecmaVersion: 6 },
@@ -1119,8 +1153,27 @@ ruleTesterTypeScript.run("no-redeclare", rule, {
 	declare namespace A {}
 	declare namespace A {}
 	`,
+		{
+			code: "declare class Object {}",
+			options: [{ builtinGlobals: true }],
+		},
+		{ code: "class Object {}", options: [{ builtinGlobals: false }] },
 	],
 	invalid: [
+		{
+			code: "class Object {}",
+			options: [{ builtinGlobals: true }],
+			errors: [
+				{
+					messageId: "redeclaredAsBuiltin",
+					data: { id: "Object" },
+					line: 1,
+					column: 7,
+					endLine: 1,
+					endColumn: 13,
+				},
+			],
+		},
 		{
 			code: `
 	  var a = 3;
