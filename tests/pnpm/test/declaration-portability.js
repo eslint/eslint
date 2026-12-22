@@ -53,6 +53,7 @@ export const definitionNode = definition.node;
 export const definitionParent = definition.parent;
 export const programComments = program.comments;
 export const programBody = program.body;
+export const programSourceType = program.sourceType;
 
 /** @satisfies {Rule.RuleModule} */
 const rule = {

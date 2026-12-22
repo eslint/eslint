@@ -102,9 +102,12 @@ export namespace ESTree {
 
 	type Node = estree.Node & {};
 
+	type SourceType = estree.SourceType & {};
+
 	type ProgramBody = estree.ProgramBody & {};
 
 	interface Program extends estree.Program {
+		sourceType: SourceType;
 		body: ProgramBody[];
 	}
 
