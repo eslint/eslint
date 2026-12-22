@@ -272,6 +272,52 @@ ruleTester.run("no-lonely-if", rule, {
 		},
 		{
 			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else switch (y) {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else switch (y) {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else try {} catch {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else try {} catch {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else do {} while (y)\n" +
+				"}\n" +
+				"[1, 2].forEach(f)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else do {} while (y)\n" +
+				"[1, 2].forEach(f)",
+			errors,
+		},
+		{
+			// Not fixed; the next statement would be on the same line without a semicolon
+			code:
+				"if (a) {}\n" + "else {\n" + "  if (b) {} else c()\n" + "} d()",
+			output: null,
+			errors,
+		},
+		{
+			code:
 				"if (a) {\n" +
 				"  foo()\n" +
 				"} else {\n" +
