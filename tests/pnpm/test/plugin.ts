@@ -1,6 +1,6 @@
 import type { ESLint } from "eslint";
 
-import test from "./rules/test.js";
+import test from "./rule.js";
 
 export default {
 	meta: {

@@ -7,11 +7,11 @@
     "types": []
   },
   "files": [
-    "test-eslint.config.js",
-    "test-scope-manager.js",
-    "test-declaration-portability.js",
-    "test/one.ts",
-    "test/two.ts",
-    "test/rules/test.ts"
+    "test/test-eslint.config.js",
+    "test/declaration-portability.js",
+    "test/scope-manager.js",
+    "test/scope-manager.ts",
+    "test/plugin.ts",
+    "test/rule.ts"
   ]
 }
