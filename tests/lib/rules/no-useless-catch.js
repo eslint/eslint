@@ -1065,6 +1065,95 @@ ruleTester.run("no-useless-catch", rule, {
 			],
 		},
 
+		// A `case` or `default` on the same line can't follow a statement without a semicolon
+		{
+			code: "switch (x) { case 1: try { foo() } catch (e) { throw e; } case 2: bar(); }",
+			output: "switch (x) { case 1: { foo() } case 2: bar(); }",
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+		{
+			code: "switch (x) { case 1: try { foo() } catch (e) { throw e; } default: bar(); }",
+			output: "switch (x) { case 1: { foo() } default: bar(); }",
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+
+		// A closing brace on the same line ends the statement
+		{
+			code: "function f() { try { foo() } catch (e) { throw e; } }",
+			output: "function f() {  foo()  }",
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+
+		// ES5 blocks have no scope, but unwrapping a function would still change when it is hoisted
+		{
+			code: `
+                function f() {
+                    try {
+                        function g() { return 1; }
+                    } catch (e) {
+                        throw e;
+                    }
+                    function g() { return 2; }
+                    return g();
+                }
+            `,
+			output: `
+                function f() {
+                    {
+                        function g() { return 1; }
+                    }
+                    function g() { return 2; }
+                    return g();
+                }
+            `,
+			languageOptions: { ecmaVersion: 5, sourceType: "script" },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+
+		// A block-scoped function is unwrapped when nothing outside the block uses its name
+		{
+			code: `
+                function f() {
+                    try {
+                        function g() {}
+                        g();
+                    } catch (e) {
+                        throw e;
+                    }
+                }
+            `,
+			output: `
+                function f() {
+                    
+                        function g() {}
+                        g();
+                    
+                }
+            `,
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "unnecessaryCatch",
+				},
+			],
+		},
+
 		// Keep the block when unwrapping would join two statements
 		{
 			code: `

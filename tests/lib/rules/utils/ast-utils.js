@@ -2792,4 +2792,96 @@ describe("ast-utils", () => {
 			);
 		});
 	});
+
+	describe("isSafeFromNameCollisions", () => {
+		/**
+		 * Asserts the result for the statement labeled `target`.
+		 * @param {string} code The code to check.
+		 * @param {boolean} expected The expected result.
+		 * @param {number} [ecmaVersion] The ECMAScript version.
+		 * @returns {void}
+		 */
+		function assertResult(code, expected, ecmaVersion = 2015) {
+			const messages = linter.verify(code, {
+				languageOptions: { ecmaVersion, sourceType: "script" },
+				plugins: {
+					test: {
+						rules: {
+							checker: {
+								create: mustCall(({ sourceCode }) => ({
+									LabeledStatement: mustCall(node => {
+										assert.strictEqual(
+											astUtils.isSafeFromNameCollisions(
+												node.body,
+												sourceCode.getScope(node),
+											),
+											expected,
+										);
+									}),
+								})),
+							},
+						},
+					},
+				},
+				rules: { "test/checker": "error" },
+			});
+
+			assert.deepStrictEqual(messages, []);
+		}
+
+		it("should return false for a function declaration", () => {
+			assertResult("target: function foo() {}", false);
+		});
+
+		it("should return true for a statement that is not a block", () => {
+			assertResult("target: foo();", true);
+		});
+
+		it("should return true when blocks don't have a scope", () => {
+			assertResult("function f() { var a; target: { var a; } }", true, 5);
+		});
+
+		it("should return true when the block doesn't declare block-scoped names", () => {
+			assertResult("function f() { var a; target: { var a; } }", true);
+		});
+
+		it("should return true when the names are not used in the surrounding scope", () => {
+			assertResult("function f() { let a; target: { let b; } }", true);
+		});
+
+		it("should return false when the surrounding scope declares the name", () => {
+			assertResult("function f() { let a; target: { let a; } }", false);
+			assertResult("function f(a) { target: { let a; } }", false);
+		});
+
+		it("should return false when the name is the parameter of the surrounding catch clause", () => {
+			assertResult("try {} catch (e) { target: { let e; } }", false);
+		});
+
+		it("should return false only when an implicit variable with the same name is used", () => {
+			assertResult(
+				"function f() { arguments; target: { let arguments; } }",
+				false,
+			);
+			assertResult("function f() { target: { let arguments; } }", true);
+		});
+
+		it("should return false when the surrounding scope references an outer variable with the same name", () => {
+			assertResult(
+				"let a; function f() { a; target: { let a; } }",
+				false,
+			);
+		});
+
+		it("should return false when a `var` with the same name is declared inside the surrounding block", () => {
+			assertResult(
+				"function f() { { target: { let a; } { var a; } } }",
+				false,
+			);
+			assertResult(
+				"function f() { { target: { let a; } } { var a; } }",
+				true,
+			);
+		});
+	});
 });
