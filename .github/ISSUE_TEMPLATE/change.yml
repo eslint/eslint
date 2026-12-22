@@ -49,14 +49,16 @@ body:
           label: AI acknowledgment
           description: Check all that apply.
           options:
-              - label: I did not use AI to generate this issue report.
+              - label: AI was not used to generate this issue report.
                 required: false
-              - label: I used AI to translate the content of this issue report.
+              - label: AI was used to translate the content of this issue report.
                 required: false
-              - label: I used AI to understand the codebase.
+              - label: AI was used to understand the codebase.
                 required: false
-              - label: I used AI to generate content for this issue report and I reviewed the generated content.
+              - label: AI was used to generate content for this issue report.
                 required: false
+              - label: A human reviewed this issue report before submission.
+                required: true
     - type: textarea
       attributes:
           label: Additional comments

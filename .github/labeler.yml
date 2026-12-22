@@ -25,7 +25,8 @@ core:
           - changed-files:
                 - any-glob-to-any-file:
                       [
-                          "lib/{config,eslint,linter,rule-tester,source-code}/**",
+                          "lib/{config,eslint,linter,rule-tester}/**",
+                          "lib/languages/js/**",
                           "lib/api.js",
                       ]
 

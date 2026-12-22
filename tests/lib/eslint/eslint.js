@@ -33,11 +33,15 @@ const { unIndent, createCustomTeardown } = require("../../_utils");
 const {
 	calculateWorkerCount,
 	shouldUseFlatConfig,
+	suppressionsSnapshot,
 } = require("../../../lib/eslint/eslint");
 const { defaultConfig } = require("../../../lib/config/default-config");
 const coreRules = require("../../../lib/rules");
 const espree = require("espree");
 const { WarningService } = require("../../../lib/services/warning-service");
+const {
+	SuppressionsService,
+} = require("../../../lib/services/suppressions-service");
 const LintResultCache = require("../../../lib/cli-engine/lint-result-cache");
 
 //------------------------------------------------------------------------------
@@ -2038,6 +2042,179 @@ describe("ESLint", () => {
 				noUndefMessages.length,
 				3,
 				"no-undef errors should not be suppressed without filePath",
+			);
+		});
+
+		it("should not apply fixes for rules that are suppressed for the file when 'applySuppressions' and 'fix' are enabled and 'filePath' is provided", async () => {
+			const cwd = getFixturePath("suppressions-autofix");
+			const code = fs.readFileSync(
+				path.join(cwd, "suppressed.js"),
+				"utf8",
+			);
+
+			eslint = new ESLint({
+				overrideConfigFile: true,
+				cwd,
+				applySuppressions: true,
+				fix: true,
+			});
+			const results = await eslint.lintText(code, {
+				filePath: path.join(cwd, "suppressed.js"),
+			});
+
+			assert.strictEqual(results[0].output, code.replace("!!foo", "foo"));
+			assert.deepStrictEqual(results[0].messages, []);
+			assert.deepStrictEqual(
+				results[0].suppressedMessages.map(message => message.ruleId),
+				["no-var"],
+			);
+		});
+
+		it("should apply fixes for suppressed rules when 'applySuppressions' is true but 'filePath' is omitted", async () => {
+			const cwd = getFixturePath("suppressions-autofix");
+			const code = fs.readFileSync(
+				path.join(cwd, "suppressed.js"),
+				"utf8",
+			);
+			const loadSpy = sinon.spy(SuppressionsService.prototype, "load");
+
+			eslint = new ESLint({
+				overrideConfigFile: true,
+				cwd,
+				applySuppressions: true,
+				fix: true,
+			});
+			const results = await eslint.lintText(code);
+
+			assert.strictEqual(loadSpy.callCount, 0);
+			assert.strictEqual(
+				results[0].output,
+				code.replace("!!foo", "foo").replace("var foo", "let foo"),
+			);
+			assert.deepStrictEqual(results[0].messages, []);
+			assert.deepStrictEqual(results[0].suppressedMessages, []);
+		});
+
+		it("should apply fixes for suppressed rules when 'applySuppressions' is false and 'filePath' is provided", async () => {
+			const cwd = getFixturePath("suppressions-autofix");
+			const code = fs.readFileSync(
+				path.join(cwd, "suppressed.js"),
+				"utf8",
+			);
+
+			eslint = new ESLint({
+				overrideConfigFile: true,
+				cwd,
+				fix: true,
+			});
+			const results = await eslint.lintText(code, {
+				filePath: path.join(cwd, "suppressed.js"),
+			});
+
+			assert.strictEqual(
+				results[0].output,
+				code.replace("!!foo", "foo").replace("var foo", "let foo"),
+			);
+			assert.deepStrictEqual(results[0].messages, []);
+			assert.deepStrictEqual(results[0].suppressedMessages, []);
+		});
+
+		it("should reuse the suppressions loaded by the first call in subsequent calls", async () => {
+			const cwd = getFixturePath("suppressions-autofix");
+			const filePath = path.join(cwd, "suppressed.js");
+			const suppressionsLocation = path.join(
+				cwd,
+				"eslint-suppressions-copy.json",
+			);
+			const code = fs.readFileSync(filePath, "utf8");
+
+			shell.cp(
+				path.join(cwd, "eslint-suppressions.json"),
+				suppressionsLocation,
+			);
+			eslint = new ESLint({
+				overrideConfigFile: true,
+				cwd,
+				applySuppressions: true,
+				suppressionsLocation,
+				fix: true,
+			});
+			await eslint.lintText(code, { filePath });
+			fs.unlinkSync(suppressionsLocation);
+			const results = await eslint.lintText(code, { filePath });
+
+			assert.strictEqual(results[0].output, code.replace("!!foo", "foo"));
+			assert.deepStrictEqual(results[0].messages, []);
+			assert.deepStrictEqual(
+				results[0].suppressedMessages.map(message => message.ruleId),
+				["no-var"],
+			);
+		});
+
+		it("should load the suppressions file once for concurrent calls", async () => {
+			const cwd = getFixturePath("suppressions-autofix");
+			const filePath = path.join(cwd, "suppressed.js");
+			const code = fs.readFileSync(filePath, "utf8");
+			const readFileSpy = sinon.spy(fsp, "readFile");
+
+			eslint = new ESLint({
+				overrideConfigFile: true,
+				cwd,
+				applySuppressions: true,
+				fix: true,
+			});
+			const results = await Promise.all([
+				eslint.lintText(code, { filePath }),
+				eslint.lintText(code, { filePath }),
+			]);
+
+			assert.strictEqual(
+				readFileSpy.withArgs(path.join(cwd, "eslint-suppressions.json"))
+					.callCount,
+				1,
+			);
+
+			for (const [result] of results) {
+				assert.strictEqual(result.output, code.replace("!!foo", "foo"));
+				assert.deepStrictEqual(
+					result.suppressedMessages.map(message => message.ruleId),
+					["no-var"],
+				);
+			}
+		});
+
+		it("should load the suppressions file again in the next call after a failed load", async () => {
+			const cwd = getFixturePath("suppressions-autofix");
+			const filePath = path.join(cwd, "suppressed.js");
+			const suppressionsLocation = path.join(
+				cwd,
+				"eslint-suppressions-copy.json",
+			);
+			const code = fs.readFileSync(filePath, "utf8");
+
+			fs.writeFileSync(suppressionsLocation, "{");
+			eslint = new ESLint({
+				overrideConfigFile: true,
+				cwd,
+				applySuppressions: true,
+				suppressionsLocation,
+				fix: true,
+			});
+			await assert.rejects(eslint.lintText(code, { filePath }), {
+				message: `Failed to parse suppressions file at ${suppressionsLocation}`,
+			});
+			shell.cp(
+				path.join(cwd, "eslint-suppressions.json"),
+				suppressionsLocation,
+			);
+			const results = await eslint.lintText(code, { filePath });
+
+			fs.unlinkSync(suppressionsLocation);
+			assert.strictEqual(results[0].output, code.replace("!!foo", "foo"));
+			assert.deepStrictEqual(results[0].messages, []);
+			assert.deepStrictEqual(
+				results[0].suppressedMessages.map(message => message.ruleId),
+				["no-var"],
 			);
 		});
 	});
@@ -14968,6 +15145,231 @@ describe("ESLint", () => {
 			});
 		});
 
+		describe("when options that affect the lint results change", () => {
+			beforeEach(() => {
+				cacheFilePath = getFixturePath(".eslintcache");
+				doDelete(cacheFilePath);
+			});
+
+			/**
+			 * Gets the options for an ESLint instance that caches lint results.
+			 * @param {Object} rules The rules to enable.
+			 * @returns {ESLintOptions} The options for the ESLint instance.
+			 */
+			function getCacheOptions(rules) {
+				return {
+					concurrency,
+					cwd: path.join(fixtureDir, ".."),
+					overrideConfigFile: true,
+					cache: true,
+					cacheLocation: cacheFilePath,
+					overrideConfig: { rules },
+				};
+			}
+
+			/**
+			 * Creates an ESLint instance with a `ruleFilter` that only runs rules set to "error".
+			 * An options module is used because `ruleFilter` cannot be cloned to worker threads.
+			 * @param {ESLintOptions} options The other options for the ESLint instance.
+			 * @param {Object} [filterOptions] The options for the filter.
+			 * @param {boolean} [filterOptions.quiet=false] If `true`, the filter of the `--quiet` CLI option
+			 *   is used. Otherwise, an equivalent custom filter is used.
+			 * @returns {Promise<ESLint>} The ESLint instance.
+			 */
+			function createESLintWithErrorRuleFilter(
+				options,
+				{ quiet = false } = {},
+			) {
+				const ruleFilterURL = pathToFileURL(
+					require.resolve("../../../lib/shared/rule-filter"),
+				);
+				const optionsSrc = `
+					import { quietRuleFilter } from ${JSON.stringify(ruleFilterURL)};
+					export default {
+						...${JSON.stringify(options)},
+						ruleFilter: ${quiet ? "quietRuleFilter" : "({ severity }) => severity === 2"},
+					};
+					`;
+				const url = new URL(
+					`data:text/javascript,${encodeURIComponent(optionsSrc)}`,
+				);
+
+				return ESLint.fromOptionsModule(url);
+			}
+
+			/**
+			 * Lints a file twice and asserts that the second run reuses the cached result of the first run.
+			 * @param {() => ESLint | Promise<ESLint>} createESLint Creates the ESLint instance for each run.
+			 * @param {string} file The file to lint.
+			 * @param {Object} lintOptions The options that affect the lint results, as passed to `LintResultCache`.
+			 * @returns {Promise<LintResult>} The lint result of the second run.
+			 */
+			async function lintTwiceWithCacheHit(
+				createESLint,
+				file,
+				lintOptions,
+			) {
+				eslint = await createESLint();
+				await eslint.lintFiles([file]);
+
+				const lintResultCache = new LintResultCache(
+					cacheFilePath,
+					"metadata",
+					lintOptions,
+				);
+
+				assert(
+					isNonNullObject(
+						lintResultCache.getValidCachedLintResults(
+							file,
+							await eslint.calculateConfigForFile(file),
+						),
+					),
+					"lintResultCache should have returned cached lint results",
+				);
+
+				eslint = await createESLint();
+				const spy = sinon.spy(fs.promises, "readFile");
+				const [result] = await eslint.lintFiles([file]);
+
+				if (!concurrency) {
+					assert(
+						!spy.calledWith(file),
+						"ESLint should not have read the file because the cached result is valid",
+					);
+				}
+
+				return result;
+			}
+
+			it("should not reuse cached results when 'allowInlineConfig' changes", async () => {
+				const file = fs.realpathSync(
+					getFixturePath("disable-inline-config.js"),
+				);
+				const options = getCacheOptions({ "no-console": 2 });
+
+				eslint = new ESLint(options);
+				let [result] = await eslint.lintFiles([file]);
+
+				assert.strictEqual(result.errorCount, 0);
+
+				eslint = new ESLint({ ...options, allowInlineConfig: false });
+				[result] = await eslint.lintFiles([file]);
+
+				assert.strictEqual(
+					result.errorCount,
+					1,
+					"the cached result with inline config allowed should not have been used",
+				);
+				assert.strictEqual(result.messages[0].ruleId, "no-console");
+
+				eslint = new ESLint(options);
+				[result] = await eslint.lintFiles([file]);
+
+				assert.strictEqual(
+					result.errorCount,
+					0,
+					"the cached result with inline config disallowed should not have been used",
+				);
+			});
+
+			it("should not reuse cached results when the 'ruleFilter' of the '--quiet' CLI option is toggled", async () => {
+				const file = fs.realpathSync(
+					getFixturePath("cache/src", "fail-file.js"),
+				);
+				const options = getCacheOptions({
+					"no-console": 2,
+					"no-unused-vars": 1,
+				});
+
+				eslint = await createESLintWithErrorRuleFilter(options, {
+					quiet: true,
+				});
+				let [result] = await eslint.lintFiles([file]);
+
+				assert.strictEqual(result.errorCount, 1);
+				assert.strictEqual(result.warningCount, 0);
+
+				eslint = new ESLint(options);
+				[result] = await eslint.lintFiles([file]);
+
+				assert.strictEqual(result.errorCount, 1);
+				assert.strictEqual(
+					result.warningCount,
+					1,
+					"the cached result with the '--quiet' rule filter should not have been used",
+				);
+
+				eslint = await createESLintWithErrorRuleFilter(options, {
+					quiet: true,
+				});
+				[result] = await eslint.lintFiles([file]);
+
+				assert.strictEqual(result.errorCount, 1);
+				assert.strictEqual(
+					result.warningCount,
+					0,
+					"the cached result without the '--quiet' rule filter should not have been used",
+				);
+			});
+
+			it("should reuse cached results when a custom 'ruleFilter' is used", async () => {
+				const file = fs.realpathSync(
+					getFixturePath("cache/src", "fail-file.js"),
+				);
+				const options = getCacheOptions({
+					"no-console": 2,
+					"no-unused-vars": 1,
+				});
+				const result = await lintTwiceWithCacheHit(
+					() => createESLintWithErrorRuleFilter(options),
+					file,
+					{},
+				);
+
+				assert.strictEqual(result.errorCount, 1);
+				assert.strictEqual(result.warningCount, 0);
+			});
+
+			it("should reuse cached results when 'allowInlineConfig' is unchanged", async () => {
+				const file = fs.realpathSync(
+					getFixturePath("disable-inline-config.js"),
+				);
+				const options = {
+					...getCacheOptions({ "no-console": 2 }),
+					allowInlineConfig: false,
+				};
+				const result = await lintTwiceWithCacheHit(
+					() => new ESLint(options),
+					file,
+					{ allowInlineConfig: false },
+				);
+
+				assert.strictEqual(result.errorCount, 1);
+			});
+
+			it("should reuse cached results when the 'ruleFilter' of the '--quiet' CLI option is used", async () => {
+				const file = fs.realpathSync(
+					getFixturePath("cache/src", "fail-file.js"),
+				);
+				const options = getCacheOptions({
+					"no-console": 2,
+					"no-unused-vars": 1,
+				});
+				const result = await lintTwiceWithCacheHit(
+					() =>
+						createESLintWithErrorRuleFilter(options, {
+							quiet: true,
+						}),
+					file,
+					{ quiet: true },
+				);
+
+				assert.strictEqual(result.errorCount, 1);
+				assert.strictEqual(result.warningCount, 0);
+			});
+		});
+
 		it("should store all messages in cache even when some are suppressed", async () => {
 			const cwd = getFixturePath("suppressions");
 
@@ -15040,6 +15442,403 @@ describe("ESLint", () => {
 
 	describe("cache with multithreading", () => {
 		testCacheWithConcurrency(2);
+	});
+
+	/**
+	 * Tests autofix with suppressions, with or without multithreading.
+	 * @param {number|undefined} concurrency The `concurrency` option, or `undefined` to lint in the calling thread.
+	 * @returns {void}
+	 */
+	function testAutofixWithSuppressions(concurrency) {
+		/** @type {InstanceType<ESLint>} */
+		let eslint;
+		const filePaths = [
+			"suppressed.js",
+			"unsuppressed.js",
+			"nested/count-exceeded.js",
+		];
+		let cwd;
+		let sources;
+
+		/**
+		 * Returns the result for a fixture file.
+		 * @param {Object[]} results The lint results.
+		 * @param {string} filePath The path of the fixture file, relative to the fixture directory.
+		 * @returns {Object|undefined} The result for the fixture file.
+		 */
+		function getResult(results, filePath) {
+			const absolutePath = path.resolve(cwd, filePath);
+
+			return results.find(result => result.filePath === absolutePath);
+		}
+
+		/**
+		 * Returns the fully fixed source of a fixture file.
+		 * @param {string} filePath The path of the fixture file, relative to the fixture directory.
+		 * @returns {string} The fixed source.
+		 */
+		function getFullyFixedSource(filePath) {
+			return sources[filePath]
+				.replace("!!foo", "foo")
+				.replace("var foo", "let foo")
+				.replace("var bar", "let bar");
+		}
+
+		/**
+		 * Creates the URL of an options module with the specified options.
+		 * @param {string} optionsSrc The source code of the options object.
+		 * @returns {URL} The URL of the options module.
+		 */
+		function createOptionsURL(optionsSrc) {
+			return new URL(
+				`data:text/javascript,${encodeURIComponent(`export default ${optionsSrc};`)}`,
+			);
+		}
+
+		before(() => {
+			cwd = getFixturePath("suppressions-autofix");
+			sources = Object.fromEntries(
+				filePaths.map(filePath => [
+					filePath,
+					fs.readFileSync(path.resolve(cwd, filePath), "utf8"),
+				]),
+			);
+		});
+
+		beforeEach(() => {
+			if (concurrency) {
+				sinon
+					.stub(
+						require("../../../lib/eslint/eslint"),
+						"calculateWorkerCount",
+					)
+					.callsFake(() => concurrency);
+
+				sinon.stub(
+					WarningService.prototype,
+					"emitPoorConcurrencyWarning",
+				);
+			}
+		});
+
+		it("should not apply fixes for rules that are suppressed for the file", async () => {
+			eslint = new ESLint({
+				concurrency,
+				cwd,
+				overrideConfigFile: true,
+				applySuppressions: true,
+				fix: true,
+			});
+			const results = await eslint.lintFiles(filePaths);
+
+			assert.strictEqual(results.length, 3);
+
+			const resultA = getResult(results, "suppressed.js");
+
+			assert.strictEqual(
+				resultA.output,
+				sources["suppressed.js"].replace("!!foo", "foo"),
+			);
+			assert.deepStrictEqual(resultA.messages, []);
+			assert.deepStrictEqual(
+				resultA.suppressedMessages.map(message => message.ruleId),
+				["no-var"],
+			);
+
+			const resultB = getResult(results, "unsuppressed.js");
+
+			assert.strictEqual(
+				resultB.output,
+				getFullyFixedSource("unsuppressed.js"),
+			);
+			assert.deepStrictEqual(resultB.messages, []);
+			assert.deepStrictEqual(resultB.suppressedMessages, []);
+
+			const resultC = getResult(results, "nested/count-exceeded.js");
+
+			assert.strictEqual(
+				resultC.output,
+				sources["nested/count-exceeded.js"].replace("!!foo", "foo"),
+			);
+			assert.deepStrictEqual(
+				resultC.messages.map(message => message.ruleId),
+				["no-var", "no-var"],
+			);
+			assert.deepStrictEqual(resultC.suppressedMessages, []);
+		});
+
+		it("should apply fixes for suppressed rules when 'applySuppressions' is false", async () => {
+			eslint = new ESLint({
+				concurrency,
+				cwd,
+				overrideConfigFile: true,
+				fix: true,
+			});
+			const results = await eslint.lintFiles(filePaths);
+
+			assert.strictEqual(results.length, 3);
+
+			for (const filePath of filePaths) {
+				const result = getResult(results, filePath);
+
+				assert.strictEqual(
+					result.output,
+					getFullyFixedSource(filePath),
+					`${filePath} should be fully fixed`,
+				);
+				assert.deepStrictEqual(result.messages, []);
+				assert.deepStrictEqual(result.suppressedMessages, []);
+			}
+		});
+
+		it("should keep filtering fixes by 'fixTypes' when suppressions are applied", async () => {
+			eslint = new ESLint({
+				concurrency,
+				cwd,
+				overrideConfigFile: true,
+				applySuppressions: true,
+				fix: true,
+				fixTypes: ["layout"],
+			});
+			const results = await eslint.lintFiles([
+				"suppressed.js",
+				"unsuppressed.js",
+			]);
+
+			assert.strictEqual(results.length, 2);
+
+			const resultA = getResult(results, "suppressed.js");
+
+			assert.strictEqual(resultA.output, void 0);
+			assert.deepStrictEqual(
+				resultA.messages.map(message => message.ruleId),
+				["no-extra-boolean-cast"],
+			);
+			assert.deepStrictEqual(
+				resultA.suppressedMessages.map(message => message.ruleId),
+				["no-var"],
+			);
+
+			const resultB = getResult(results, "unsuppressed.js");
+
+			assert.strictEqual(resultB.output, void 0);
+			assert.deepStrictEqual(
+				resultB.messages.map(message => message.ruleId),
+				["no-var", "no-extra-boolean-cast"],
+			);
+			assert.deepStrictEqual(resultB.suppressedMessages, []);
+		});
+
+		it("should skip fixes for suppressed rules whose type is included in 'fixTypes'", async () => {
+			eslint = new ESLint({
+				concurrency,
+				cwd,
+				overrideConfigFile: true,
+				applySuppressions: true,
+				fix: true,
+				fixTypes: ["suggestion"],
+			});
+			const results = await eslint.lintFiles([
+				"suppressed.js",
+				"unsuppressed.js",
+			]);
+
+			assert.strictEqual(results.length, 2);
+
+			const resultA = getResult(results, "suppressed.js");
+
+			assert.strictEqual(
+				resultA.output,
+				sources["suppressed.js"].replace("!!foo", "foo"),
+			);
+			assert.deepStrictEqual(resultA.messages, []);
+			assert.deepStrictEqual(
+				resultA.suppressedMessages.map(message => message.ruleId),
+				["no-var"],
+			);
+
+			const resultB = getResult(results, "unsuppressed.js");
+
+			assert.strictEqual(
+				resultB.output,
+				getFullyFixedSource("unsuppressed.js"),
+			);
+			assert.deepStrictEqual(resultB.messages, []);
+			assert.deepStrictEqual(resultB.suppressedMessages, []);
+		});
+
+		it("should skip fixes for suppressed rules in addition to applying a 'fix' predicate", async () => {
+			const optionsURL = createOptionsURL(`{
+				concurrency: ${JSON.stringify(concurrency ?? "off")},
+				cwd: ${JSON.stringify(cwd)},
+				overrideConfigFile: true,
+				applySuppressions: true,
+				fix: message => message.ruleId !== "no-extra-boolean-cast",
+			}`);
+
+			eslint = await ESLint.fromOptionsModule(optionsURL);
+			const results = await eslint.lintFiles([
+				"suppressed.js",
+				"unsuppressed.js",
+			]);
+
+			assert.strictEqual(results.length, 2);
+
+			const resultA = getResult(results, "suppressed.js");
+
+			assert.strictEqual(resultA.output, void 0);
+			assert.deepStrictEqual(
+				resultA.messages.map(message => message.ruleId),
+				["no-extra-boolean-cast"],
+			);
+			assert.deepStrictEqual(
+				resultA.suppressedMessages.map(message => message.ruleId),
+				["no-var"],
+			);
+
+			const resultB = getResult(results, "unsuppressed.js");
+
+			assert.strictEqual(
+				resultB.output,
+				sources["unsuppressed.js"].replace("var foo", "let foo"),
+			);
+			assert.deepStrictEqual(
+				resultB.messages.map(message => message.ruleId),
+				["no-extra-boolean-cast"],
+			);
+			assert.deepStrictEqual(resultB.suppressedMessages, []);
+		});
+
+		it("should skip fixes for rules in the suppressions snapshot passed to the constructor without suppressing the reported problems", async () => {
+			eslint = new ESLint({
+				concurrency,
+				cwd,
+				overrideConfigFile: true,
+				fix: true,
+				[suppressionsSnapshot]: {
+					"unsuppressed.js": {
+						"no-extra-boolean-cast": { count: 1 },
+					},
+				},
+			});
+			const results = await eslint.lintFiles(filePaths);
+
+			assert.strictEqual(results.length, 3);
+
+			for (const filePath of [
+				"suppressed.js",
+				"nested/count-exceeded.js",
+			]) {
+				const result = getResult(results, filePath);
+
+				assert.strictEqual(
+					result.output,
+					getFullyFixedSource(filePath),
+					`${filePath} should be fully fixed`,
+				);
+				assert.deepStrictEqual(result.messages, []);
+				assert.deepStrictEqual(result.suppressedMessages, []);
+			}
+
+			const resultB = getResult(results, "unsuppressed.js");
+
+			assert.strictEqual(
+				resultB.output,
+				sources["unsuppressed.js"].replace("var foo", "let foo"),
+			);
+			assert.deepStrictEqual(
+				resultB.messages.map(message => message.ruleId),
+				["no-extra-boolean-cast"],
+			);
+			assert.deepStrictEqual(resultB.suppressedMessages, []);
+		});
+
+		it("should skip fixes for rules in the suppressions snapshot passed to 'fromOptionsModule()'", async () => {
+			const optionsURL = createOptionsURL(`{
+				concurrency: ${JSON.stringify(concurrency ?? "off")},
+				cwd: ${JSON.stringify(cwd)},
+				overrideConfigFile: true,
+				fix: true,
+			}`);
+
+			eslint = await ESLint.fromOptionsModule(optionsURL, {
+				[suppressionsSnapshot]: {
+					"unsuppressed.js": { "no-var": { count: 1 } },
+				},
+			});
+			const results = await eslint.lintFiles(filePaths);
+
+			assert.strictEqual(results.length, 3);
+
+			for (const filePath of [
+				"suppressed.js",
+				"nested/count-exceeded.js",
+			]) {
+				const result = getResult(results, filePath);
+
+				assert.strictEqual(
+					result.output,
+					getFullyFixedSource(filePath),
+					`${filePath} should be fully fixed`,
+				);
+				assert.deepStrictEqual(result.messages, []);
+				assert.deepStrictEqual(result.suppressedMessages, []);
+			}
+
+			const resultB = getResult(results, "unsuppressed.js");
+
+			assert.strictEqual(
+				resultB.output,
+				sources["unsuppressed.js"].replace("!!foo", "foo"),
+			);
+			assert.deepStrictEqual(
+				resultB.messages.map(message => message.ruleId),
+				["no-var"],
+			);
+			assert.deepStrictEqual(resultB.suppressedMessages, []);
+		});
+
+		it("should reuse the suppressions loaded by the first call in subsequent calls", async () => {
+			const suppressionsLocation = path.join(
+				cwd,
+				"eslint-suppressions-copy.json",
+			);
+
+			shell.cp(
+				path.join(cwd, "eslint-suppressions.json"),
+				suppressionsLocation,
+			);
+			eslint = new ESLint({
+				concurrency,
+				cwd,
+				overrideConfigFile: true,
+				applySuppressions: true,
+				suppressionsLocation,
+				fix: true,
+			});
+			await eslint.lintFiles(["suppressed.js"]);
+			fs.unlinkSync(suppressionsLocation);
+			const results = await eslint.lintFiles(["suppressed.js"]);
+
+			assert.strictEqual(results.length, 1);
+			assert.strictEqual(
+				results[0].output,
+				sources["suppressed.js"].replace("!!foo", "foo"),
+			);
+			assert.deepStrictEqual(results[0].messages, []);
+			assert.deepStrictEqual(
+				results[0].suppressedMessages.map(message => message.ruleId),
+				["no-var"],
+			);
+		});
+	}
+
+	describe("autofix with suppressions", () => {
+		testAutofixWithSuppressions(void 0);
+	});
+
+	describe("autofix with suppressions with multithreading", () => {
+		testAutofixWithSuppressions(2);
 	});
 
 	describe("config lookup from file", () => {

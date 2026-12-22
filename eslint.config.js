@@ -34,7 +34,7 @@ const INTERNAL_PATHS = {
 	LINTER_PATTERN: "lib/linter/**/*",
 	RULE_TESTER_PATTERN: "lib/rule-tester/**/*",
 	RULES_PATTERN: "lib/rules/**/*",
-	SOURCE_CODE_PATTERN: "lib/source-code/**/*",
+	SOURCE_CODE_PATTERN: "lib/languages/js/source-code/**/*",
 };
 
 // same paths but with `.js` at the end
@@ -316,7 +316,9 @@ module.exports = defineConfig([
 					resolveAbsolutePath("lib/cli-engine/index.js"),
 					resolveAbsolutePath("lib/linter/index.js"),
 					resolveAbsolutePath("lib/rule-tester/index.js"),
-					resolveAbsolutePath("lib/source-code/index.js"),
+					resolveAbsolutePath(
+						"lib/languages/js/source-code/index.js",
+					),
 				],
 			],
 		},
@@ -332,7 +334,9 @@ module.exports = defineConfig([
 					resolveAbsolutePath("lib/cli-engine/index.js"),
 					resolveAbsolutePath("lib/linter/index.js"),
 					resolveAbsolutePath("lib/rule-tester/index.js"),
-					resolveAbsolutePath("lib/source-code/index.js"),
+					resolveAbsolutePath(
+						"lib/languages/js/source-code/index.js",
+					),
 				],
 			],
 		},

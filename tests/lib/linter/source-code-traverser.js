@@ -159,6 +159,47 @@ describe("SourceCodeTraverser", () => {
 			);
 		});
 
+		it("should match custom nodeTypeKey case-insensitively and skip non-string node types", () => {
+			const matched = [];
+			const customTraverser = new SourceCodeTraverser({
+				...MOCK_LANGUAGE,
+				nodeTypeKey: "customType",
+				matchesSelectorClass: (name, node) =>
+					name === "FUNCTION" && node.customType === "Function",
+			});
+			const customVisitor = new SourceCodeVisitor();
+
+			for (const selector of ["foo", "FOO:exit", ":FUNCTION", "*"]) {
+				customVisitor.add(selector, node =>
+					matched.push([selector, node]),
+				);
+			}
+
+			const fooNode = { customType: "Foo" };
+			const fnNode = { customType: "Function" };
+			const nullNode = { customType: null };
+			const rootNode = {
+				type: "Root",
+				a: fooNode,
+				b: fnNode,
+				c: nullNode,
+			};
+
+			customTraverser.traverseSync(
+				createMockSourceCode(rootNode),
+				customVisitor,
+			);
+			assert.deepStrictEqual(matched, [
+				["*", rootNode],
+				["*", fooNode],
+				["foo", fooNode],
+				["FOO:exit", fooNode],
+				["*", fnNode],
+				[":FUNCTION", fnNode],
+				["*", nullNode],
+			]);
+		});
+
 		it("should generate events for nested AST nodes", () => {
 			const dummyNode = {
 				type: "Foo",
@@ -768,6 +809,18 @@ describe("SourceCodeTraverser", () => {
 				ast.body[0].declarations[0].id.properties[0].key,
 			],
 		]);
+
+		assertEmissions(
+			"if (a) {} if (b) {} function f() {}",
+			["ifstatement", "IFSTATEMENT:exit", "functiondeclaration:function"],
+			ast => [
+				["ifstatement", ast.body[0]],
+				["IFSTATEMENT:exit", ast.body[0]],
+				["ifstatement", ast.body[1]],
+				["IFSTATEMENT:exit", ast.body[1]],
+				["functiondeclaration:function", ast.body[2]],
+			],
+		);
 	});
 
 	describe("traversing the entire non-standard AST", () => {

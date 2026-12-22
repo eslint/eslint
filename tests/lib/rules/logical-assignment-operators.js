@@ -1338,6 +1338,76 @@ ruleTester.run("logical-assignment-operators", rule, {
 				},
 			],
 		},
+		{
+			code: "const c = a || (a = 0) || b",
+			output: "const c = (a ||= 0) || b",
+			errors: [
+				{
+					messageId: "logical",
+					data: { operator: "||=" },
+					line: 1,
+					column: 11,
+					endLine: 1,
+					endColumn: 23,
+				},
+			],
+		},
+		{
+			code: "fn()\na || (a = 0) || b",
+			output: "fn()\n;(a ||= 0) || b",
+			errors: [
+				{
+					messageId: "logical",
+					data: { operator: "||=" },
+					line: 2,
+					column: 1,
+					endLine: 2,
+					endColumn: 13,
+				},
+			],
+		},
+		{
+			code: "fn()\na || ((a) = b)",
+			output: "fn()\n;(a) ||= b",
+			errors: [
+				{
+					messageId: "logical",
+					data: { operator: "||=" },
+					line: 2,
+					column: 1,
+					endLine: 2,
+					endColumn: 15,
+				},
+			],
+		},
+		{
+			code: "fn();\na || (a = 0) || b",
+			output: "fn();\n(a ||= 0) || b",
+			errors: [
+				{
+					messageId: "logical",
+					data: { operator: "||=" },
+					line: 2,
+					column: 1,
+					endLine: 2,
+					endColumn: 13,
+				},
+			],
+		},
+		{
+			code: "fn()\na || (a = b)",
+			output: "fn()\na ||= b",
+			errors: [
+				{
+					messageId: "logical",
+					data: { operator: "||=" },
+					line: 2,
+					column: 1,
+					endLine: 2,
+					endColumn: 13,
+				},
+			],
+		},
 
 		// If
 		{
