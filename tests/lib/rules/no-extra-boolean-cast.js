@@ -6802,6 +6802,18 @@ function * generator() {
 			errors: [{ messageId: "unexpectedCall" }],
 		},
 		{
+			code: "!Boolean?.()in obj;",
+			output: "!false in obj;",
+			languageOptions: { ecmaVersion: 2020 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "!Boolean?.()instanceof Foo;",
+			output: "!false instanceof Foo;",
+			languageOptions: { ecmaVersion: 2020 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
 			code: "!!{ a: 1 } ? b : c;",
 			output: "({ a: 1 }) ? b : c;",
 			languageOptions: { ecmaVersion: 2015 },
