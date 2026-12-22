@@ -102,15 +102,12 @@ export namespace ESTree {
 
 	type Node = estree.Node & {};
 
+	// `estree.ProgramBody` is only available since `@types/estree` v1.0.10.
+	type ProgramBody = estree.Program["body"][number] & {};
+
 	interface Program extends estree.Program {
-		body: Array<Directive | Statement | ModuleDeclaration>;
+		body: ProgramBody[];
 	}
-
-	interface Directive extends estree.Directive {}
-
-	type Statement = estree.Statement & {};
-
-	type ModuleDeclaration = estree.ModuleDeclaration & {};
 
 	interface Comment extends estree.Comment {
 		loc?: SourceLocation | null | undefined;
