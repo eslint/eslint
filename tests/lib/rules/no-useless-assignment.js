@@ -14,6 +14,31 @@ const RuleTester = require("../../../lib/rule-tester/rule-tester");
 const { Reference } = require("eslint-scope");
 
 //------------------------------------------------------------------------------
+// Helpers
+//------------------------------------------------------------------------------
+
+/*
+ * Many consecutive branches that each assign the same variable. Looking up
+ * the assignments in each subsequent segment used to scan every assignment of
+ * the variable, which made the rule take tens of seconds on this code.
+ */
+const manyAssignments = Array.from(
+	{ length: 2000 },
+	(_, i) => `if (a${i}) { v = ${i}; }`,
+).join(" ");
+
+/*
+ * Many consecutive branches that each assign the same variable, each followed
+ * by a read. Every read that comes before an assignment used to be checked
+ * against all subsequent segments of that assignment, which made the rule take
+ * tens of seconds on this code.
+ */
+const manyAssignmentsAndReads = Array.from(
+	{ length: 1000 },
+	(_, i) => `if (a${i}) { v = ${i}; } use(v);`,
+).join(" ");
+
+//------------------------------------------------------------------------------
 // Tests
 //------------------------------------------------------------------------------
 
@@ -62,6 +87,9 @@ const ruleTester = new RuleTester({
 
 ruleTester.run("no-useless-assignment", rule, {
 	valid: [
+		`function foo() { let v = 0; ${manyAssignments} return v; }`,
+		`function foo() { let v = 0; ${manyAssignmentsAndReads} }`,
+
 		// Basic tests
 		`let v = 'used';
         console.log(v);
