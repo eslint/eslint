@@ -234,6 +234,43 @@ ruleTester.run("no-lonely-if", rule, {
 			errors,
 		},
 		{
+			// Not fixed; (foo) would be interpreted as a call of the function expression
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else while (y) z = function () {}\n" +
+				"}\n" +
+				"(foo)",
+			output: null,
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else while (y) {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else while (y) {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else label: for (;;) {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else label: for (;;) {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
 			code:
 				"if (a) {\n" +
 				"  foo()\n" +
