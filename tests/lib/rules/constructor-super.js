@@ -165,6 +165,10 @@ ruleTester.run("constructor-super", rule, {
 		"class A extends B { constructor() { try { return foo(); } finally { cleanup(); } } }",
 		"class A extends B { constructor() { try { return foo(); } catch (e) { super(); } finally { cleanup(); } } }",
 		"class A extends B { constructor() { while (a) { return super(); } super(); } }",
+		"class A extends B { constructor() { super(); do { foo(); } while (a); } }",
+		"class A extends B { constructor() { if (a) super(); else super(); do foo(); while (b); } }",
+		"class A extends B { constructor() { super(); if (a) { do foo(); while (b); } } }",
+		"class A extends B { constructor() { super(); do foo(); while (a || b); } }",
 
 		// Await expression
 		"async function foo() { class A extends (await B) { constructor() { super(); } } }",
@@ -507,6 +511,22 @@ ruleTester.run("constructor-super", rule, {
 			errors: [
 				{
 					messageId: "missingAll",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { if (a) super(); do foo(); while (b); } }",
+			errors: [
+				{
+					messageId: "missingSome",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { do { super(); do foo(); while (b); } while (a); } }",
+			errors: [
+				{
+					messageId: "duplicate",
 				},
 			],
 		},
