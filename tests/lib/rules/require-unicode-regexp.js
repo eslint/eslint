@@ -41,6 +41,8 @@ ruleTester.run("require-unicode-regexp", rule, {
 		"function f(patternAndFlags) { return new RegExp(...patternAndFlags) }",
 		"new RegExp(/foo/u)",
 		"const regex = /foo/giu; new RegExp(regex)",
+		"function f() { const r = /foo/gu; return new RegExp(r); }",
+		"const r = new RegExp('foo', 'gu'); new RegExp(r)",
 		{ code: "RegExp(/foo/v)", languageOptions: { ecmaVersion: 2024 } },
 		{
 			code: "new RegExp(/(?i:foo)/u)",
@@ -692,6 +694,31 @@ ruleTester.run("require-unicode-regexp", rule, {
 							output: "new RegExp(/foo/u, 'gu')",
 						},
 					],
+				},
+			],
+		},
+		{
+			code: "new RegExp(RegExp('foo', 'g'))",
+			errors: [
+				{
+					messageId: "requireUFlag",
+					column: 12,
+					suggestions: [
+						{
+							messageId: "addUFlag",
+							output: "new RegExp(RegExp('foo', 'gu'))",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "let r = /foo/gu; r = 'x'; new RegExp(r)",
+			errors: [
+				{
+					messageId: "requireUFlag",
+					column: 27,
+					suggestions: null,
 				},
 			],
 		},
