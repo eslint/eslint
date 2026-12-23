@@ -557,6 +557,128 @@ ruleTester.run("require-atomic-updates", rule, {
                 foo = 1;
             }
         `,
+
+		// every loop iteration creates a new binding
+		`
+            async function f(waves) {
+                for (const wave of waves) {
+                    for (const id of wave) {
+                        use(() => id);
+                        await run(id);
+                    }
+                }
+            }
+        `,
+		`
+            async function f(files) {
+                for (const file of files) {
+                    const meta = {};
+                    meta.name = file;
+                    use(() => meta);
+                    await save(meta);
+                }
+            }
+        `,
+		`
+            async function f(ids) {
+                for (const id of ids) {
+                    let count = 0;
+                    use(() => count++);
+                    count = id;
+                    await save(count);
+                }
+            }
+        `,
+		`
+            async function f(ids) {
+                for (const id of ids) {
+                    class Task {}
+                    Task.id = id;
+                    use(() => Task);
+                    await save(Task);
+                }
+            }
+        `,
+		`
+            async function f(ids) {
+                for (const id of ids) {
+                    try {
+                        await save(id);
+                    } catch (error) {
+                        error.id = id;
+                        use(() => error);
+                        await log(error);
+                    }
+                }
+            }
+        `,
+		`
+            async function f(ids) {
+                for (const id of ids) {
+                    task.id = id;
+                    use(() => task);
+                    await save(task);
+                    function task() {}
+                }
+            }
+        `,
+		`
+            async function f(stream) {
+                for await (const chunk of stream) {
+                    chunk.seen = true;
+                    use(() => chunk);
+                    read(chunk);
+                }
+            }
+        `,
+		{
+			code: `
+                async function f(ids) {
+                    for (const id of ids) {
+                        await using res = open(id);
+                        res.id = id;
+                        use(() => res);
+                        read(res);
+                    }
+                }
+            `,
+			languageOptions: { ecmaVersion: 2026 },
+		},
+		"function f(bar) { for (const foo of bar) { let baz; } }",
+		`
+            async function f(events) {
+                for (const event of events) {
+                    switch (event.type) {
+                        case "save":
+                            const record = {};
+                            record.id = event.id;
+                            use(() => record);
+                            await save(record);
+                            break;
+                    }
+                }
+            }
+        `,
+		`
+            async function f(ids) {
+                for (const id of ids) {
+                    const entry = {};
+                    use(() => entry);
+                    await prepare();
+                    entry.id = id;
+                    await save(entry);
+                }
+            }
+        `,
+		`
+            async function f(obj) {
+                for (const key in obj) {
+                    key.foo = 1;
+                    use(() => key);
+                    await bar(key);
+                }
+            }
+        `,
 	],
 
 	invalid: [
@@ -1377,6 +1499,86 @@ ruleTester.run("require-atomic-updates", rule, {
                 }
             `,
 			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                async function f(ids) {
+                    let foo = 0;
+                    use(() => foo);
+                    for (const id of ids) {
+                        foo = id;
+                        await save(foo);
+                    }
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                async function f(ids) {
+                    for (const id of ids) {
+                        var foo;
+                        use(() => foo);
+                        foo = id;
+                        await save(foo);
+                    }
+                }
+            `,
+			errors: [VARIABLE_ERROR],
+		},
+		{
+			code: `
+                async function f(ids) {
+                    var foo = 0;
+                    use(() => foo);
+                    save(foo);
+                    await delay();
+                    for (var foo of ids) {}
+                }
+            `,
+			errors: [
+				{
+					messageId: "nonAtomicObjectUpdate",
+					data: { value: "var foo", object: "foo" },
+				},
+			],
+		},
+		{
+			code: `
+                async function f(ids) {
+                    for (var foo of ids) {
+                        foo.bar = 1;
+                        use(() => foo);
+                        await save(foo);
+                    }
+                }
+            `,
+			errors: [STATIC_PROPERTY_ERROR],
+		},
+		{
+			code: `
+                async function f(foo, bar = foo.baz) {
+                    use(() => foo);
+                    await qux();
+                    foo.bar = 1;
+                }
+            `,
+			errors: [STATIC_PROPERTY_ERROR],
+		},
+		{
+			code: `
+                async function f(groups) {
+                    for (const group of groups) {
+                        const foo = {};
+                        use(() => foo);
+                        for (const item of group) {
+                            foo.bar = item;
+                            await save(foo);
+                        }
+                    }
+                }
+            `,
+			errors: [STATIC_PROPERTY_ERROR],
 		},
 	],
 });
