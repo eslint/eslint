@@ -14859,6 +14859,49 @@ describe("ESLint", () => {
 		});
 
 		describe("cacheStrategy", () => {
+			["metadata", "content"].forEach(cacheStrategy => {
+				it(`should not reuse stale results after autofixing a changed file in memory with the "${cacheStrategy}" strategy`, async () => {
+					const filePath = getFixturePath("dry-run.js");
+					cacheFilePath = getFixturePath(".eslintcache");
+					const options = {
+						concurrency,
+						cwd: fixtureDir,
+						cache: true,
+						cacheLocation: cacheFilePath,
+						cacheStrategy,
+						fix: true,
+						overrideConfigFile: true,
+						overrideConfig: {
+							rules: { "no-extra-semi": 2, "no-unused-vars": 2 },
+						},
+					};
+
+					try {
+						fs.writeFileSync(filePath, "export const a = 1;");
+						await new ESLint(options).lintFiles([filePath]);
+
+						fs.writeFileSync(filePath, "const unused = 1;;");
+						for (let i = 0; i < 2; i++) {
+							const [result] = await new ESLint(
+								options,
+							).lintFiles([filePath]);
+
+							assert.strictEqual(result.errorCount, 1);
+							assert.strictEqual(
+								result.messages[0].ruleId,
+								"no-unused-vars",
+							);
+							assert.strictEqual(
+								result.output,
+								"const unused = 1;",
+							);
+						}
+					} finally {
+						doDelete(filePath);
+					}
+				});
+			});
+
 			it("should detect changes using a file's modification time when set to 'metadata'", async () => {
 				cacheFilePath = getFixturePath(".eslintcache");
 				doDelete(cacheFilePath);
