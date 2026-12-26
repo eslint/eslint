@@ -646,6 +646,28 @@ ruleTester.run("require-atomic-updates", rule, {
 		},
 		"function f(bar) { for (const foo of bar) { let baz; } }",
 		`
+            async function f(ids) {
+                for (const id of ids) {
+                    for (let foo = {}; ; ) {
+                        foo.id = id;
+                        use(() => foo);
+                        await save(foo);
+                        break;
+                    }
+                }
+            }
+        `,
+		`
+            async function f(groups) {
+                for (const group of groups) {
+                    for (const { a, b: [c = 1] } of group) {
+                        use(() => a + c);
+                        await run(a, c);
+                    }
+                }
+            }
+        `,
+		`
             async function f(events) {
                 for (const event of events) {
                     switch (event.type) {
@@ -1579,6 +1601,40 @@ ruleTester.run("require-atomic-updates", rule, {
                 }
             `,
 			errors: [STATIC_PROPERTY_ERROR],
+		},
+		{
+			code: `
+                async function f(id) {
+                    for (let foo = {}; ; ) {
+                        foo.id = id;
+                        use(() => foo);
+                        await save(foo);
+                    }
+                }
+            `,
+			errors: [
+				{
+					messageId: "nonAtomicObjectUpdate",
+					data: { value: "foo.id", object: "foo" },
+				},
+			],
+		},
+		{
+			code: `
+                async function f(id) {
+                    for (let foo = {}; check(); step()) {
+                        foo.id = id;
+                        use(() => foo);
+                        await save(foo);
+                    }
+                }
+            `,
+			errors: [
+				{
+					messageId: "nonAtomicObjectUpdate",
+					data: { value: "foo.id", object: "foo" },
+				},
+			],
 		},
 	],
 });
