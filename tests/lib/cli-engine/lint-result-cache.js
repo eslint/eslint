@@ -519,7 +519,7 @@ describe("LintResultCache", () => {
 		});
 
 		describe("When lint result has output property", () => {
-			it("does not modify file entry", () => {
+			it("does not store the results in the file entry", () => {
 				lintResultsCache.setCachedLintResults(
 					filePath,
 					fakeConfig,
@@ -527,6 +527,37 @@ describe("LintResultCache", () => {
 				);
 
 				assert.notProperty(cacheEntry.meta, "data");
+			});
+
+			it("removes the previous results when the file has changed", () => {
+				cacheEntry.changed = true;
+				cacheEntry.meta.data = {
+					results: fakeErrorResults,
+					hashOfConfig,
+				};
+
+				lintResultsCache.setCachedLintResults(
+					filePath,
+					fakeConfig,
+					fakeErrorResultsAutofix,
+				);
+
+				assert.notProperty(cacheEntry.meta, "data");
+			});
+
+			it("keeps the previous results when the file has not changed", () => {
+				const data = { results: fakeErrorResults, hashOfConfig };
+
+				cacheEntry.changed = false;
+				cacheEntry.meta.data = data;
+
+				lintResultsCache.setCachedLintResults(
+					filePath,
+					fakeConfig,
+					fakeErrorResultsAutofix,
+				);
+
+				assert.strictEqual(cacheEntry.meta.data, data);
 			});
 		});
 
