@@ -264,6 +264,16 @@ describe("LintResultCache", () => {
 				assert.ok(getFileDescriptorStub.calledOnce);
 				assert.isNull(result);
 			});
+
+			it("should remove the previous results from the file entry", () => {
+				const result = lintResultsCache.getValidCachedLintResults(
+					filePath,
+					fakeConfig,
+				);
+
+				assert.isNull(result);
+				assert.notProperty(cacheEntry.meta, "data");
+			});
 		});
 
 		describe("When config hash is changed", () => {
@@ -279,6 +289,16 @@ describe("LintResultCache", () => {
 
 				assert.ok(getFileDescriptorStub.calledOnce);
 				assert.isNull(result);
+			});
+
+			it("should keep the previous results in the file entry", () => {
+				const result = lintResultsCache.getValidCachedLintResults(
+					filePath,
+					fakeConfig,
+				);
+
+				assert.isNull(result);
+				assert.property(cacheEntry.meta, "data");
 			});
 		});
 
@@ -519,7 +539,7 @@ describe("LintResultCache", () => {
 		});
 
 		describe("When lint result has output property", () => {
-			it("does not store the results in the file entry", () => {
+			it("does not modify file entry", () => {
 				lintResultsCache.setCachedLintResults(
 					filePath,
 					fakeConfig,
@@ -527,37 +547,6 @@ describe("LintResultCache", () => {
 				);
 
 				assert.notProperty(cacheEntry.meta, "data");
-			});
-
-			it("removes the previous results when the file has changed", () => {
-				cacheEntry.changed = true;
-				cacheEntry.meta.data = {
-					results: fakeErrorResults,
-					hashOfConfig,
-				};
-
-				lintResultsCache.setCachedLintResults(
-					filePath,
-					fakeConfig,
-					fakeErrorResultsAutofix,
-				);
-
-				assert.notProperty(cacheEntry.meta, "data");
-			});
-
-			it("keeps the previous results when the file has not changed", () => {
-				const data = { results: fakeErrorResults, hashOfConfig };
-
-				cacheEntry.changed = false;
-				cacheEntry.meta.data = data;
-
-				lintResultsCache.setCachedLintResults(
-					filePath,
-					fakeConfig,
-					fakeErrorResultsAutofix,
-				);
-
-				assert.strictEqual(cacheEntry.meta.data, data);
 			});
 		});
 
