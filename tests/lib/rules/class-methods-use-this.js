@@ -1390,4 +1390,16 @@ ruleTesterTypeScript.run("class-methods-use-this", rule, {
 			errors: [{ messageId: "missingThis" }],
 		},
 	],
+	fatal: [
+		{
+			name: "first option wrong type (number)",
+			options: [123],
+			error: { name: "SchemaValidationError" },
+		},
+		{
+			name: "invalid enum value for ignoreClassesWithImplements option",
+			options: [{ ignoreClassesWithImplements: "invalid" }],
+			error: { name: "SchemaValidationError" },
+		},
+	],
 });
