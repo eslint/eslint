@@ -361,6 +361,32 @@ ruleTester.run("require-await", rule, {
 		},
 		{
 			code: `class A {
+                a = 0
+                static async [b](){ return 0; }
+            }`,
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "missingAwait",
+					data: { name: "Static async method" },
+					line: 3,
+					column: 17,
+					endLine: 3,
+					endColumn: 33,
+					suggestions: [
+						{
+							output: `class A {
+                a = 0
+                static [b](){ return 0; }
+            }`,
+							messageId: "removeAsync",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: `class A {
                 a
                 async [b](){ return 0; }
             }`,
@@ -502,6 +528,83 @@ ruleTester.run("require-await", rule, {
 					suggestions: [
 						{
 							output: "function run() { using resource = getResource(); }",
+							messageId: "removeAsync",
+						},
+					],
+				},
+			],
+		},
+	],
+});
+
+const ruleTesterTypeScript = new RuleTester({
+	languageOptions: {
+		parser: require("@typescript-eslint/parser"),
+	},
+});
+
+ruleTesterTypeScript.run("require-await", rule, {
+	valid: [
+		"class A { private async foo() { await bar(); } }",
+		"class A extends B { override async foo() { await bar(); } }",
+		"async function foo<T>(a: T): Promise<T> { return await bar<T>(a); }",
+		"async function foo() { return (await bar()) as string; }",
+		`
+        async function foo(a: string): Promise<string>;
+        async function foo(a: number): Promise<number>;
+        async function foo(a: any) { return await bar(a); }
+        `,
+		`class A {
+            async foo(a: string): Promise<string>;
+            async foo(a: number): Promise<number>;
+            async foo(a: any) { return await bar(a); }
+        }`,
+	],
+	invalid: [
+		{
+			code: `class A {
+                a = 0
+                private async [b](){ return 0; }
+            }`,
+			errors: [
+				{
+					messageId: "missingAwait",
+					data: { name: "Async method" },
+					line: 3,
+					column: 17,
+					endLine: 3,
+					endColumn: 34,
+					suggestions: [
+						{
+							output: `class A {
+                a = 0
+                private [b](){ return 0; }
+            }`,
+							messageId: "removeAsync",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: `class A extends B {
+                a = 0
+                override async [b](){ return 0; }
+            }`,
+			errors: [
+				{
+					messageId: "missingAwait",
+					data: { name: "Async method" },
+					line: 3,
+					column: 17,
+					endLine: 3,
+					endColumn: 35,
+					suggestions: [
+						{
+							output: `class A extends B {
+                a = 0
+                override [b](){ return 0; }
+            }`,
 							messageId: "removeAsync",
 						},
 					],
