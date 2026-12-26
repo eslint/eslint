@@ -264,6 +264,16 @@ describe("LintResultCache", () => {
 				assert.ok(getFileDescriptorStub.calledOnce);
 				assert.isNull(result);
 			});
+
+			it("should remove the previous results from the file entry", () => {
+				const result = lintResultsCache.getValidCachedLintResults(
+					filePath,
+					fakeConfig,
+				);
+
+				assert.isNull(result);
+				assert.notProperty(cacheEntry.meta, "data");
+			});
 		});
 
 		describe("When config hash is changed", () => {
@@ -279,6 +289,16 @@ describe("LintResultCache", () => {
 
 				assert.ok(getFileDescriptorStub.calledOnce);
 				assert.isNull(result);
+			});
+
+			it("should keep the previous results in the file entry", () => {
+				const result = lintResultsCache.getValidCachedLintResults(
+					filePath,
+					fakeConfig,
+				);
+
+				assert.isNull(result);
+				assert.property(cacheEntry.meta, "data");
 			});
 		});
 
