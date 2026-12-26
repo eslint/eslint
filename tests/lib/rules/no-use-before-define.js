@@ -514,19 +514,19 @@ ruleTester.run("no-use-before-define", rule, {
 		 * `await`, and everything that follows it is evaluated in a later job.
 		 */
 		{
-			code: "(async () => { a; })(); let a;",
-			options: [{ variables: false }],
-			languageOptions: { ecmaVersion: 2022 },
-		},
-		{
 			code: "(async () => { await 0; a; })(); let a;",
 			options: [{ variables: false }],
 			languageOptions: { ecmaVersion: 2022 },
 		},
 		{
-			code: "await (async () => { a; })(); let a;",
+			code: "(async () => { if (foo) { await 0; } a; })(); let a;",
 			options: [{ variables: false }],
-			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "(async () => { for await (const item of items) {} a; })();",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
 		},
 
 		// `.call()`/`.apply()` are not syntactically IIFEs
@@ -543,9 +543,136 @@ ruleTester.run("no-use-before-define", rule, {
 			languageOptions: { ecmaVersion: 2022 },
 		},
 		{
-			// the async body is not evaluated during the initialization
-			code: "const a = (async () => { a; })();",
-			languageOptions: { ecmaVersion: 2022 },
+			code: "const a = foo(() => a);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = test((t) => { console.log(`foo: ${a}`); return t; });",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const foo = 'bar'; const a = (() => b)();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = (() => () => a)();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = array.map(x => a.length);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = (cb => cb())(() => a);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = [undefined].map((x = a) => x);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = [1].map(() => a).filter(Boolean);",
+			options: [{ ignoreSelfReferencesInCallbacks: true }],
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { foo() { return N; } bar() {} }.prototype.foo();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { foo() { return C; } bar() {} }.prototype.bar();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { static foo() {} bar() {} }.foo();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = new (class { foo() { return C; } bar() {} })().bar();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { foo() { return C; } bar() {} }.prototype['bar']();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { foo() { return C; } bar() {} }['prototype']['bar']();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class C { foo() { return C; } }.prototype.foo();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { *foo() { return C; } }.prototype.foo();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype.foo.bind();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const a = (async () => { await 0; a; })();",
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
+		},
+		{
+			code: "const a = (async () => { await 0; void a; })();",
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
+		},
+		{
+			code: "const a = (async () => { if (foo) { await 0; } a; })();",
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
+		},
+		{
+			code: "const a = (async () => { for await (const item of items) {} a; })();",
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
 		},
 	],
 	invalid: [
@@ -1880,7 +2007,314 @@ ruleTester.run("no-use-before-define", rule, {
 		// IIFEs in an initializer are evaluated during the initialization
 		{
 			code: "const a = (() => a)();",
+
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = foo(() => a);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = test((t) => { console.log(`foo: ${a}`); return t; });",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = test(arr, (t) => { console.log(`foo: ${a}`); return t; });",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = test(function (t) { console.log(`foo: ${a}`); return t; });",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = await (async () => a)();",
+			languageOptions: { ecmaVersion: 2023, sourceType: "module" },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = (async () => { a; })();",
 			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = (async () => { (async () => { await 0; })(); a; })();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = (async () => { a; if (foo) { await Promise.resolve(); } })();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = (async () => { if (foo) { a; await Promise.resolve(); } })();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = (async () => { a; for await (const item of items) {} })();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = (cb => cb())(() => a);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = array.map(x => a.length);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = [undefined].map((x = a) => x);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = [1].map(() => a).filter(Boolean);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype.foo();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } bar() {} }.prototype.foo();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return 'foo'; } bar() { return C; } }.prototype.bar();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { static foo() { return C; } }.foo();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = new (class { foo() { return C; } })().foo();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype['foo']();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } }['prototype']['foo']();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype.foo.call();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype.foo.apply();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { foo() { return C; } }.prototype.foo.bind()();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "(async () => { a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "(async () => { (async () => { await 0; })(); a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "await (async () => { a; })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "(async () => { a; if (foo) { await Promise.resolve(); } })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "(async () => { if (foo) { a; await Promise.resolve(); } })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "(async () => { a; for await (const item of items) {} })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
 			errors: [
 				{
 					messageId: "usedBeforeDefined",
