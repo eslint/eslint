@@ -1127,5 +1127,161 @@ ruleTester.run("prefer-const", rule, {
 				},
 			],
 		},
+
+		// https://github.com/eslint/eslint/issues/21687
+		{
+			code: "let {a: {b, c}} = obj, d = 1; d = 2; foo(b, c, d);",
+			output: null,
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let {a: {b, c}} = obj, d = 1; d = 2; foo(b, c, d);",
+			output: null,
+			options: [{ destructuring: "all" }],
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let [[b, c]] = arr, d = 1; d = 2; foo(b, c, d);",
+			output: null,
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let {a: [b, {c}]} = obj, d = 1; d = 2; foo(b, c, d);",
+			output: null,
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let {a: {b, ...c}} = obj, d = 1; d = 2; foo(b, c, d);",
+			output: null,
+			languageOptions: { ecmaVersion: 2018 },
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let d = 1, {a: {b, c}} = obj; d = 2; foo(b, c, d);",
+			output: null,
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let {a: {b, c}} = obj, d = 1; foo(b, c, d);",
+			output: "const {a: {b, c}} = obj, d = 1; foo(b, c, d);",
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "d" },
+				},
+			],
+		},
+		{
+			code: "let [[b, c]] = arr, d = 1; foo(b, c, d);",
+			output: "const [[b, c]] = arr, d = 1; foo(b, c, d);",
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "d" },
+				},
+			],
+		},
+		{
+			code: "let {a, b} = obj, c = 1; foo(a, b, c);",
+			output: "const {a, b} = obj, c = 1; foo(a, b, c);",
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "a" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "c" },
+				},
+			],
+		},
+		{
+			code: "let [, a] = arr, b = 1; foo(a, b);",
+			output: "const [, a] = arr, b = 1; foo(a, b);",
+			errors: [
+				{
+					messageId: "useConst",
+					data: { name: "a" },
+				},
+				{
+					messageId: "useConst",
+					data: { name: "b" },
+				},
+			],
+		},
 	],
 });
