@@ -1963,6 +1963,36 @@ describe("cli", () => {
 				assert.isTrue(log.error.calledOnce);
 				assert.strictEqual(exitCode, 2);
 			});
+
+			["auto", "1", "2"].forEach(concurrency => {
+				it(`should error out when --concurrency is ${concurrency}`, async () => {
+					const filePath = getFixturePath("xxx.js");
+
+					const exitCode = await cli.execute(
+						`--concurrency ${concurrency} --print-config ${filePath}`,
+					);
+
+					assert.isTrue(log.info.notCalled);
+					assert.isTrue(log.error.calledOnce);
+					assert.strictEqual(
+						log.error.firstCall.args[0],
+						"The --print-config option and the --concurrency option cannot be used together.",
+					);
+					assert.strictEqual(exitCode, 2);
+				});
+			});
+
+			it("should print out the configuration when --concurrency is off", async () => {
+				const filePath = getFixturePath("xxx.js");
+
+				const exitCode = await cli.execute(
+					`--concurrency off --print-config ${filePath}`,
+				);
+
+				assert.isTrue(log.info.calledOnce);
+				assert.isTrue(log.error.notCalled);
+				assert.strictEqual(exitCode, 0);
+			});
 		});
 
 		describe("when passing --report-unused-disable-directives", () => {
