@@ -192,7 +192,12 @@ const fontStyles = `
 
 		<script is:inline>
 			(function () {
-				var theme = window.localStorage.getItem("theme");
+				var theme = null;
+				try {
+					theme = window.localStorage.getItem("theme");
+				} catch (error) {
+					// storage isn't available, so use the system preference
+				}
 				if (theme && theme !== "system")
 					document.documentElement.setAttribute("data-theme", theme);
 				else if (
