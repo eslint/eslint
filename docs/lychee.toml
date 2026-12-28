@@ -26,6 +26,7 @@ exclude = [
     '/play(/|$)',
     '/team(/|$)',
     '/donate(/|$)',
+    '/dist/languages/$',
     '/version-support/',
     '/docs/latest',
     '/docs/next',
