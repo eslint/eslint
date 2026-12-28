@@ -53,4 +53,4 @@ This rule has no options.
 
 ## When Not To Use It
 
-If your codebase exclusively uses strict mode (such as ES modules), deleting a variable is already a syntax error reported by the parser, so you can disable this rule. You can also disable it if you intentionally use `delete` on unqualified global identifiers in non-strict mode.
+If your codebase exclusively uses strict mode (such as ES modules), deleting a variable is already a syntax error reported by the parser, so you can disable this rule.
