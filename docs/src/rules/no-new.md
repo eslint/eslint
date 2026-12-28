@@ -20,7 +20,7 @@ In this case, the created object is thrown away because its reference isn't stor
 
 ## Rule Details
 
-This rule is aimed at maintaining consistency and convention by disallowing constructor calls using the `new` keyword that do not assign the resulting object to a variable.
+This rule disallows standalone `new` statements where the returned object is not assigned, returned, passed as an argument, or otherwise used in an expression.
 
 Examples of **incorrect** code for this rule:
 
@@ -30,6 +30,10 @@ Examples of **incorrect** code for this rule:
 /*eslint no-new: "error"*/
 
 new Thing();
+
+if (condition) {
+    new Person();
+}
 ```
 
 :::
@@ -44,6 +48,16 @@ Examples of **correct** code for this rule:
 const thing = new Thing();
 
 Foo();
+
+doSomething(new Thing());
+
+function createThing() {
+    return new Thing();
+}
+
+if (a === new Date()) {
+    // ...
+}
 ```
 
 :::
@@ -51,3 +65,7 @@ Foo();
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If you intentionally invoke constructors for their side effects without using the returned object, you can disable this rule.
