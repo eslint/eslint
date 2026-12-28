@@ -402,7 +402,7 @@ With this approach, both configuration systems recognize `"recommended"`. The ol
 
 ### Provide Types for Plugin Settings Configuration
 
-Some plugins require entries in the [`settings`](../use/configure/configuration-files#configuring-shared-settings) key of a config object. You can provide types for your plugin's settings by extending the `SettingsConfig` interface from the `@eslint/core` package with entries for each setting. The keys should be a unique string to avoid collisions with other plugins. The values can be any serializable value. For example:
+Some plugins require entries in the [`settings`](../use/configure/configuration-files#configure-shared-settings) key of a config object. You can provide types for your plugin's settings by extending the `SettingsConfig` interface from the `@eslint/core` package with entries for each setting. The keys should be a unique string to avoid collisions with other plugins. The values can be any serializable value. For example:
 
 ```ts
 declare module "@eslint/core" {
