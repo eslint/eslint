@@ -7,12 +7,11 @@ further_reading:
 
 
 
-If a `catch` clause in a `try` statement accidentally (or purposely) assigns another value to the exception parameter, it is impossible to refer to the error from that point on.
-Since there is no `arguments` object to offer alternative access to this data, assignment of the parameter is absolutely destructive.
+Reassigning a `catch` parameter can make it harder to diagnose an error. For example, if you replace the caught error with a string, you can no longer use that parameter to access the original stack trace.
 
 ## Rule Details
 
-This rule disallows reassigning exceptions in `catch` clauses.
+This rule disallows reassigning variables declared by a `catch` clause, including variables declared through destructuring. It allows assigning to properties of the caught object.
 
 Examples of **incorrect** code for this rule:
 
@@ -22,9 +21,15 @@ Examples of **incorrect** code for this rule:
 /*eslint no-ex-assign: "error"*/
 
 try {
-    // code
-} catch (e) {
-    e = 10;
+    readFile();
+} catch (error) {
+    error = new Error("Cannot read file");
+}
+
+try {
+    readFile();
+} catch ({ message }) {
+    message = "Cannot read file";
 }
 ```
 
@@ -38,9 +43,17 @@ Examples of **correct** code for this rule:
 /*eslint no-ex-assign: "error"*/
 
 try {
-    // code
-} catch (e) {
-    const foo = 10;
+    readFile();
+} catch (error) {
+    const message = `Cannot read file: ${error.message}`;
+    log(message);
+}
+
+try {
+    readFile();
+} catch (error) {
+    error.context = "Reading file";
+    throw error;
 }
 ```
 
@@ -49,3 +62,7 @@ try {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If you intentionally reassign `catch` parameters to normalize thrown values before handling them, you can disable this rule.
