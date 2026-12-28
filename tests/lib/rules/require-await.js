@@ -438,6 +438,32 @@ ruleTester.run("require-await", rule, {
 			],
 		},
 		{
+			code: `class A {
+                a = 0
+                static async in(){ return 0; }
+            }`,
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "missingAwait",
+					data: { name: "Static async method 'in'" },
+					line: 3,
+					column: 17,
+					endLine: 3,
+					endColumn: 32,
+					suggestions: [
+						{
+							output: `class A {
+                a = 0
+                static in(){ return 0; }
+            }`,
+							messageId: "removeAsync",
+						},
+					],
+				},
+			],
+		},
+		{
 			code: `const obj = {
                 foo,
                 async in(){ return 0; }
