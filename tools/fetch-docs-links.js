@@ -7,7 +7,7 @@
  *
  * To fetch info for just selected files (for use with lint-staged):
  *
- *      node tools/fetch-docs-links.js docs/src/use/index.md
+ *      node tools/fetch-docs-links.js docs/src/content/docs/use/index.md
  *
  * @author Nicholas C. Zakas
  */
@@ -43,7 +43,7 @@ const DATA_FILE_PATH = path.resolve(DATA_DIR, "further_reading_links.json");
 let filenames = process.argv.slice(2);
 
 if (filenames.length === 0) {
-	filenames = globSync("docs/src/rules/*.md", { cwd: BASE_DIR });
+	filenames = globSync("docs/src/content/docs/rules/*.md", { cwd: BASE_DIR });
 }
 
 filenames = filenames.map(filename => path.resolve(BASE_DIR, filename));

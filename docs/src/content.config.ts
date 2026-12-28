@@ -55,7 +55,7 @@ const docs = defineCollection({
 });
 
 const library = defineCollection({
-	loader: glob({ pattern: "*.mdx", base: "./src/library" }),
+	loader: glob({ pattern: "*.mdx", base: "./src/content/library" }),
 	schema: z.object({
 		title: z.string(),
 	}),

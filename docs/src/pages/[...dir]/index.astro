@@ -5,7 +5,7 @@
  * other documentation pages so that they are published as `index.html` files.
  */
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import DocLayout from "@/layouts/DocLayout.astro";
 
 export const getStaticPaths = (async () => {
@@ -24,12 +24,14 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { entry } = Astro.props;
 const { data } = entry;
+const { Content } = await render(entry);
 ---
 
 <DocLayout
 	title={data.title!}
 	pageUrl={data.url}
 	inputPath={data.inputPath}
-	content={entry.rendered?.html}
 	editLink={data.edit_link}
-/>
+>
+	<Content />
+</DocLayout>

@@ -8,7 +8,7 @@ navigation:
 ---
 
 :::img-container
-<img alt="dependency graph" src="../../assets/images/architecture/dependency.svg">
+![dependency graph](../../../../assets/images/architecture/dependency.svg)
 :::
 
 At a high level, there are a few key parts to ESLint:

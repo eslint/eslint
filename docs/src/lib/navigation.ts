@@ -30,7 +30,7 @@ export interface NavEntry {
 
 	/**
 	 * The URL of the page from the root of the site, such as
-	 * `/use/getting-started.html`.
+	 * `/use/getting-started`.
 	 */
 	url: string;
 

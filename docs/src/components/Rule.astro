@@ -4,7 +4,7 @@
  * and the categories it belongs to.
  */
 import RuleList, { type ReplacedByInfo } from "./RuleList.astro";
-import { url } from "@/lib/site";
+import { withBase } from "@/lib/site";
 
 interface Props {
 	name: string;
@@ -65,7 +65,7 @@ const hasReplacement = Boolean(replacedBy?.length);
 			</p>
 		) : (
 			<div class="rule__name_wrapper">
-				<a href={url(`/rules/${name}`)} class="rule__name">{name}</a>
+				<a href={withBase(`/rules/${name}`)} class="rule__name">{name}</a>
 				{categories?.frozen && (
 					<p class="frozen"> ❄️ <span class="visually-hidden">Frozen</span></p>
 				)}

@@ -46,25 +46,12 @@ export const site: any = loadYaml(sites[`../_data/sites/${SITE_NAME}.yml`]);
  * @param path A URL that starts at the root of the site, such as `/rules/`.
  * @returns The URL to link to, such as `/docs/latest/rules/`.
  */
-export function url(path: string): string {
+export function withBase(path: string): string {
 	if (!path.startsWith("/") || path.startsWith("//")) {
 		return path;
 	}
 
 	return PATH_PREFIX + path.slice(1);
-}
-
-/**
- * Removes the `.html` suffix from a URL. Pages are published as `.html`
- * files (except for index pages, whose URL ends with a slash), but the
- * server doesn't need the suffix to find them.
- * @param pageUrl The URL of a page.
- * @returns The URL without the suffix.
- */
-export function prettyURL(pageUrl: string): string {
-	return pageUrl.endsWith(".html")
-		? pageUrl.slice(0, -".html".length)
-		: pageUrl;
 }
 
 /**
@@ -89,8 +76,8 @@ export function fill(
  * @param text The text of the heading.
  * @returns The ID.
  */
-export function slugify(text: string | undefined): string {
-	return text ? GithubSlugger.slug(text) : "";
+export function slugify(text: string): string {
+	return GithubSlugger.slug(text);
 }
 
 /**
@@ -119,7 +106,13 @@ export function getLinkActiveState(
 		attributes["aria-current"] = "page";
 	}
 
-	if (itemUrl.length > 1 && pageUrl.indexOf(itemUrl) === 0) {
+	// `/component-library/rule` isn't a parent of `/component-library/rule-list`
+	const parentUrl = itemUrl.endsWith("/") ? itemUrl : `${itemUrl}/`;
+
+	if (
+		itemUrl === pageUrl ||
+		(itemUrl !== "/" && pageUrl.startsWith(parentUrl))
+	) {
 		attributes["data-current"] = "true";
 	}
 

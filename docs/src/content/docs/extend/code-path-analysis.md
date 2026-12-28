@@ -20,7 +20,7 @@ bar();
 ```
 
 :::img-container
-![Code Path Example](../assets/images/code-path-analysis/example-simple-if-branch.svg)
+![Code Path Example](../../../assets/images/code-path-analysis/example-simple-if-branch.svg)
 :::
 
 ::: tip
@@ -228,25 +228,25 @@ This has 4 code paths:
 1. The top-level code (`origin: "program"`):
 
     :::img-container
-    ![Simple Program Code Path 1](../assets/images/code-path-analysis/example-simpleprogram-codepath1.svg)
+    ![Simple Program Code Path 1](../../../assets/images/code-path-analysis/example-simpleprogram-codepath1.svg)
     :::
 
 1. The function `foo` (`origin: "function"`):
 
     :::img-container
-    ![Simple Program Code Path 2](../assets/images/code-path-analysis/example-simpleprogram-codepath2.svg)
+    ![Simple Program Code Path 2](../../../assets/images/code-path-analysis/example-simpleprogram-codepath2.svg)
     :::
 
 1. The arrow function callback defined inside `foo` (`origin: "function"`):
 
     :::img-container
-    ![Simple Program Code Path 3](../assets/images/code-path-analysis/example-simpleprogram-codepath3.svg)
+    ![Simple Program Code Path 3](../../../assets/images/code-path-analysis/example-simpleprogram-codepath3.svg)
     :::
 
 1. The function `bar` (`origin: "function"`):
 
     :::img-container
-    ![Simple Program Code Path 4](../assets/images/code-path-analysis/example-simpleprogram-codepath4.svg)
+    ![Simple Program Code Path 4](../../../assets/images/code-path-analysis/example-simpleprogram-codepath4.svg)
     :::
 
 Its code path events are called in the following order (indentation shows nesting between a start/end pair):
@@ -300,7 +300,7 @@ bar();
 ```
 
 :::img-container
-![Loop Event's Example](../assets/images/code-path-analysis/loop-event-example-while.svg)
+![Loop Event's Example](../../../assets/images/code-path-analysis/loop-event-example-while.svg)
 :::
 
 The sequence of events for this program looks like the following (indentation shows nesting between a start/end pair):
@@ -595,7 +595,7 @@ console.log("Hello world!");
 ```
 
 :::img-container
-![Hello World](../assets/images/code-path-analysis/example-hello-world.svg)
+![Hello World](../../../assets/images/code-path-analysis/example-hello-world.svg)
 :::
 
 ### `IfStatement`
@@ -609,7 +609,7 @@ if (a) {
 ```
 
 :::img-container
-![`IfStatement`](../assets/images/code-path-analysis/example-ifstatement.svg)
+![`IfStatement`](../../../assets/images/code-path-analysis/example-ifstatement.svg)
 :::
 
 ### `IfStatement` (chain)
@@ -625,7 +625,7 @@ if (a) {
 ```
 
 :::img-container
-![`IfStatement` (chain)](../assets/images/code-path-analysis/example-ifstatement-chain.svg)
+![`IfStatement` (chain)](../../../assets/images/code-path-analysis/example-ifstatement-chain.svg)
 :::
 
 ### `LogicalExpression`
@@ -637,7 +637,7 @@ const foo = a && b;
 ```
 
 :::img-container
-![`Logical Expression`](../assets/images/code-path-analysis/example-logicalexpression.svg)
+![`Logical Expression`](../../../assets/images/code-path-analysis/example-logicalexpression.svg)
 :::
 
 ### `SwitchStatement`
@@ -660,7 +660,7 @@ switch (a) {
 ```
 
 :::img-container
-![`SwitchStatement`](../assets/images/code-path-analysis/example-switchstatement.svg)
+![`SwitchStatement`](../../../assets/images/code-path-analysis/example-switchstatement.svg)
 :::
 
 ### `SwitchStatement` (has `default`)
@@ -687,7 +687,7 @@ switch (a) {
 ```
 
 :::img-container
-![`SwitchStatement` (has `default`)](../assets/images/code-path-analysis/example-switchstatement-has-default.svg)
+![`SwitchStatement` (has `default`)](../../../assets/images/code-path-analysis/example-switchstatement-has-default.svg)
 :::
 
 ### `TryStatement` (try-catch)
@@ -712,7 +712,7 @@ Code path analysis creates paths from the `try` block to the `catch` block at:
 - The end of the `try` block.
 
 :::img-container
-![`TryStatement` (try-catch)](../assets/images/code-path-analysis/example-trystatement-try-catch.svg)
+![`TryStatement` (try-catch)](../../../assets/images/code-path-analysis/example-trystatement-try-catch.svg)
 :::
 
 ### `TryStatement` (try-finally)
@@ -732,7 +732,7 @@ If there is no `catch` block, the `finally` block has two current segments: the 
 If you ran the "Find an unreachable node" example above on this code, `currentSegments.size` would be `2` while traversing the `finally` block.
 
 :::img-container
-![`TryStatement` (try-finally)](../assets/images/code-path-analysis/example-trystatement-try-finally.svg)
+![`TryStatement` (try-finally)](../../../assets/images/code-path-analysis/example-trystatement-try-finally.svg)
 :::
 
 ### `TryStatement` (try-catch-finally)
@@ -750,7 +750,7 @@ last();
 ```
 
 :::img-container
-![`TryStatement` (try-catch-finally)](../assets/images/code-path-analysis/example-trystatement-try-catch-finally.svg)
+![`TryStatement` (try-catch-finally)](../../../assets/images/code-path-analysis/example-trystatement-try-catch-finally.svg)
 :::
 
 ### `WhileStatement`
@@ -766,7 +766,7 @@ while (a) {
 ```
 
 :::img-container
-![`WhileStatement`](../assets/images/code-path-analysis/example-whilestatement.svg)
+![`WhileStatement`](../../../assets/images/code-path-analysis/example-whilestatement.svg)
 :::
 
 ### `DoWhileStatement`
@@ -779,7 +779,7 @@ do {
 ```
 
 :::img-container
-![`DoWhileStatement`](../assets/images/code-path-analysis/example-dowhilestatement.svg)
+![`DoWhileStatement`](../../../assets/images/code-path-analysis/example-dowhilestatement.svg)
 :::
 
 ### `ForStatement`
@@ -795,7 +795,7 @@ for (let i = 0; i < 10; ++i) {
 ```
 
 :::img-container
-![`ForStatement`](../assets/images/code-path-analysis/example-forstatement.svg)
+![`ForStatement`](../../../assets/images/code-path-analysis/example-forstatement.svg)
 :::
 
 ### `ForStatement` (infinite loop)
@@ -808,7 +808,7 @@ bar();
 ```
 
 :::img-container
-![`ForStatement` (infinite loop)](../assets/images/code-path-analysis/example-forstatement-infinite-loop.svg)
+![`ForStatement` (infinite loop)](../../../assets/images/code-path-analysis/example-forstatement-infinite-loop.svg)
 :::
 
 ### `ForInStatement`
@@ -820,7 +820,7 @@ for (let key in obj) {
 ```
 
 :::img-container
-![`ForInStatement`](../assets/images/code-path-analysis/example-forinstatement.svg)
+![`ForInStatement`](../../../assets/images/code-path-analysis/example-forinstatement.svg)
 :::
 
 ### When there is a function
@@ -841,13 +841,13 @@ This program is composed of two code paths:
 1. The global code path
 
     :::img-container
-    ![When there is a function — global code path](../assets/images/code-path-analysis/example-when-there-is-a-function-1.svg)
+    ![When there is a function — global code path](../../../assets/images/code-path-analysis/example-when-there-is-a-function-1.svg)
     :::
 
 1. The function `foo()`'s code path
 
     :::img-container
-    ![When there is a function — function code path](../assets/images/code-path-analysis/example-when-there-is-a-function-2.svg)
+    ![When there is a function — function code path](../../../assets/images/code-path-analysis/example-when-there-is-a-function-2.svg)
     :::
 
 Note that there is no link from the code path segment containing the call to `foo()` to the code path segment containing the implementation of `foo()`. This is because function calls are opaque for the purposes of code path analysis, even when it is unambiguous from the source code which function is being called.
@@ -871,5 +871,5 @@ In generator functions `yield` can create three code paths:
 - To the end of the function.
 
 :::img-container
-![`YieldExpression` in generator functions](../assets/images/code-path-analysis/example-yieldExpression-in-generator-functions.svg)
+![`YieldExpression` in generator functions](../../../assets/images/code-path-analysis/example-yieldExpression-in-generator-functions.svg)
 :::

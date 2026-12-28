@@ -5,14 +5,14 @@
  * `NavVersionSwitcher.astro` too.
  */
 import { getESLintVersions } from "@/lib/data";
-import { url } from "@/lib/site";
+import { withBase } from "@/lib/site";
 
 const eslintVersions = await getESLintVersions();
 ---
 
 <!-- only displayed on desktop; be sure to update nav-version-switcher.html too -->
 <div class="version-switcher">
-	<a href={url("/versions/")} class="switcher-fallback">Versions</a>
+	<a href={withBase("/versions")} class="switcher-fallback">Versions</a>
 
 	<div hidden role="region" class="switcher switcher--version" aria-labelledby="version-switcher-label" id="version-switcher">
 		<span id="version-switcher-label" hidden>Version Switcher</span>

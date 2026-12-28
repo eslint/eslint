@@ -75,6 +75,12 @@ const conversions = require("../_data/conversions.json");
  *      keyed by rule name.
  */
 
+/**
+ * @typedef {Object} RenderResult
+ * @property {string} html The HTML.
+ * @property {string[]} imagePaths The relative paths of the images in the page.
+ */
+
 //-----------------------------------------------------------------------------
 // Helpers: Syntax Highlighting
 //-----------------------------------------------------------------------------
@@ -168,6 +174,40 @@ function preWrapperPlugin(md) {
     </button>
 </div>
 `;
+	};
+}
+
+//-----------------------------------------------------------------------------
+// Helpers: Images
+//-----------------------------------------------------------------------------
+
+/**
+ * Lets Astro process the images that have relative paths. Astro replaces the
+ * `__ASTRO_IMAGE_` attribute with the attributes of the processed image when
+ * the page is rendered, as it does for its built-in Markdown support.
+ * @param {MarkdownIt} md markdown-it
+ * @returns {void}
+ */
+function imagePlugin(md) {
+	const defaultImageRenderer = md.renderer.rules.image;
+
+	md.renderer.rules.image = (tokens, index, options, env, self) => {
+		const token = tokens[index];
+		const src = token.attrGet("src");
+
+		if (!/^\.\.?\//u.test(src)) {
+			return defaultImageRenderer(tokens, index, options, env, self);
+		}
+
+		const attributes = {
+			...Object.fromEntries(token.attrs),
+			alt: self.renderInlineAsText(token.children, options, env),
+			index: env.imagePaths.length,
+		};
+
+		env.imagePaths.push(src);
+
+		return `<img __ASTRO_IMAGE_="${md.utils.escapeHtml(JSON.stringify(attributes))}">`;
 	};
 }
 
@@ -501,6 +541,7 @@ const md = markdownIt({
 			return generateAlertMarkup("important", tokens, idx);
 		},
 	})
+	.use(imagePlugin)
 	.use(lineNumberPlugin)
 	.use(preWrapperPlugin)
 	.use(generatedBlocksPlugin)
@@ -514,8 +555,11 @@ const md = markdownIt({
  * Renders the Markdown of a documentation page.
  * @param {string} text The Markdown text, without front matter.
  * @param {RenderEnvironment} env Details about the page.
- * @returns {string} The HTML.
+ * @returns {RenderResult} The rendered page.
  */
 export function renderMarkdown(text, env) {
-	return md.render(text, env);
+	const imagePaths = [];
+	const html = md.render(text, { ...env, imagePaths });
+
+	return { html, imagePaths };
 }

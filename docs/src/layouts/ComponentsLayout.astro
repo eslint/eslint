@@ -8,14 +8,14 @@ import CodeCopy from "../components/CodeCopy.astro";
 import DocsHeader from "../components/DocsHeader.astro";
 import Hero from "../components/Hero.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { getLinkActiveState, prettyURL, url } from "../lib/site";
+import { getLinkActiveState, withBase } from "../lib/site";
 
 interface Props {
 	title?: string;
 
 	/**
 	 * The URL of the page from the root of the site, such as
-	 * `/component-library/buttons.html`.
+	 * `/component-library/buttons`.
 	 */
 	pageUrl: string;
 }
@@ -25,7 +25,7 @@ const items = (await getCollection("library"))
 	.sort((a, b) => a.id.localeCompare(b.id))
 	.map(item => ({
 		title: item.data.title,
-		url: `/component-library/${item.id}.html`,
+		url: `/component-library/${item.id}`,
 	}));
 ---
 
@@ -67,7 +67,7 @@ const items = (await getCollection("library"))
 						items.map(item => (
 							<li class="index__item">
 								<a
-									href={prettyURL(url(item.url))}
+									href={withBase(item.url)}
 									{...getLinkActiveState(item.url, pageUrl)}
 								>
 									{item.title}

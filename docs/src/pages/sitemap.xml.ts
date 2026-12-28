@@ -6,13 +6,13 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { HAS_SITEMAP } from "@/lib/environment.mjs";
-import { prettyURL, site, url } from "@/lib/site";
+import { site, withBase } from "@/lib/site";
 
 // pages that aren't in a collection
 const OTHER_PAGES = [
 	"/rules/",
-	"/versions/",
-	"/languages/",
+	"/versions",
+	"/languages",
 	"/component-library/",
 ];
 
@@ -27,7 +27,7 @@ export const GET: APIRoute = async () => {
 			.filter(entry => entry.data.title)
 			.map(entry => entry.data.url),
 		...(await getCollection("library")).map(
-			entry => `/component-library/${entry.id}.html`,
+			entry => `/component-library/${entry.id}`,
 		),
 		...OTHER_PAGES,
 	].sort();
@@ -35,7 +35,7 @@ export const GET: APIRoute = async () => {
 		.map(
 			page => `
 	<url>
-		<loc>https://${site.hostname}${prettyURL(url(page))}</loc>
+		<loc>https://${site.hostname}${withBase(page)}</loc>
 		<lastmod>${lastmod}</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>`,

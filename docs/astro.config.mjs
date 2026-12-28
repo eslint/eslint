@@ -11,7 +11,6 @@ import fs from "node:fs";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import { load as loadYaml } from "js-yaml";
-import staticFiles from "./src/integrations/static-files.mjs";
 import { PATH_PREFIX, SITE_NAME } from "./src/lib/environment.mjs";
 
 //-----------------------------------------------------------------------------
@@ -51,7 +50,7 @@ export default defineConfig({
 		port: 2023,
 	},
 
-	integrations: [mdx(), staticFiles()],
+	integrations: [mdx()],
 
 	markdown: {
 		// the site ships its own Prism theme in syntax-highlighter.scss

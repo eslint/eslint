@@ -36,7 +36,7 @@
     "docs": {
       "entry": [
         "postcss.config.mjs",
-        "src/library/*.mdx",
+        "src/content/library/*.mdx",
 
         // added to a layout when a release line nears its end of life
         "src/components/DeprecationNotice.astro",

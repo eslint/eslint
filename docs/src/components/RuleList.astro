@@ -3,7 +3,7 @@
  * @fileoverview The rules that replace a deprecated or removed rule,
  * rendered as or-separated links.
  */
-import { url } from "@/lib/site";
+import { withBase } from "@/lib/site";
 
 /** A rule that replaces another one, as in `meta.deprecated.replacedBy`. */
 export interface ReplacedByInfo {
@@ -24,9 +24,9 @@ const { specifiers } = Astro.props;
 
 {specifiers.map((specifier, index) => (
 	<>
-		<a href={specifier.plugin ? specifier.rule.url : url(`/rules/${specifier.rule.name}`)} class="rule-list-item"><code>{specifier.rule.name}</code></a>
+		<a href={specifier.plugin ? specifier.rule.url : withBase(`/rules/${specifier.rule.name}`)} class="rule-list-item"><code>{specifier.rule.name}</code></a>
 		{specifier.plugin && (
-			<span> in <a href={specifier.plugin.url && url(specifier.plugin.url)}><code>{specifier.plugin.name}</code></a> </span>
+			<span> in <a href={specifier.plugin.url && withBase(specifier.plugin.url)}><code>{specifier.plugin.name}</code></a> </span>
 		)}
 		{index < specifiers.length - 1 && <> or <br /></>}
 	</>

@@ -22,7 +22,7 @@ Each core rule in ESLint has three files named with its identifier (for example,
 
 - in the `lib/rules` directory: a source file (for example, `no-alert.js`).
 - in the `tests/lib/rules` directory: a test file (for example, `no-alert.js`).
-- in the `docs/src/rules` directory: a Markdown documentation file (for example, `no-alert.md`).
+- in the `docs/src/content/docs/rules` directory: a Markdown documentation file (for example, `no-alert.md`).
 
 **Important:** If you submit a core rule to the ESLint repository, you **must** follow the conventions explained below.
 

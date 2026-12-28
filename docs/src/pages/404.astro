@@ -2,13 +2,15 @@
 /**
  * @fileoverview The page shown when a page can't be found.
  */
+import { Image } from "astro:assets";
+import image from "@/assets/images/404.png";
 import MainLayout from "@/layouts/MainLayout.astro";
-import { links, site, url } from "@/lib/site";
+import { links, site } from "@/lib/site";
 
 const text = site["404_page"];
 ---
 
-<MainLayout hook="404_page" pageUrl="/404.html">
+<MainLayout hook="404_page" pageUrl="/404">
 	<section class="404 section">
 		<div class="content-container grid">
 			<div class="span-1-5">
@@ -32,12 +34,7 @@ const text = site["404_page"];
 			</div>
 
 			<div class="content-container span-7-12">
-				<img
-					width="480"
-					height="366"
-					src={url("/assets/images/404.png")}
-					alt=""
-				/>
+				<Image src={image} width={480} height={366} alt="" />
 			</div>
 		</div>
 	</section>

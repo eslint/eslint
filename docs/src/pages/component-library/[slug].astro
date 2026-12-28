@@ -1,7 +1,7 @@
 ---
 /**
  * @fileoverview A page of the component library. The pages are the MDX
- * files in `src/library`.
+ * files in `src/content/library`.
  */
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { getCollection, render } from "astro:content";
@@ -25,7 +25,7 @@ const { Content } = await render(entry);
 
 <ComponentsLayout
 	title={entry.data.title}
-	pageUrl={`/component-library/${entry.id}.html`}
+	pageUrl={`/component-library/${entry.id}`}
 >
 	<Content components={{ pre: CodeBlock }} />
 </ComponentsLayout>

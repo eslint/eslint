@@ -22,16 +22,18 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { entry } = Astro.props;
 const { data } = entry;
+const { Content } = await render(entry);
 ---
 
 <DocLayout
 	title={data.title!}
 	pageUrl={data.url}
 	inputPath={data.inputPath}
-	content={entry.rendered?.html}
 	editLink={data.edit_link}
 	relatedRules={data.related_rules}
 	furtherReading={data.further_reading}
 	handledByTypescript={data.handled_by_typescript}
 	extraTypescriptInfo={data.extra_typescript_info}
-/>
+>
+	<Content />
+</DocLayout>

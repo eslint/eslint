@@ -6,7 +6,7 @@ import "../assets/scss/styles.scss";
 import printStylesheet from "../assets/scss/print.scss?url";
 import Analytics from "../components/Analytics.astro";
 import { rulesMeta } from "../lib/data";
-import { NOINDEX, config, prettyURL, site, url } from "../lib/site";
+import { NOINDEX, config, site, withBase } from "../lib/site";
 
 interface Props {
 	/** The page title. Defaults to the title in the site file for the hook. */
@@ -17,7 +17,7 @@ interface Props {
 
 	/**
 	 * The URL of the page from the root of the site, such as
-	 * `/rules/semi.html` or `/use/`.
+	 * `/rules/semi` or `/use/`.
 	 */
 	pageUrl: string;
 }
@@ -31,7 +31,7 @@ const pageTitle = site.shared.title_format.replace(
 	title ?? site[hook!]?.title,
 );
 const pageDesc = ruleMeta?.docs.description ?? site.shared.description;
-const relativePageUrl = prettyURL(url(pageUrl));
+const relativePageUrl = withBase(pageUrl);
 const coverImage = [
 	`https://${site.hostname}/og/`,
 	`?title=${encodeURIComponent(title ?? "")}`,
@@ -48,11 +48,11 @@ const coverImageAlt = site.shared.eslint_logo_alt;
 const fullPageUrl = `https://${site.hostname}${relativePageUrl}`;
 
 const fonts = {
-	consolas: url("/assets/fonts/Consolas.woff"),
-	spaceGrotesk: url("/assets/fonts/SpaceGrotesk-Medium-subset"),
-	inter: url("/assets/fonts/Inter-Regular-subset"),
-	interSemiBold: url("/assets/fonts/Inter-SemiBold-subset"),
-	spaceMono: url("/assets/fonts/SpaceMono-Regular-subset"),
+	consolas: withBase("/assets/fonts/Consolas.woff"),
+	spaceGrotesk: withBase("/assets/fonts/SpaceGrotesk-Medium-subset"),
+	inter: withBase("/assets/fonts/Inter-Regular-subset"),
+	interSemiBold: withBase("/assets/fonts/Inter-SemiBold-subset"),
+	spaceMono: withBase("/assets/fonts/SpaceMono-Regular-subset"),
 };
 const fontStyles = `
 	/* Overrides for funky punctuators */
@@ -213,7 +213,7 @@ const fontStyles = `
 		</script>
 
 		<style is:inline set:html={fontStyles}></style>
-		<script is:inline src={url("/assets/js/themes.js")}></script>
+		<script is:inline src={withBase("/assets/js/themes.js")}></script>
 		<script>
 			import "../scripts/search.js";
 		</script>
@@ -229,18 +229,18 @@ const fontStyles = `
 
 		<slot />
 
-		<script is:inline src={url("/assets/js/css-vars-ponyfill@2.js")}
+		<script is:inline src={withBase("/assets/js/css-vars-ponyfill@2.js")}
 		></script>
-		<script is:inline src={url("/assets/js/focus-visible.js")}></script>
-		<script is:inline src={url("/assets/js/main.js")}></script>
-		<script is:inline src={url("/assets/js/tabs.js")}></script>
-		<script is:inline src={url("/assets/js/scroll-up-btn.js")}></script>
+		<script is:inline src={withBase("/assets/js/focus-visible.js")}></script>
+		<script is:inline src={withBase("/assets/js/main.js")}></script>
+		<script is:inline src={withBase("/assets/js/tabs.js")}></script>
+		<script is:inline src={withBase("/assets/js/scroll-up-btn.js")}></script>
 		<Analytics />
 		{
 			hook === "component-library" && (
 				<script
 					is:inline
-					src={url("/assets/js/components-index.js")}
+					src={withBase("/assets/js/components-index.js")}
 				/>
 			)
 		}

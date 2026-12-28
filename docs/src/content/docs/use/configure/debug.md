@@ -76,6 +76,6 @@ args: ["--inspect-config"]
 
 This initiates the config inspector by installing and starting [`@eslint/config-inspector`](https://github.com/eslint/config-inspector). You can then type in the filename in question to see which configuration objects will apply.
 
-![Config inspector screenshot showing which config objects match index.js](../../assets/images/configure/config-inspector.png)
+![Config inspector screenshot showing which config objects match index.js](../../../../assets/images/configure/config-inspector.png)
 
 The config inspector also shows you when rules are deprecated, how many available rules you're using, and more.

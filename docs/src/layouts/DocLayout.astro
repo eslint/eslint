@@ -22,7 +22,7 @@ import {
 	isNumberVersion,
 	markdown,
 	site,
-	url,
+	withBase,
 } from "../lib/site";
 import { createToc } from "../lib/toc";
 
@@ -31,15 +31,12 @@ interface Props {
 
 	/**
 	 * The URL of the page from the root of the site, such as
-	 * `/rules/semi.html` or `/use/`.
+	 * `/rules/semi` or `/use/`.
 	 */
 	pageUrl: string;
 
 	/** The path of the source of the page from the `docs` directory. */
 	inputPath: string;
-
-	/** The HTML of the page. Defaults to the content of the layout. */
-	content?: string;
 
 	/** The URL for editing the page when its source is somewhere else. */
 	editLink?: string;
@@ -67,7 +64,7 @@ const {
 	handledByTypescript,
 	extraTypescriptInfo,
 } = Astro.props;
-const content = Astro.props.content ?? (await Astro.slots.render("default"));
+const content = await Astro.slots.render("default");
 
 const ruleMeta = (rulesMeta as Record<string, any>)[title];
 const addedVersion = (ruleVersions.added as Record<string, string>)[title];
@@ -307,5 +304,5 @@ async function getEditLink(): Promise<string> {
 	</div>
 
 	<CodeCopy />
-	<script is:inline src={url("/assets/js/tabs.js")}></script>
+	<script is:inline src={withBase("/assets/js/tabs.js")}></script>
 </BaseLayout>

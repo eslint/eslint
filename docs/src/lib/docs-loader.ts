@@ -1,11 +1,10 @@
 /**
  * @fileoverview Content loader for the documentation pages.
  *
- * The pages are the Markdown files in the directories of `src` that don't
- * contain the code of the site, such as `src/rules` and `src/use`. Each one
- * is published at the same path with an `.html` extension, so
- * `src/rules/semi.md` becomes `/rules/semi.html`. Pages are rendered with
- * markdown-it (see `markdown.mjs`).
+ * The pages are the Markdown files in `src/content/docs`. Each one is
+ * published at the same path, so `rules/semi.md` becomes `/rules/semi`. Pages
+ * are rendered with markdown-it (see `markdown.mjs`), and Astro processes the
+ * images that they link to with relative paths.
  * @author Nicholas C. Zakas
  */
 
@@ -25,41 +24,9 @@ import { renderMarkdown } from "./markdown.mjs";
 // Data
 //-----------------------------------------------------------------------------
 
-const SOURCE_DIR = "src";
-
-// directories of `src` that don't contain documentation pages
-const IGNORED_DIRS = new Set([
-	"assets",
-	"components",
-	"integrations",
-	"layouts",
-	"lib",
-	"library",
-	"pages",
-	"scripts",
-]);
+const SOURCE_DIR = "src/content/docs";
 
 const FRONT_MATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---\r?\n?/u;
-
-//-----------------------------------------------------------------------------
-// Helpers
-//-----------------------------------------------------------------------------
-
-/**
- * Determines if a file in the source directory is a documentation page.
- * @param relativePath The path of the file from the source directory, with
- *      forward slashes.
- * @returns `true` if the file is a documentation page.
- */
-function isPage(relativePath: string): boolean {
-	const [dir] = relativePath.split("/");
-
-	return (
-		relativePath.endsWith(".md") &&
-		!dir.startsWith("_") &&
-		!IGNORED_DIRS.has(dir)
-	);
-}
 
 //-----------------------------------------------------------------------------
 // Exports
@@ -114,12 +81,17 @@ export function docsLoader(): Loader {
 				// index pages are published as directories: `use/index` -> `/use/`
 				const url = /(?:^|\/)index$/u.test(id)
 					? `/${id.slice(0, -"index".length)}`
-					: `/${id}.html`;
+					: `/${id}`;
 
 				const data = await parseData({
 					id,
 					data: { ...frontmatter, url, inputPath: filePath },
 					filePath,
+				});
+
+				const { html, imagePaths } = renderMarkdown(content, {
+					title: frontmatter.title,
+					rulesMeta,
 				});
 
 				store.set({
@@ -128,12 +100,8 @@ export function docsLoader(): Loader {
 					body: content,
 					filePath,
 					digest: generateDigest(source),
-					rendered: {
-						html: renderMarkdown(content, {
-							title: frontmatter.title,
-							rulesMeta,
-						}),
-					},
+					rendered: { html, metadata: { imagePaths } },
+					assetImports: imagePaths,
 				});
 			}
 
@@ -141,7 +109,7 @@ export function docsLoader(): Loader {
 
 			const files = (await fs.readdir(sourceDir, { recursive: true }))
 				.map(file => file.replaceAll("\\", "/"))
-				.filter(isPage);
+				.filter(file => file.endsWith(".md"));
 
 			await Promise.all(files.map(syncFile));
 			logger.info(`Loaded ${files.length} pages`);
@@ -158,7 +126,7 @@ export function docsLoader(): Loader {
 
 					if (
 						relativePath.startsWith("..") ||
-						!isPage(relativePath)
+						!relativePath.endsWith(".md")
 					) {
 						return;
 					}

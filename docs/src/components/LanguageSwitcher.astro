@@ -2,12 +2,12 @@
 /**
  * @fileoverview Lets the visitor switch to another language.
  */
-import { GIT_BRANCH, prettyURL, site } from "@/lib/site";
+import { GIT_BRANCH, site } from "@/lib/site";
 
 interface Props {
 	/**
 	 * The URL of the current page without the path prefix, such as
-	 * `/rules/no-undef.html` or `/use/`. It is used to link to the same page
+	 * `/rules/no-undef` or `/use/`. It is used to link to the same page
 	 * in the other languages.
 	 */
 	pageUrl: string;
@@ -37,7 +37,7 @@ const sites: any[] = [site];
 			{sites.map(otherSite => (
 				<option
 					value={otherSite.language.code}
-					data-url={`https://${otherSite.hostname}/docs/latest${prettyURL(pageUrl)}`}
+					data-url={`https://${otherSite.hostname}/docs/latest${pageUrl}`}
 					selected={site.language.code === otherSite.language.code}
 				>
 					{otherSite.language.flag} {otherSite.language.name}

@@ -4,7 +4,7 @@ This file provides guidance to AI agents when working with code in this reposito
 
 ## AI Disclosure Requirement
 
-ESLint's [AI Usage Policy](docs/src/contribute/ai-policy.md) requires that AI-assisted contributions be disclosed. Whenever you (an AI) create content on GitHub for this project, you **must** include a disclosure, using the name of the model actually producing the content (for example, `Claude Opus 5`):
+ESLint's [AI Usage Policy](docs/src/content/docs/contribute/ai-policy.md) requires that AI-assisted contributions be disclosed. Whenever you (an AI) create content on GitHub for this project, you **must** include a disclosure, using the name of the model actually producing the content (for example, `Claude Opus 5`):
 
 - **Issues** — add a bold sentence to the top of body:
 
@@ -40,7 +40,7 @@ Useful details:
 - `npm test` runs mocha with `--forbid-only`, so `only: true` / `RuleTester.only(...)` must be removed before pushing.
 - Task definitions live in `Makefile.js` (shelljs-based), not a Makefile. `npm run lint`, `npm test`, etc. are thin wrappers around `node Makefile.js <target>`.
 - The docs website is a separate workspace with its own scripts: `cd docs && npm start` serves it locally.
-- A `lint-staged` pre-commit hook regenerates derived files. Editing `lib/rules/*.js` regenerates `packages/js/src/configs/*.js` and `lib/types/rules.d.ts`; editing `docs/src/rules/*.md` regenerates `docs/src/_data/further_reading_links.json`. Don't hand-edit those generated files.
+- A `lint-staged` pre-commit hook regenerates derived files. Editing `lib/rules/*.js` regenerates `packages/js/src/configs/*.js` and `lib/types/rules.d.ts`; editing `docs/src/content/docs/rules/*.md` regenerates `docs/src/_data/further_reading_links.json`. Don't hand-edit those generated files.
 
 ## Architecture
 
@@ -62,7 +62,7 @@ The layering is strict, and each layer is forbidden from doing what the layer be
 
 ## Rules
 
-- Rule source: `lib/rules/<name>.js`. Test: `tests/lib/rules/<name>.js`. Docs: `docs/src/rules/<name>.md`. All three are required, and `npm test` fails if they aren't consistent.
+- Rule source: `lib/rules/<name>.js`. Test: `tests/lib/rules/<name>.js`. Docs: `docs/src/content/docs/rules/<name>.md`. All three are required, and `npm test` fails if they aren't consistent.
 - New rules must be registered in `lib/rules/index.js`, in the alphabetically-sorted `LazyLoadingRuleMap`.
 - Each rule exports `{ meta, create }`. `meta` carries `type` (`problem` | `suggestion` | `layout`), `docs` (description, recommended, url), `schema` (JSON Schema for the rule's options), `fixable` (`"code"` or `"whitespace"`) / `hasSuggestions`, and `messages`. Report with `messageId`, never a raw string.
 - `create` receives a `context` object and returns AST visitor methods; rules analyze the AST through the visitor pattern.
