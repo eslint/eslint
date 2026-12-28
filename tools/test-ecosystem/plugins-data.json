@@ -72,7 +72,12 @@
   "eslint-plugin-vue": {
     "commands": {
       "build": ["npm", "run", "build"],
-      "install": ["npm", "install"],
+      "install": [
+        "npm",
+        "install",
+        "@typescript-eslint/eslint-plugin@8.77.0",
+        "@typescript-eslint/parser@8.77.0"
+      ],
       "test": ["npm", "run", "test"]
     },
     "commit": "cf402f0aaf0c6d9d6752b1d7619775c3525dfa71",
