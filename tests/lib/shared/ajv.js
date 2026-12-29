@@ -9,6 +9,7 @@
 //------------------------------------------------------------------------------
 
 const assert = require("chai").assert;
+const sinon = require("sinon");
 const createAjv = require("../../../lib/shared/ajv");
 
 //------------------------------------------------------------------------------
@@ -19,7 +20,7 @@ const createAjv = require("../../../lib/shared/ajv");
  * Compiles a schema and validates data against it.
  * @param {Object|boolean} schema The schema.
  * @param {any} data The data.
- * @param {Object} [options] Ajv options.
+ * @param {Object} [options] The options for creating the Ajv instance.
  * @returns {boolean} Whether the data is valid.
  */
 function isValid(schema, data, options) {
@@ -71,7 +72,10 @@ describe("ajv", () => {
 				isValid({ anyOf: [{ type: "string" }, { type: "number" }] }, 1),
 			);
 			assert.isFalse(
-				isValid({ oneOf: [{ type: "string" }, { type: "number" }] }, []),
+				isValid(
+					{ oneOf: [{ type: "string" }, { type: "number" }] },
+					[],
+				),
 			);
 		});
 
@@ -323,23 +327,45 @@ describe("ajv", () => {
 			);
 		});
 
-		it("ignores unknown keywords with `strictSchema: false`", () => {
+		it("ignores keywords from newer JSON Schema drafts", () => {
 			const schema = { type: "array", prefixItems: [{ type: "string" }] };
 
-			assert.isTrue(isValid(schema, [1], { strictSchema: false }));
+			assert.isTrue(isValid(schema, [1]));
 		});
 
-		it("ignores unknown `$ref`-free custom keywords with `strictSchema: false`", () => {
+		it("ignores custom keywords", () => {
 			const schema = { type: "array", elements: { type: "string" } };
 
-			assert.isTrue(isValid(schema, [1], { strictSchema: false }));
+			assert.isTrue(isValid(schema, [1]));
 		});
 
-		it("rejects unknown keywords by default", () => {
-			assert.throws(
-				() => isValid({ type: "array", elements: {} }, []),
-				/unknown keyword/u,
+		it("ignores unknown keywords with `strictDefaults: true`", () => {
+			assert.isTrue(
+				isValid({ type: "array", elements: {} }, [], {
+					strictDefaults: true,
+				}),
 			);
+		});
+
+		it("rejects formats that Ajv v6 didn't support", () => {
+			assert.throws(
+				() => isValid({ type: "number", format: "int32" }, 1),
+				/unknown format "int32"/u,
+			);
+		});
+
+		it("accepts a space in `date-time`", () => {
+			const schema = { type: "string", format: "date-time" };
+
+			assert.isTrue(isValid(schema, "2020-01-01 10:00:00Z"));
+			assert.isFalse(isValid(schema, "2020-01-01"));
+		});
+
+		it("ignores unknown types in a `type` array", () => {
+			const schema = { type: ["string", "function"] };
+
+			assert.isTrue(isValid(schema, "a"));
+			assert.isFalse(isValid(schema, 1));
 		});
 
 		it("does not throw for `type` unions with keywords of other types", () => {
@@ -388,7 +414,11 @@ describe("ajv", () => {
 		});
 
 		it("normalizes a subschema object that is referenced more than once", () => {
-			const shared = { type: "number", minimum: 1, exclusiveMinimum: true };
+			const shared = {
+				type: "number",
+				minimum: 1,
+				exclusiveMinimum: true,
+			};
 			const schema = {
 				type: "object",
 				properties: { a: shared, b: shared },
@@ -399,7 +429,56 @@ describe("ajv", () => {
 			assert.isTrue(isValid(schema, { a: 2, b: 2 }));
 		});
 
-		it("validateSchema returns normalized results and sets errors", () => {
+		it("throws an error if `id` and `$id` are different", () => {
+			assert.throws(
+				() => createAjv().compile({ id: "a", $id: "b" }),
+				"schema $id is different from id",
+			);
+		});
+
+		it("throws an error if the schema is circular", () => {
+			const schema = { type: "object", properties: {} };
+
+			schema.properties.a = schema;
+			assert.throws(() => createAjv().compile(schema), /circular/u);
+		});
+
+		it("returns the same validator for equal schemas", () => {
+			const ajv = createAjv();
+
+			assert.strictEqual(
+				ajv.compile({ type: "string", minLength: 1 }),
+				ajv.compile({ minLength: 1, type: "string" }),
+			);
+		});
+
+		it("compiles a schema again after it was modified", () => {
+			const ajv = createAjv();
+			const schema = { type: "string" };
+
+			assert.isTrue(ajv.compile(schema)("a"));
+			schema.type = "number";
+			assert.isFalse(ajv.compile(schema)("a"));
+		});
+
+		it("validateSchema does not add defaults to the schema", () => {
+			const schema = { type: "array" };
+
+			assert.isTrue(createAjv().validateSchema(schema));
+			assert.deepStrictEqual(schema, { type: "array" });
+		});
+
+		it("validateSchema throws an error for an unsupported `$schema`", () => {
+			assert.throws(
+				() =>
+					createAjv().validateSchema({
+						$schema: "http://json-schema.org/draft-07/schema#",
+					}),
+				/no schema with key or ref/u,
+			);
+		});
+
+		it("validateSchema returns the result and sets errors", () => {
 			const ajv = createAjv();
 
 			assert.isTrue(ajv.validateSchema({ id: "x", type: "string" }));
@@ -415,6 +494,45 @@ describe("ajv", () => {
 					exclusiveMinimum: true,
 				}),
 			);
+		});
+	});
+
+	describe("logging", () => {
+		let warn;
+
+		beforeEach(() => {
+			warn = sinon.stub(console, "warn");
+		});
+
+		afterEach(() => {
+			sinon.restore();
+		});
+
+		it("does not log anything for schemas with strict mode violations", () => {
+			createAjv().compile({
+				type: "array",
+				elements: {},
+				additionalItems: false,
+				if: {},
+				default: [],
+			});
+			assert.isTrue(warn.notCalled);
+		});
+
+		it("logs a warning for a reference that can't be resolved", () => {
+			createAjv().compile({ $ref: "#/definitions/a" });
+			assert.isTrue(warn.calledOnce);
+			assert.match(warn.firstCall.args[0], /can't resolve reference/u);
+		});
+
+		it("logs a warning for keywords next to `$ref`", () => {
+			createAjv().compile({
+				$ref: "#/definitions/a",
+				type: "string",
+				definitions: { a: {} },
+			});
+			assert.isTrue(warn.calledOnce);
+			assert.match(warn.firstCall.args[0], /keywords ignored/u);
 		});
 	});
 
