@@ -3163,7 +3163,7 @@ describe("FlatConfigArray", () => {
 							},
 						},
 					],
-					'Value {"obj":true,"self":"[Circular]"} should NOT have additional properties.',
+					'Value {"obj":true,"self":"[Circular]"} must NOT have additional properties.',
 				);
 			});
 		});

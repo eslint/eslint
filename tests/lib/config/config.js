@@ -985,7 +985,7 @@ describe("Config", () => {
 				config.validateRulesConfig({
 					"test-rule": ["error", circularOption],
 				});
-			}, /Value \{"invalid":true,"self":"\[Circular\]"\} should NOT have additional properties\.\n\t\tUnexpected property "invalid"\. Expected properties: "valid"\./u);
+			}, /Value \{"invalid":true,"self":"\[Circular\]"\} must NOT have additional properties\.\n\t\tUnexpected property "invalid"\. Expected properties: "valid"\./u);
 
 			const circularArray = [];
 			circularArray.push(circularArray);
@@ -994,7 +994,7 @@ describe("Config", () => {
 				config.validateRulesConfig({
 					"test-rule": ["error", circularArray],
 				});
-			}, /Value \["\[Circular\]"\] should be object\./u);
+			}, /Value \["\[Circular\]"\] must be object\./u);
 		});
 
 		it("should preserve shared non-circular references when rule options don't match schema", () => {
@@ -1004,7 +1004,7 @@ describe("Config", () => {
 				config.validateRulesConfig({
 					"test-rule": ["error", { first: shared, second: shared }],
 				});
-			}, /Value \{"first":\{"nested":true\},"second":\{"nested":true\}\} should NOT have additional properties\./u);
+			}, /Value \{"first":\{"nested":true\},"second":\{"nested":true\}\} must NOT have additional properties\./u);
 		});
 
 		it("should throw when rule schema is invalid", () => {
