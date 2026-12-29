@@ -69,14 +69,10 @@ describe("serialization", () => {
 				assert.isTrue(isSerializable({ a: nullProto }));
 				assert.isTrue(isSerializable([nullProto]));
 				assert.isFalse(
-					isSerializable(
-						Object.assign(Object.create(null), { a() {} }),
-					),
+					isSerializable(Object.assign(Object.create(null), { a() {} })),
 				);
 				assert.isFalse(
-					isSerializable(
-						Object.assign(Object.create(null), { a: /abc/u }),
-					),
+					isSerializable(Object.assign(Object.create(null), { a: /abc/u })),
 				);
 			});
 
