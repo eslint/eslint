@@ -8,7 +8,7 @@ In JavaScript, returning a value in the constructor of a class may be a mistake.
 
 ## Rule Details
 
-This rule disallows return statements in the constructor of a class. Note that returning nothing is allowed.
+This rule disallows returning a value from the constructor of a class. Returning without a value (`return;`) is allowed for flow control, as are `return` statements inside nested functions within a constructor.
 
 Examples of **incorrect** code for this rule:
 
@@ -64,6 +64,13 @@ class E {
     }
 }
 
+class F {
+    constructor() {
+        this.fn = () => {
+            return true;
+        };
+    }
+}
 ```
 
 :::
@@ -71,3 +78,7 @@ class E {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If you intentionally return an object from a class constructor (for example, to return a cached instance or a `Proxy`), you can disable this rule.
