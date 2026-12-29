@@ -2,8 +2,9 @@
  * @fileoverview Characterization tests for how ESLint uses Ajv to validate rule options.
  *
  * These tests intentionally go through `Linter` and `RuleTester` instead of the
- * Ajv wrapper, and avoid asserting on Ajv's message text, so that the same file can
- * be run unmodified against different major versions of Ajv.
+ * Ajv wrapper, so that the same file can be run unmodified against different major
+ * versions of Ajv. The expected error messages are the ones from Ajv v6, because the
+ * tests of many plugins check for their exact text.
  * @author Nicholas C. Zakas
  */
 "use strict";
@@ -334,6 +335,84 @@ describe("Ajv compatibility", () => {
 					[1],
 				);
 			});
+		});
+
+		describe("error messages", () => {
+			const testCases = [
+				[{ type: "string" }, 1, "should be string"],
+				[{ type: ["string", "null"] }, 1, "should be string,null"],
+				[
+					{ enum: ["a"] },
+					"b",
+					"should be equal to one of the allowed values",
+				],
+				[{ const: "a" }, "b", "should be equal to constant"],
+				[{ minimum: 1 }, 0, "should be >= 1"],
+				[{ minimum: 1, exclusiveMinimum: true }, 1, "should be > 1"],
+				[
+					{ minLength: 1 },
+					"",
+					"should NOT be shorter than 1 characters",
+				],
+				[
+					{ maxLength: 1 },
+					"ab",
+					"should NOT be longer than 1 characters",
+				],
+				[{ pattern: "^a" }, "b", 'should match pattern "^a"'],
+				[{ format: "uri" }, "b", 'should match format "uri"'],
+				[{ minItems: 1 }, [], "should NOT have fewer than 1 items"],
+				[
+					{ uniqueItems: true },
+					[1, 1],
+					"should NOT have duplicate items (items ## 0 and 1 are identical)",
+				],
+				[
+					{ contains: { type: "string" } },
+					[1],
+					"should contain a valid item",
+				],
+				[
+					{ minProperties: 1 },
+					{},
+					"should NOT have fewer than 1 properties",
+				],
+				[
+					{ propertyNames: { enum: ["a"] } },
+					{ b: 1 },
+					"property name 'b' is invalid",
+				],
+				[
+					{ dependencies: { a: ["b"] } },
+					{ a: 1 },
+					"should have property b when property a is present",
+				],
+				[
+					{ properties: { a: { type: "string" } }, required: ["a"] },
+					{},
+					"should have required property 'a'",
+				],
+				[{ not: { type: "string" } }, "a", "should NOT be valid"],
+				[
+					{ anyOf: [{ type: "string" }, { type: "null" }] },
+					1,
+					"should match some schema in anyOf",
+				],
+				[
+					{ oneOf: [{ type: "string" }, { type: "null" }] },
+					1,
+					"should match exactly one schema in oneOf",
+				],
+			];
+
+			for (const [schema, option, message] of testCases) {
+				it(`should report "${message}"`, () => {
+					assert.throws(
+						() => lintWithOptions([schema], [option]),
+						`Value ${JSON.stringify(option)} ${message}.`,
+					);
+				});
+			}
 		});
 
 		describe("malformed schemas", () => {

@@ -546,7 +546,7 @@ describe("ajv", () => {
 			assert.isFalse(validate([1]));
 			assert.strictEqual(validate.errors[0].keyword, "type");
 			assert.strictEqual(validate.errors[0].instancePath, "/0");
-			assert.strictEqual(validate.errors[0].message, "must be string");
+			assert.strictEqual(validate.errors[0].message, "should be string");
 		});
 
 		it("includes `schema` and `data` with `verbose: true`", () => {

@@ -2033,7 +2033,7 @@ describe("RuleTester", () => {
 					],
 				},
 			);
-		}, "Schema for rule no-invalid-schema is invalid:,\titems: must be object\n\titems/0/enum: must NOT have fewer than 1 items\n\titems: must match a schema in anyOf");
+		}, "Schema for rule no-invalid-schema is invalid:,\titems: should be object\n\titems/0/enum: should NOT have fewer than 1 items\n\titems: should match some schema in anyOf");
 	});
 
 	it("should throw an error if rule schema is `{}`", () => {
@@ -2135,7 +2135,7 @@ describe("RuleTester", () => {
 					],
 				},
 			);
-		}, /Value "bar" must be equal to one of the allowed values./u);
+		}, /Value "bar" should be equal to one of the allowed values./u);
 	});
 
 	it("should disallow invalid defaults in rules", () => {

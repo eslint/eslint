@@ -2610,7 +2610,7 @@ describe("FlatConfigArray", () => {
 							},
 						},
 					],
-					/Value "bar" must be equal to one of the allowed values/u,
+					/Value "bar" should be equal to one of the allowed values/u,
 				);
 			});
 
@@ -2623,7 +2623,7 @@ describe("FlatConfigArray", () => {
 							},
 						},
 					],
-					/Value \[\] must NOT have fewer than 1 items/u,
+					/Value \[\] should NOT have fewer than 1 items/u,
 				);
 			});
 
@@ -2809,7 +2809,7 @@ describe("FlatConfigArray", () => {
 							},
 						},
 					],
-					/must NOT have more than 0 items/u,
+					/should NOT have more than 0 items/u,
 				);
 			});
 
@@ -2836,7 +2836,7 @@ describe("FlatConfigArray", () => {
 							},
 						},
 					],
-					/must NOT have more than 0 items/u,
+					/should NOT have more than 0 items/u,
 				);
 			});
 
@@ -3163,7 +3163,7 @@ describe("FlatConfigArray", () => {
 							},
 						},
 					],
-					'Value {"obj":true,"self":"[Circular]"} must NOT have additional properties.',
+					'Value {"obj":true,"self":"[Circular]"} should NOT have additional properties.',
 				);
 			});
 		});
