@@ -13392,6 +13392,59 @@ describe("ESLint", () => {
 				assert.strictEqual(actualWorkerCount, 2);
 			});
 
+			it("should not reuse outdated results after fixes that were not written to disk in worker threads", async () => {
+				// Use cache temporary directory to create new files in it
+				const cwd = cacheLocation;
+				const filePaths = Array.from(
+					{ length: AUTO_FILES_PER_WORKER + 1 },
+					(_, index) => path.join(cwd, `file-${index}.js`),
+				);
+				const options = {
+					baseConfig: { rules: { "no-extra-semi": "error" } },
+					cache: true,
+					cacheLocation,
+					cacheStrategy: "metadata",
+					concurrency: "auto",
+					cwd,
+					overrideConfigFile: true,
+				};
+
+				// Make sure that worker threads are used on any machine.
+				const parallelismStub = sinon
+					.stub(os, "availableParallelism")
+					.returns(4);
+				const warningStub = sinon.stub(
+					WarningService.prototype,
+					"emitPoorConcurrencyWarning",
+				);
+
+				try {
+					filePaths.forEach(filePath =>
+						fs.writeFileSync(filePath, "let foo;\n"),
+					);
+					await new ESLint(options).lintFiles(filePaths);
+
+					filePaths.forEach(filePath =>
+						fs.writeFileSync(filePath, "let foo;;\n"),
+					);
+					await new ESLint({ ...options, fix: true }).lintFiles(
+						filePaths,
+					);
+
+					const results = await new ESLint(options).lintFiles(
+						filePaths,
+					);
+
+					assert.deepStrictEqual(
+						results.map(result => result.errorCount),
+						filePaths.map(() => 1),
+					);
+				} finally {
+					parallelismStub.restore();
+					warningStub.restore();
+				}
+			});
+
 			it("should not have side effects on cache entries validity", async () => {
 				// Use cache temporary directory to create a new file in it
 				const cwd = cacheLocation;
@@ -15367,6 +15420,55 @@ describe("ESLint", () => {
 
 				assert.strictEqual(result.errorCount, 1);
 				assert.strictEqual(result.warningCount, 0);
+			});
+		});
+
+		["metadata", "content"].forEach(cacheStrategy => {
+			it(`should not reuse outdated results after fixes that were not written to disk when cacheStrategy is "${cacheStrategy}"`, async () => {
+				const teardown = createCustomTeardown({
+					cwd: await fsp.mkdtemp(
+						path.join(
+							fs.realpathSync(os.tmpdir()),
+							"eslint-cache-fix-",
+						),
+					),
+					files: { "file.js": "export const a = 1;\n" },
+				});
+
+				await teardown.prepare();
+
+				try {
+					const options = {
+						concurrency,
+						cwd: teardown.getPath(),
+						overrideConfigFile: true,
+						overrideConfig: {
+							rules: {
+								"no-extra-semi": "error",
+								"no-unused-vars": "error",
+							},
+						},
+						cache: true,
+						cacheStrategy,
+					};
+
+					await new ESLint(options).lintFiles("file.js");
+					await fsp.writeFile(
+						teardown.getPath("file.js"),
+						"const unused = 1;;\n",
+					);
+					await new ESLint({ ...options, fix: true }).lintFiles(
+						"file.js",
+					);
+
+					const [result] = await new ESLint(options).lintFiles(
+						"file.js",
+					);
+
+					assert.strictEqual(result.errorCount, 2);
+				} finally {
+					await teardown.cleanup();
+				}
 			});
 		});
 
