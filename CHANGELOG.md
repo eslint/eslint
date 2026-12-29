@@ -5968,7 +5968,7 @@ v4.9.0 - October 14, 2017
 * febb897 Chore: avoid loose equality assertions (#9415) (Teddy Katz)
 * 2247efa Update: Add FunctionExpression to require-jsdoc (fixes #5867) (#9395) (Kai Cataldo)
 * 6791d18 Docs: Corrected noun to verb. (#9438) (Jonathan Pool)
-* b02fbb6 Update: custom messages for no-restricted-* (refs #8400) (Maja Wichrowska)
+* b02fbb6 Update: custom messages for no-restricted-* (refs #8400) (Maja whichrowska)
 * 02732bd Docs: Reorganized to avoid misunderstandings. (#9434) (Jonathan Pool)
 * d9466b8 Docs: Correct time forecast for tests. (#9432) (Jonathan Pool)
 * f7ed84f Docs: Add instruction re home-directory config files (refs #7729) (#9426) (Jonathan Pool)
