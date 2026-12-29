@@ -4,18 +4,12 @@ rule_type: suggestion
 ---
 
 
-It's possible to create multiline strings in JavaScript by using a slash before a newline, such as:
-
-```js
-const x = "Line 1 \
-         Line 2";
-```
-
-Some consider this to be a bad practice as it was an undocumented feature of JavaScript that was only formalized later.
+A backslash immediately before a line break lets you continue a single- or double-quoted string on the next line.
+The line break is omitted from the string value, but any indentation on the next line becomes part of the string.
 
 ## Rule Details
 
-This rule is aimed at preventing the use of multiline strings.
+This rule disallows line continuations in string literals. It allows multiline template literals and strings containing the `\n` escape sequence.
 
 Examples of **incorrect** code for this rule:
 
@@ -41,6 +35,11 @@ const x = "some very long text";
 
 const y = "some very " +
         "long text";
+
+const escaped = "Line 1\nLine 2";
+
+const template = `Line 1
+Line 2`;
 ```
 
 :::
@@ -48,3 +47,7 @@ const y = "some very " +
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If your project allows backslash line continuations to wrap long strings without adding newline characters, you can disable this rule.
