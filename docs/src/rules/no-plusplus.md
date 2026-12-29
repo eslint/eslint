@@ -27,7 +27,7 @@ j
 
 ## Rule Details
 
-This rule disallows the unary operators `++` and `--`.
+This rule disallows the unary operators `++` and `--`, in both prefix (`++foo`) and postfix (`foo++`) form. Use `+= 1` or `-= 1` instead. The only exception is the afterthought (final expression) of a `for` loop when the `allowForLoopAfterthoughts` option is enabled.
 
 Examples of **incorrect** code for this rule:
 
@@ -41,6 +41,9 @@ foo++;
 
 let bar = 42;
 bar--;
+
+++foo;
+--bar;
 
 for (let i = 0; i < l; i++) {
     doSomething(i);
@@ -118,3 +121,7 @@ for (let i = 0; i < l;) i++;
 ```
 
 :::
+
+## When Not To Use It
+
+If your team considers `++` and `--` idiomatic and readable, especially in `for` loop afterthoughts, you can disable this rule. To keep the rule elsewhere while allowing the loop idiom, enable the `allowForLoopAfterthoughts` option instead of disabling it entirely.
