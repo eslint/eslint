@@ -26,7 +26,7 @@ Note that simply checking `foo.hasOwnProperty(key)` is likely to cause an error 
 
 ## Rule Details
 
-This rule requires non-empty `for-in` loop bodies to be wrapped in an `if` statement, or to begin with an `if` statement whose body contains only a `continue` statement.
+This rule requires non-empty `for-in` loop bodies to be wrapped in an `if` statement, or to begin with an `if` statement whose body contains only a `continue` statement. This assumes that such loop bodies process only the object's own properties while skipping inherited ones.
 
 Examples of **incorrect** code for this rule:
 
