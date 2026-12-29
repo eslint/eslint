@@ -24,8 +24,10 @@ jobs:
             matrix:
                 plugin:
                     - "@eslint/css"
+                    - "@eslint/docker"
                     - "@eslint/json"
                     - "@eslint/markdown"
+                    - "@eslint/shell"
                     - "@eslint-community/eslint-plugin-eslint-comments"
                     - "@typescript-eslint/typescript-eslint"
                     - "eslint-plugin-unicorn"

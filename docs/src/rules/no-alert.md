@@ -29,6 +29,8 @@ alert("here!");
 confirm("Are you sure?");
 
 prompt("What's your name?", "John Doe");
+
+window.alert("here!");
 ```
 
 :::
@@ -57,3 +59,7 @@ function foo() {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If your application intentionally uses the browser's native dialogs, for example in a prototype or an internal tool, you can turn this rule off.

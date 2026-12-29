@@ -303,6 +303,8 @@ Examples of **correct** code for the `{ "ignoreOnInitialization": true }` option
 const x = foo(x => x)
 
 const y = (y => y)()
+
+const z = new Foo(z => z)
 ```
 
 :::

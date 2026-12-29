@@ -10,7 +10,7 @@ The only time you would compare a variable against itself is when you are testin
 
 ## Rule Details
 
-This error is raised to highlight a potentially confusing and potentially pointless piece of code. There are almost no situations in which you would need to compare something to itself.
+This rule reports binary comparisons using `===`, `==`, `!==`, `!=`, `>`, `<`, `>=`, or `<=` when both sides consist of the same sequence of tokens.
 
 Examples of **incorrect** code for this rule:
 
@@ -23,6 +23,36 @@ let x = 10;
 if (x === x) {
     x = 20;
 }
+
+if (x !== x) {
+    // ...
+}
+
+if (foo.bar > foo.bar) {
+    // ...
+}
+```
+
+:::
+
+Examples of **correct** code for this rule:
+
+::: correct
+
+```js
+/*eslint no-self-compare: "error"*/
+
+let x = 10;
+let y = 20;
+if (x === y) {
+    x = 20;
+}
+
+if (Number.isNaN(x)) {
+    // ...
+}
+
+const square = x * x;
 ```
 
 :::
@@ -59,3 +89,7 @@ if (incrementUnlessReachedMaximum() === incrementUnlessReachedMaximum()) {
 ```
 
 :::
+
+## When Not To Use It
+
+If you intentionally compare a variable to itself to check for `NaN` or frequently compare calls to functions with side effects using the same arguments, you can disable this rule.

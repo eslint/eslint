@@ -690,5 +690,19 @@ ruleTesterTypeScript.run("no-useless-constructor", rule, {
 				},
 			],
 		},
+		{
+			code: "class A { accessor foo\nconstructor() {}\n[bar]() {} }",
+			errors: [
+				{
+					messageId: "noUselessConstructor",
+					suggestions: [
+						{
+							messageId: "removeConstructor",
+							output: "class A { accessor foo\n\n[bar]() {} }",
+						},
+					],
+				},
+			],
+		},
 	],
 });

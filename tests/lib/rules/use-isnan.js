@@ -953,6 +953,61 @@ ruleTester.run("use-isnan", rule, {
 				},
 			],
 		},
+		{
+			code: "function foo(Number) { return x != NaN; }",
+			errors: [
+				{
+					...comparisonError,
+					line: 1,
+					column: 31,
+					endLine: 1,
+					endColumn: 39,
+				},
+			],
+		},
+		{
+			code: "let Number; if (x === NaN) {}",
+			errors: [
+				{
+					...comparisonError,
+					line: 1,
+					column: 17,
+					endLine: 1,
+					endColumn: 26,
+				},
+			],
+		},
+		{
+			code: "x === NaN;",
+			languageOptions: { globals: { Number: "off" } },
+			errors: [
+				{
+					...comparisonError,
+					line: 1,
+					column: 1,
+					endLine: 1,
+					endColumn: 10,
+				},
+			],
+		},
+		{
+			code: "function foo(Number) {} x === NaN;",
+			errors: [
+				{
+					...comparisonError,
+					line: 1,
+					column: 25,
+					endLine: 1,
+					endColumn: 34,
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "function foo(Number) {} Number.isNaN(x);",
+						},
+					],
+				},
+			],
+		},
 
 		//------------------------------------------------------------------------------
 		// enforceForSwitchCase
@@ -1765,6 +1820,20 @@ ruleTester.run("use-isnan", rule, {
 					messageId: "indexOfNaN",
 					data: { methodName: "indexOf" },
 					suggestions: [],
+				},
+			],
+		},
+		{
+			code: "function foo(Number) { return arr.indexOf(NaN); }",
+			options: [{ enforceForIndexOf: true }],
+			errors: [
+				{
+					messageId: "indexOfNaN",
+					data: { methodName: "indexOf" },
+					line: 1,
+					column: 31,
+					endLine: 1,
+					endColumn: 47,
 				},
 			],
 		},

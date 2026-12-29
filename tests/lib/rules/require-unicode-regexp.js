@@ -39,6 +39,15 @@ ruleTester.run("require-unicode-regexp", rule, {
 		"function f(flags) { return new RegExp('', flags) }",
 		"function f(RegExp) { return new RegExp('foo') }",
 		"function f(patternAndFlags) { return new RegExp(...patternAndFlags) }",
+		"new RegExp(/foo/u)",
+		"const regex = /foo/giu; new RegExp(regex)",
+		"function f() { const r = /foo/gu; return new RegExp(r); }",
+		"const r = new RegExp('foo', 'gu'); new RegExp(r)",
+		{ code: "RegExp(/foo/v)", languageOptions: { ecmaVersion: 2024 } },
+		{
+			code: "new RegExp(/(?i:foo)/u)",
+			languageOptions: { ecmaVersion: 2025 },
+		},
 		{
 			code: "new globalThis.RegExp('foo')",
 			languageOptions: { ecmaVersion: 6 },
@@ -623,6 +632,93 @@ ruleTester.run("require-unicode-regexp", rule, {
 							output: "new RegExp('foo', 'u')",
 						},
 					],
+				},
+			],
+		},
+		{
+			code: "new RegExp(/foo/gi)",
+			errors: [
+				{
+					messageId: "requireUFlag",
+					column: 12,
+					suggestions: [
+						{
+							messageId: "addUFlag",
+							output: "new RegExp(/foo/giu)",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "const regex = /foo/g; RegExp(regex)",
+			errors: [
+				{
+					messageId: "requireUFlag",
+					column: 15,
+					suggestions: [
+						{
+							messageId: "addUFlag",
+							output: "const regex = /foo/gu; RegExp(regex)",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "new RegExp(/foo/g)",
+			options: [{ requireFlag: "v" }],
+			languageOptions: { ecmaVersion: 2024 },
+			errors: [
+				{
+					messageId: "requireVFlag",
+					column: 12,
+					suggestions: [
+						{
+							messageId: "addVFlag",
+							output: "new RegExp(/foo/gv)",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "new RegExp(/foo/u, 'g')",
+			errors: [
+				{
+					messageId: "requireUFlag",
+					column: 1,
+					suggestions: [
+						{
+							messageId: "addUFlag",
+							output: "new RegExp(/foo/u, 'gu')",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "new RegExp(RegExp('foo', 'g'))",
+			errors: [
+				{
+					messageId: "requireUFlag",
+					column: 12,
+					suggestions: [
+						{
+							messageId: "addUFlag",
+							output: "new RegExp(RegExp('foo', 'gu'))",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "let r = /foo/gu; r = 'x'; new RegExp(r)",
+			errors: [
+				{
+					messageId: "requireUFlag",
+					column: 27,
+					suggestions: null,
 				},
 			],
 		},
