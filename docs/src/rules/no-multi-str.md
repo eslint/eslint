@@ -9,7 +9,10 @@ The line break is omitted from the string value, but any indentation on the next
 
 ## Rule Details
 
-This rule disallows line continuations in string literals. It allows multiline template literals and strings containing the `\n` escape sequence.
+This rule disallows line continuations in string literals.
+It also reports unescaped line separator (U+2028) and paragraph separator (U+2029) characters in quoted strings, even without a preceding backslash.
+
+The rule allows multiline template literals and strings containing the `\n` escape sequence.
 
 Examples of **incorrect** code for this rule:
 
