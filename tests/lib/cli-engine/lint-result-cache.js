@@ -246,6 +246,14 @@ describe("LintResultCache", () => {
 					getHashInput({ allowInlineConfig: false }),
 					getHashInput({ quiet: true }),
 				);
+				assert.notStrictEqual(
+					getHashInput({ stats: true }),
+					defaultInput,
+				);
+				assert.strictEqual(
+					getHashInput({ stats: false }),
+					defaultInput,
+				);
 			});
 		});
 

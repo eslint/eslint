@@ -10862,6 +10862,49 @@ describe("ESLint", () => {
 			);
 			assert.ok(results[0].stats.times.passes[0].total >= 0);
 		});
+
+		it("should not reuse cached results when the stats option differs", async () => {
+			const cacheLocation = await fsp.mkdtemp(
+				path.join(os.tmpdir(), "eslint-stats-cache-"),
+			);
+			const baseOptions = {
+				cache: true,
+				cacheLocation,
+				cwd: getFixturePath("stats-example"),
+				overrideConfigFile: true,
+				overrideConfig: {
+					rules: {
+						"no-regex-spaces": "error",
+					},
+				},
+			};
+
+			try {
+				const firstResults = await new ESLint(baseOptions).lintFiles([
+					"file-to-fix.js",
+				]);
+
+				assert.strictEqual(firstResults[0].stats, void 0);
+
+				const secondResults = await new ESLint({
+					...baseOptions,
+					stats: true,
+				}).lintFiles(["file-to-fix.js"]);
+
+				assert.strictEqual(secondResults[0].stats.fixPasses, 0);
+
+				const thirdResults = await new ESLint(baseOptions).lintFiles([
+					"file-to-fix.js",
+				]);
+
+				assert.strictEqual(thirdResults[0].stats, void 0);
+			} finally {
+				await fsp.rm(cacheLocation, {
+					recursive: true,
+					force: true,
+				});
+			}
+		});
 	});
 
 	describe("getRulesMetaForResults()", () => {
