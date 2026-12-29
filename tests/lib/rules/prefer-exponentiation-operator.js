@@ -540,5 +540,31 @@ ruleTester.run("prefer-exponentiation-operator", rule, {
 		invalid("Math.pow((a).b, c)", "(a).b**c"), // no previous statement
 		invalid("foo;\nMath.pow((a).b, c)", "foo;\n(a).b**c"), // previous statement is safe
 		invalid("if (foo) {}\nMath.pow((a).b, c)", "if (foo) {}\n(a).b**c"), // previous statement is safe
+
+		// https://github.com/eslint/eslint/issues/21770
+		invalid(
+			"const square = key => Math.pow({ a: 2, b: 3 }[key], 2);",
+			"const square = key => ({ a: 2, b: 3 }[key]**2);",
+		),
+		invalid(
+			"const f = key => Math.pow({ a: 2 }[key], 2) + 1;",
+			"const f = key => ({ a: 2 }[key]**2) + 1;",
+		),
+		invalid(
+			"export default Math.pow(class{}.length, 2);",
+			"export default (class{}.length**2);",
+		),
+		invalid(
+			"export default Math.pow(function(){}.length, 2);",
+			"export default (function(){}.length**2);",
+		),
+		invalid(
+			"export default Math.pow(async function(){}.length, 2);",
+			"export default (async function(){}.length**2);",
+		),
+		invalid(
+			"export default Math.pow({ a: 2 }.a, 2);",
+			"export default { a: 2 }.a**2;",
+		),
 	],
 });
