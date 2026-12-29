@@ -787,6 +787,58 @@ describe("cli", () => {
 					);
 				});
 
+				describe("when given the max-inline-suppressed flag", () => {
+					let inlineFilePath;
+
+					before(() => {
+						inlineFilePath = getFixturePath(
+							"disable-inline-config.js",
+						);
+					});
+
+					it("should not change exit code if suppressed count equals threshold", async () => {
+						const exitCode = await cli.execute(
+							`--no-config-lookup --rule "no-console: error" --max-inline-suppressed 1 ${inlineFilePath}`,
+						);
+
+						assert.strictEqual(exitCode, 0);
+					});
+
+					it("should exit with code 1 if suppressed count exceeds threshold", async () => {
+						const exitCode = await cli.execute(
+							`--no-config-lookup --rule "no-console: error" --max-inline-suppressed 0 ${inlineFilePath}`,
+						);
+
+						assert.strictEqual(exitCode, 1);
+						assert.ok(log.error.calledOnce);
+						assert.include(
+							log.error.getCall(0).args[0],
+							"ESLint found too many inline-suppressed problems",
+						);
+					});
+
+					it("should not change exit code if the flag is not specified", async () => {
+						const exitCode = await cli.execute(
+							`--no-config-lookup --rule "no-console: error" ${inlineFilePath}`,
+						);
+
+						assert.strictEqual(exitCode, 0);
+					});
+
+					it("should error when the value is less than -1", async () => {
+						const exitCode = await cli.execute(
+							`--no-config-lookup --max-inline-suppressed=-2 ${inlineFilePath}`,
+						);
+
+						assert.strictEqual(exitCode, 2);
+						assert.ok(log.error.calledOnce);
+						assert.include(
+							log.error.getCall(0).args[0],
+							"Option max-inline-suppressed",
+						);
+					});
+				});
+
 				it(`should not change exit code if warning count under threshold`, async () => {
 					const exitCode = await cli.execute(
 						`--no-ignore --max-warnings 10 ${filePath} -c ${configFilePath}`,

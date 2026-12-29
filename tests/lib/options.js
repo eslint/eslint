@@ -250,6 +250,26 @@ describe("options", () => {
 		});
 	});
 
+	describe("--max-inline-suppressed", () => {
+		it("should return correct value for .maxInlineSuppressed when passed", () => {
+			const currentOptions = options.parse("--max-inline-suppressed 10");
+
+			assert.strictEqual(currentOptions.maxInlineSuppressed, 10);
+		});
+
+		it("should return -1 for .maxInlineSuppressed when not passed", () => {
+			const currentOptions = options.parse("");
+
+			assert.strictEqual(currentOptions.maxInlineSuppressed, -1);
+		});
+
+		it("should throw an error when supplied with a non-integer", () => {
+			assert.throws(() => {
+				options.parse("--max-inline-suppressed 10.2");
+			}, /Invalid value for option 'max-inline-suppressed' - expected type Int/u);
+		});
+	});
+
 	describe("--init", () => {
 		it("should return true for --init when passed", () => {
 			const currentOptions = options.parse("--init");
