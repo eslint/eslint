@@ -401,6 +401,25 @@ ruleTester.run("no-compare-neg-zero", rule, {
 			],
 		},
 		{
+			code: "function f(x) { return (-0 === x); }",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "===" },
+					suggestions: [
+						{
+							messageId: "suggestRemoveMinus",
+							output: "function f(x) { return (0 === x); }",
+						},
+						{
+							messageId: "suggestObjectIs",
+							output: "function f(x) { return (Object.is(-0, x)); }",
+						},
+					],
+				},
+			],
+		},
+		{
 			code: "function f(x) { return-0 !== x; }",
 			errors: [
 				{
