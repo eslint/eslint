@@ -55,6 +55,12 @@ ruleTester.run("no-new-wrappers", rule, {
         `,
 	],
 	invalid: [
+		// A `var` in the function body isn't visible in parameter defaults
+		{
+			code: "function f(a = new String('')) { var String; }",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [{ messageId: "noConstructor", data: { fn: "String" } }],
+		},
 		{
 			code: "var a = new String('hello');",
 			errors: [

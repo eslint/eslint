@@ -56,6 +56,12 @@ ruleTester.run("no-array-constructor", rule, {
 		},
 	],
 	invalid: [
+		// A `var` in the function body isn't visible in parameter defaults
+		{
+			code: "function f(a = Array()) { var Array; }",
+			output: "function f(a = []) { var Array; }",
+			errors: [{ messageId: "preferLiteral" }],
+		},
 		{
 			code: "new Array()",
 			output: "[]",

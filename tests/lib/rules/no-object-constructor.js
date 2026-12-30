@@ -37,6 +37,22 @@ ruleTester.run("no-object-constructor", rule, {
 		},
 	],
 	invalid: [
+		// A `var` in the function body isn't visible in parameter defaults
+		{
+			code: "function f(a = Object()) { var Object; }",
+			errors: [
+				{
+					messageId: "preferLiteral",
+					suggestions: [
+						{
+							messageId: "useLiteral",
+							output: "function f(a = {}) { var Object; }",
+							data: { replacement: "{}" },
+						},
+					],
+				},
+			],
+		},
 		{
 			code: "new Object",
 			errors: [
