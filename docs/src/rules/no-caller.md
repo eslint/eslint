@@ -67,7 +67,3 @@ function foo(n) {
 ## Options
 
 This rule has no options.
-
-## When Not To Use It
-
-If you intentionally use `arguments.caller` or `arguments.callee` in non-strict mode, you can disable this rule.
