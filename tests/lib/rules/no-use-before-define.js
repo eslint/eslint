@@ -651,6 +651,36 @@ ruleTester.run("no-use-before-define", rule, {
 			},
 		},
 		{
+			code: "const C = ({ prop: class { foo() { return C; } }, foo() { return 0; } }).foo();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = ({ foo() { return 0; }, bar() { return C; } }).foo();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = ({ async foo() { await 0; C; } }).foo();",
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
+		},
+		{
+			code: "const C = ({ prop: class { foo() { return C; } bar() {} } }).prop.prototype.bar();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
+			code: "const C = ({ prop: class { foo() { return C; } }, bar: class { foo() { return 0; } } }).bar.prototype.foo();",
+			languageOptions: {
+				ecmaVersion: 6,
+			},
+		},
+		{
 			code: "const a = (async () => { await 0; a; })();",
 			languageOptions: {
 				ecmaVersion: 2022,
@@ -670,6 +700,25 @@ ruleTester.run("no-use-before-define", rule, {
 		},
 		{
 			code: "const a = (async () => { for await (const item of items) {} a; })();",
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
+		},
+		{
+			code: "(async () => { for await (const item of items) { a; } })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
+		},
+		{
+			code: "const C = class { async foo() { await 0; return typeof C; } }.prototype.foo();",
+			languageOptions: {
+				ecmaVersion: 2022,
+			},
+		},
+		{
+			code: "const C = class { static async foo() { await 0; return typeof C; } }.foo();",
 			languageOptions: {
 				ecmaVersion: 2022,
 			},
@@ -2027,6 +2076,16 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
+			code: "const a = new Foo(() => a);",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
 			code: "const a = test((t) => { console.log(`foo: ${a}`); return t; });",
 			languageOptions: { ecmaVersion: 6 },
 			errors: [
@@ -2257,6 +2316,86 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
+			code: "const C = class { async foo() { C; await 0; } }.prototype.foo();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { async foo() { await C; } }.prototype.foo();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = class { static async foo() { C; await 0; } }.foo();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = ({ prop: class { foo() { return C; } } }).prop.prototype.foo();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = ({ prop: class { foo() { return 0; } }, foo() { return C; } }).foo();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = ({ async foo() { C; await 0; } }).foo();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const C = ({ foo() { return 0; }, bar() { return C; } }).bar();",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const a = [1].map(() => { if (true) { return a; } });",
+			languageOptions: { ecmaVersion: 6 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
 			code: "(async () => { a; })(); let a;",
 			options: [{ variables: false }],
 			languageOptions: { ecmaVersion: 2022 },
@@ -2312,7 +2451,40 @@ ruleTester.run("no-use-before-define", rule, {
 			],
 		},
 		{
+			code: "(async () => { if (foo) { await Promise.resolve(a); } })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
 			code: "(async () => { a; for await (const item of items) {} })(); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const a = (async () => await a)();",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "(async () => { for await (const x of a) {} })(); let a;",
 			options: [{ variables: false }],
 			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
 			errors: [
