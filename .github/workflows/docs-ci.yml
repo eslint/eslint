@@ -34,6 +34,10 @@ jobs:
               working-directory: docs
               run: npm run lint:scss
 
+            - name: Type Check Docs
+              working-directory: docs
+              run: npm run lint:types
+
             - name: Build Docs Website
               working-directory: docs
               run: npm run build

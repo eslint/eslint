@@ -11,12 +11,14 @@
     "scripts": {
         "build": "astro build",
         "lint:links": "lychee dist",
+        "lint:types": "astro check",
         "lint:scss": "stylelint \"**/*.{scss,html}\"",
         "lint:fix:scss": "npm run lint:scss -- --fix",
         "preview": "astro preview",
         "start": "astro dev"
     },
     "devDependencies": {
+        "@astrojs/check": "^0.9.12",
         "@astrojs/mdx": "^8.1.6",
         "@types/js-yaml": "^4.0.9",
         "@types/markdown-it": "^14.1.2",

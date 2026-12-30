@@ -56,6 +56,12 @@ To auto-fix JavaScript files, run the following command from the project root (n
 npm run lint:fix:docs:js
 ```
 
+To check the types in the `.ts` and `.astro` files, run the following command inside the `docs` folder:
+
+```shell
+npm run lint:types
+```
+
 ## License
 
 © OpenJS Foundation and ESLint contributors, [www.openjsf.org](https://www.openjsf.org/). Content licensed under the [MIT License](https://github.com/eslint/eslint/blob/main/LICENSE).
