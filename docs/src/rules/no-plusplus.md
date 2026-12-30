@@ -27,7 +27,7 @@ j
 
 ## Rule Details
 
-This rule disallows the unary operators `++` and `--`, in both prefix (`++foo`) and postfix (`foo++`) form. Use `+= 1` or `-= 1` instead. The only exception is the afterthought (final expression) of a `for` loop when the `allowForLoopAfterthoughts` option is enabled.
+This rule disallows the unary operators `++` and `--`, in both prefix (`++foo`) and postfix (`foo++`) form. Use `+= 1` or `-= 1` instead for numeric updates whose result is not used. This is not a drop-in replacement when the previous value is needed (as with `foo++`) or for `BigInt` values, where `+= 1` throws; those cases need a different replacement. The only exception is the afterthought (final expression) of a `for` loop when the `allowForLoopAfterthoughts` option is enabled.
 
 Examples of **incorrect** code for this rule:
 
