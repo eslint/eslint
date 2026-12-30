@@ -3,11 +3,26 @@ title: no-compare-neg-zero
 rule_type: problem
 ---
 
+JavaScript has two numeric zeros. They compare as equal, but their signs can affect later calculations. For example, `1 / 0` is `Infinity` and `1 / -0` is `-Infinity`.
 
+If you need to distinguish the two zeros, use `Object.is()`:
+
+```js
+const value = Math.trunc(-0.5);
+
+Object.is(value, -0); // true
+Object.is(value, 0);  // false
+```
 
 ## Rule Details
 
-The rule should warn against code that tries to compare against `-0`, since that will not work as intended. That is, code like `x === -0` will pass for both `+0` and `-0`. The author probably intended `Object.is(x, -0)`.
+This rule disallows `-0` on either side of the `==`, `!=`, `===`, `!==`, `<`, `<=`, `>`, and `>=` operators.
+
+Choose a comparison based on what you want to test:
+
+* To match either numeric zero, use `x === 0`. Removing the minus sign from `x === -0` preserves its behavior.
+* To match only negative zero, use `Object.is(x, -0)`. This changes the result for positive zero.
+* To check whether a number is negative, use `x < 0`. Neither zero is less than the other.
 
 Examples of **incorrect** code for this rule:
 
@@ -16,9 +31,9 @@ Examples of **incorrect** code for this rule:
 ```js
 /* eslint no-compare-neg-zero: "error" */
 
-if (x === -0) {
-    // doSomething()...
-}
+const isZero = x === -0;
+const isPositive = -0 < x;
+const isNotZero = x !== -0;
 ```
 
 :::
@@ -30,9 +45,9 @@ Examples of **correct** code for this rule:
 ```js
 /* eslint no-compare-neg-zero: "error" */
 
-if (x === 0) {
-    // doSomething()...
-}
+const isZero = x === 0;
+const isPositive = 0 < x;
+const isNotZero = x !== 0;
 ```
 
 :::
@@ -42,9 +57,8 @@ if (x === 0) {
 ```js
 /* eslint no-compare-neg-zero: "error" */
 
-if (Object.is(x, -0)) {
-    // doSomething()...
-}
+const isNegativeZero = Object.is(x, -0);
+const isNotNegativeZero = !Object.is(x, -0);
 ```
 
 :::
@@ -52,3 +66,7 @@ if (Object.is(x, -0)) {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If you write tests that demonstrate how JavaScript comparison operators treat negative zero, you might want to disable this rule for those tests.
