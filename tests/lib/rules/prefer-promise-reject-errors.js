@@ -31,6 +31,8 @@ ruleTester.run("prefer-promise-reject-errors", rule, {
 		"Promise.reject(new Error('foo'))",
 		"Promise.reject(foo || 5)",
 		"Promise.reject(5 && foo)",
+		"Promise.reject(...args)",
+		"new Promise((resolve, reject) => reject(...args))",
 		"new Foo((resolve, reject) => reject(5))",
 		"new Promise(function(resolve, reject) { return function(reject) { reject(5) } })",
 		"new Promise(function(resolve, reject) { if (foo) { const reject = somethingElse; reject(5) } })",
@@ -100,6 +102,18 @@ ruleTester.run("prefer-promise-reject-errors", rule, {
 			options: [{ allowEmptyReject: true }],
 		},
 		"Promise.reject('foo', somethingElse)",
+		{
+			code: "Promise.reject('foo', ...args)",
+			errors: [
+				{
+					messageId: "rejectAnError",
+					line: 1,
+					column: 1,
+					endLine: 1,
+					endColumn: 31,
+				},
+			],
+		},
 		"new Promise(function(resolve, reject) { reject(5) })",
 		"new Promise((resolve, reject) => { reject(5) })",
 		"new Promise((resolve, reject) => reject(5))",
