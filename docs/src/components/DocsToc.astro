@@ -13,9 +13,11 @@ interface Props {
 const { toc } = Astro.props;
 ---
 
-<nav class="docs-toc c-toc" aria-labelledby="js-toc-label">{toc.length > 0 && (
-	<>
-		<h2 class="c-toc__label" id="js-toc-label">Table of Contents</h2>
-		<div class="c-toc__panel" id="js-toc-panel" set:html={toc} />
-	</>
-)}</nav>
+<nav class="docs-toc c-toc" aria-labelledby="js-toc-label">
+	{toc.length > 0 && (
+		<>
+			<h2 class="c-toc__label" id="js-toc-label">Table of Contents</h2>
+			<div class="c-toc__panel" id="js-toc-panel" set:html={toc} />
+		</>
+	)}
+</nav>

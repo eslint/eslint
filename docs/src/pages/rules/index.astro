@@ -29,65 +29,59 @@ const { deprecated, removed } = rulesCategories;
 
 	<RuleCategories index recommended fixable frozen hasSuggestions />
 
-	{
-		types.map(([type, typeRules]) => (
-			<>
-				<h2 id={slugify(rulesCategories[type].displayName)}>
-					{rulesCategories[type].displayName}
-				</h2>
-				<p set:html={rulesCategories[type].description} />
-				{typeRules.map(rule => (
-					<Rule
-						name={rule.name}
-						descriptionHTML={markdownInline(rule.description)}
-						categories={{
-							recommended: rule.recommended,
-							fixable: rule.fixable,
-							frozen: rule.frozen,
-							hasSuggestions: rule.hasSuggestions,
-						}}
-					/>
-				))}
-			</>
-		))
-	}
+	{types.map(([type, typeRules]) => (
+		<>
+			<h2 id={slugify(rulesCategories[type].displayName)}>
+				{rulesCategories[type].displayName}
+			</h2>
+			<p set:html={rulesCategories[type].description} />
+			{typeRules.map(rule => (
+				<Rule
+					name={rule.name}
+					descriptionHTML={markdownInline(rule.description)}
+					categories={{
+						recommended: rule.recommended,
+						fixable: rule.fixable,
+						frozen: rule.frozen,
+						hasSuggestions: rule.hasSuggestions,
+					}}
+				/>
+			))}
+		</>
+	))}
 
-	{
-		rules.deprecated && (
-			<>
-				<h2 id={slugify(deprecated.displayName)}>
-					{deprecated.displayName}
-				</h2>
-				<p set:html={deprecated.description} />
-				{rules.deprecated.map(rule => (
-					<Rule
-						name={rule.name}
-						deprecated
-						replacedBy={rule.replacedBy}
-						categories={{
-							recommended: rule.recommended,
-							fixable: rule.fixable,
-							hasSuggestions: rule.hasSuggestions,
-						}}
-					/>
-				))}
-			</>
-		)
-	}
+	{rules.deprecated && (
+		<>
+			<h2 id={slugify(deprecated.displayName)}>
+				{deprecated.displayName}
+			</h2>
+			<p set:html={deprecated.description} />
+			{rules.deprecated.map(rule => (
+				<Rule
+					name={rule.name}
+					deprecated
+					replacedBy={rule.replacedBy}
+					categories={{
+						recommended: rule.recommended,
+						fixable: rule.fixable,
+						hasSuggestions: rule.hasSuggestions,
+					}}
+				/>
+			))}
+		</>
+	)}
 
-	{
-		rules.removed && (
-			<>
-				<h2 id={slugify(removed.displayName)}>{removed.displayName}</h2>
-				<p set:html={removed.description} />
-				{rules.removed.map(rule => (
-					<Rule
-						name={rule.removed}
-						removed
-						replacedBy={rule.replacedBy}
-					/>
-				))}
-			</>
-		)
-	}
+	{rules.removed && (
+		<>
+			<h2 id={slugify(removed.displayName)}>{removed.displayName}</h2>
+			<p set:html={removed.description} />
+			{rules.removed.map(rule => (
+				<Rule
+					name={rule.removed}
+					removed
+					replacedBy={rule.replacedBy}
+				/>
+			))}
+		</>
+	)}
 </DocLayout>

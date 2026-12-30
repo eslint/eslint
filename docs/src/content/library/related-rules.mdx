@@ -15,7 +15,9 @@ The component expects an array of rule names.
 import RelatedRules from "@/components/RelatedRules.astro";
 ---
 
-<RelatedRules rules={["no-extra-semi", "no-unexpected-multiline", "semi-spacing"]} />
+<RelatedRules
+	rules={["no-extra-semi", "no-unexpected-multiline", "semi-spacing"]}
+/>
 ```
 
 Rule pages don't use the component directly. The rules listed under `related_rules` in the front matter of a rule page are rendered with this component.

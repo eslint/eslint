@@ -73,9 +73,7 @@ const deprecated = ruleMeta?.deprecated;
 const replacedBy = deprecated?.replacedBy?.[0];
 const hasCategories = Boolean(
 	ruleMeta &&
-		(ruleMeta.docs.recommended ||
-			ruleMeta.fixable ||
-			ruleMeta.hasSuggestions),
+	(ruleMeta.docs.recommended || ruleMeta.fixable || ruleMeta.hasSuggestions),
 );
 
 // the sections that are added after the content of the page
@@ -158,115 +156,92 @@ async function getEditLink(): Promise<string> {
 			<main id="main" tabindex="-1" class="docs-main">
 				<div class="docs-main__content">
 					<h1>{title}</h1>
-					{
-						ruleMeta && (
-							<>
-								<p
-									set:html={markdown(
-										ruleMeta.docs.description,
-									)}
+					{ruleMeta && (
+						<>
+							<p set:html={markdown(ruleMeta.docs.description)} />
+							<RuleCategories
+								index={hasCategories}
+								recommended={ruleMeta.docs.recommended}
+								fixable={ruleMeta.fixable}
+								frozen={ruleMeta.docs.frozen}
+								hasSuggestions={ruleMeta.hasSuggestions}
+							/>
+							{deprecated && (
+								<Alert
+									type="important"
+									text={getDeprecatedDescription()}
+									url={deprecated.url}
 								/>
-								<RuleCategories
-									index={hasCategories}
-									recommended={ruleMeta.docs.recommended}
-									fixable={ruleMeta.fixable}
-									frozen={ruleMeta.docs.frozen}
-									hasSuggestions={ruleMeta.hasSuggestions}
-								/>
-								{deprecated && (
-									<Alert
-										type="important"
-										text={getDeprecatedDescription()}
-										url={deprecated.url}
-									/>
-								)}
-							</>
-						)
-					}
+							)}
+						</>
+					)}
 
 					<DocsToc toc={toc} />
 
 					<Fragment set:html={content} />
 
-					{
-						handledByTypescript && (
-							<>
-								<h2 id="handled_by_typescript">
-									Handled by TypeScript
-								</h2>
-								<p>
-									It is safe to disable this rule when using
-									TypeScript because TypeScript's compiler
-									enforces this check.
-								</p>
-								{extraTypescriptInfo && (
-									<p
-										set:html={markdown(
-											extraTypescriptInfo,
-										)}
-									/>
-								)}
-							</>
-						)
-					}
+					{handledByTypescript && (
+						<>
+							<h2 id="handled_by_typescript">
+								Handled by TypeScript
+							</h2>
+							<p>
+								It is safe to disable this rule when using
+								TypeScript because TypeScript's compiler
+								enforces this check.
+							</p>
+							{extraTypescriptInfo && (
+								<p set:html={markdown(extraTypescriptInfo)} />
+							)}
+						</>
+					)}
 
-					{
-						relatedRules && (
-							<>
-								<h2 id="related-rules">Related Rules</h2>
-								<RelatedRules rules={relatedRules} />
-							</>
-						)
-					}
+					{relatedRules && (
+						<>
+							<h2 id="related-rules">Related Rules</h2>
+							<RelatedRules rules={relatedRules} />
+						</>
+					)}
 
-					{
-						addedVersion && (
-							<>
-								<h2 id="version">Version</h2>
-								<p>
-									This rule was introduced in ESLint v
-									{addedVersion}
-									{removedVersion &&
-										` and removed in v${removedVersion}`}.
-								</p>
-							</>
-						)
-					}
+					{addedVersion && (
+						<>
+							<h2 id="version">Version</h2>
+							<p>
+								{`This rule was introduced in ESLint v${addedVersion}${removedVersion ? ` and removed in v${removedVersion}` : ""}.`}
+							</p>
+						</>
+					)}
 
-					{
-						furtherReading && (
-							<>
-								<h2 id="further-reading">Further Reading</h2>
-								{furtherReading.map(link => (
-									<LinkCard url={link} />
-								))}
-							</>
-						)
-					}
+					{furtherReading && (
+						<>
+							<h2 id="further-reading">Further Reading</h2>
+							{furtherReading.map(link => (
+								<LinkCard url={link} />
+							))}
+						</>
+					)}
 
-					{
-						ruleMeta && (
-							<>
-								<h2 id="resources">Resources</h2>
-								<ul>
-									<li>
-										<a
-											href={`https://github.com/eslint/eslint/blob/main/lib/rules/${title}.js`}
-										>
-											Rule source
-										</a>
-									</li>
-									<li>
-										<a
-											href={`https://github.com/eslint/eslint/blob/main/tests/lib/rules/${title}.js`}
-										>
-											Tests source
-										</a>
-									</li>
-								</ul>
-							</>
-						)
-					}
+					{ruleMeta && (
+						<>
+							<h2 id="resources">Resources</h2>
+							<ul>
+								<li>
+									<a
+										href={`https://github.com/eslint/eslint/blob/main/lib/rules/${title}.js`}
+									>
+										Rule source
+									</a>
+								</li>
+								<li>
+									<a
+										href={`https://github.com/eslint/eslint/blob/main/tests/lib/rules/${title}.js`}
+									>
+										Tests source
+									</a>
+								</li>
+							</ul>
+						</>
+					)}
 				</div>
 
 				<div class="docs-edit-link">
@@ -297,9 +272,10 @@ async function getEditLink(): Promise<string> {
 				stroke-width="2"
 				viewBox="0 0 24 24"
 				width="24"
-				><line x1="12" x2="12" y1="19" y2="5"></line><polyline
-					points="5 12 12 5 19 12"></polyline></svg
 			>
+				<line x1="12" x2="12" y1="19" y2="5"></line>
+				<polyline points="5 12 12 5 19 12"></polyline>
+			</svg>
 		</a>
 	</div>
 

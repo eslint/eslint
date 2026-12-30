@@ -30,13 +30,32 @@ const { domain, title, logo } = urlData;
 
 <article class="resource">
 	<div class="resource__image">
-		<img class="resource__img" width="75" height="75" src={logo ?? "/icon.svg"} alt={`Avatar image for ${domain}`} onerror="this.onerror = null; this.src = '/icon.svg'" />
+		<img
+			class="resource__img"
+			width="75"
+			height="75"
+			src={logo ?? "/icon.svg"}
+			alt={`Avatar image for ${domain}`}
+			onerror="this.onerror = null; this.src = '/icon.svg'"
+		/>
 	</div>
 	<div class="resource__content">
-		<a href={url} class="resource__title" set:html={` ${title} `} /><br>
+		<a href={url} class="resource__title" set:html={` ${title} `} /><br />
 		<span class="resource__domain" set:html={` ${domain}`} />
 	</div>
-	<svg class="c-icon resource__icon" width="13" height="12" viewBox="0 0 13 12" fill="none">
-	<path d="M1.5 11L11.5 1M11.5 1H1.5M11.5 1V11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+	<svg
+		class="c-icon resource__icon"
+		width="13"
+		height="12"
+		viewBox="0 0 13 12"
+		fill="none"
+	>
+		<path
+			d="M1.5 11L11.5 1M11.5 1H1.5M11.5 1V11"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		/>
 	</svg>
 </article>

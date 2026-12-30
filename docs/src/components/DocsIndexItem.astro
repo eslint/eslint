@@ -22,9 +22,13 @@ const hasChildren = entry.children.length > 0;
 ---
 
 <li class="docs-index__item" data-has-children={hasChildren ? "" : undefined}>
-	<a href={withBase(entry.url)} aria-current={entry.url === pageUrl ? "true" : undefined}>{entry.title}</a>{hasChildren && (
-		<ul data-child-list>
-			{entry.children.map(child => <Astro.self entry={child} pageUrl={pageUrl} />)}
-		</ul>
-	)}
+	<a
+		href={withBase(entry.url)}
+		aria-current={entry.url === pageUrl ? "true" : undefined}
+		>{entry.title}</a
+	>{hasChildren && <ul data-child-list>
+		{entry.children.map(child => (
+			<Astro.self entry={child} pageUrl={pageUrl} />
+		))}
+	</ul>}
 </li>

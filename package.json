@@ -97,7 +97,7 @@
     "pre-commit": "lint-staged"
   },
   "lint-staged": {
-    "*.{js,json,jsonc,json5,yml,yaml}": [
+    "*.{js,cjs,json,jsonc,json5,yml,yaml}": [
       "eslint --fix",
       "prettier --write"
     ],
@@ -105,7 +105,7 @@
       "markdownlint-cli2 --fix",
       "prettier --write"
     ],
-    "!({{*.,**/*.}{js,json,jsonc,json5,yml,yaml},docs/src/**/*.md})": "prettier --write --ignore-unknown",
+    "!({{*.,**/*.}{js,cjs,json,jsonc,json5,yml,yaml},docs/src/**/*.md})": "prettier --write --ignore-unknown",
     "lib/rules/*.js": [
       "node tools/update-eslint-all.js",
       "node tools/update-eslint-recommended.js",
@@ -210,6 +210,7 @@
     "node-polyfill-webpack-plugin": "^1.0.3",
     "npm-license": "^0.3.3",
     "prettier": "3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
     "progress": "^2.0.3",
     "proxyquire": "^2.0.1",
     "regenerator-runtime": "^0.14.0",

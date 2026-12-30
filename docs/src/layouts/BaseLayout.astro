@@ -23,9 +23,7 @@ interface Props {
 }
 
 const { title, hook, pageUrl } = Astro.props;
-const ruleMeta = title
-	? (rulesMeta as Record<string, any>)[title]
-	: undefined;
+const ruleMeta = title ? (rulesMeta as Record<string, any>)[title] : undefined;
 const pageTitle = site.shared.title_format.replace(
 	"PAGE_TITLE",
 	title ?? site[hook!]?.title,
@@ -132,9 +130,11 @@ const fontStyles = `
 		<base href={relativePageUrl} />
 
 		<!-- favicon -->
-		<link rel="icon" href="/favicon.ico" sizes="any" /><!-- 32×32 -->
+		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<!-- 32×32 -->
 		<link rel="icon" href="/icon.svg" type="image/svg+xml" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" /><!-- 180×180 -->
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<!-- 180×180 -->
 		<link rel="manifest" href="/manifest.webmanifest" />
 
 		<!-- social sharing previews. Make sure every page template has title, desc, and cover url -->
@@ -218,7 +218,9 @@ const fontStyles = `
 			import "../scripts/search.js";
 		</script>
 		<link rel="stylesheet" href={printStylesheet} media="print" />
-		<script is:inline src="https://unpkg.com/anchor-js@4.3.1/anchor.min.js"
+		<script
+			is:inline
+			src="https://unpkg.com/anchor-js@4.3.1/anchor.min.js"
 		></script>
 	</head>
 
@@ -229,20 +231,26 @@ const fontStyles = `
 
 		<slot />
 
-		<script is:inline src={withBase("/assets/js/css-vars-ponyfill@2.js")}
+		<script
+			is:inline
+			src={withBase("/assets/js/css-vars-ponyfill@2.js")}
 		></script>
-		<script is:inline src={withBase("/assets/js/focus-visible.js")}></script>
+		<script
+			is:inline
+			src={withBase("/assets/js/focus-visible.js")}
+		></script>
 		<script is:inline src={withBase("/assets/js/main.js")}></script>
 		<script is:inline src={withBase("/assets/js/tabs.js")}></script>
-		<script is:inline src={withBase("/assets/js/scroll-up-btn.js")}></script>
+		<script
+			is:inline
+			src={withBase("/assets/js/scroll-up-btn.js")}
+		></script>
 		<Analytics />
-		{
-			hook === "component-library" && (
-				<script
-					is:inline
-					src={withBase("/assets/js/components-index.js")}
-				/>
-			)
-		}
+		{hook === "component-library" && (
+			<script
+				is:inline
+				src={withBase("/assets/js/components-index.js")}
+			/>
+		)}
 	</body>
 </html>

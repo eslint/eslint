@@ -56,46 +56,71 @@ const isRemoved = removed === true;
 const hasReplacement = Boolean(replacedBy?.length);
 ---
 
-<article class:list={["rule", isDeprecated && "rule--deprecated", isRemoved && "rule--removed"]}>
+<article
+	class:list={[
+		"rule",
+		isDeprecated && "rule--deprecated",
+		isRemoved && "rule--removed",
+	]}
+>
 	<div class="rule__content">
 		{isDeprecated || isRemoved ? (
 			<p class="rule__name">
 				{name}
-				<span class="rule__status">{isDeprecated ? "deprecated" : "removed"}</span>
+				<span class="rule__status"
+					>{isDeprecated ? "deprecated" : "removed"}</span
+				>
 			</p>
 		) : (
 			<div class="rule__name_wrapper">
-				<a href={withBase(`/rules/${name}`)} class="rule__name">{name}</a>
-				{categories?.frozen && (
-					<p class="frozen"> ❄️ <span class="visually-hidden">Frozen</span></p>
-				)}
+				<a href={withBase(`/rules/${name}`)} class="rule__name"
+					>{name}</a
+				>
+				{categories?.frozen && <p class="frozen">
+					❄️ <span class="visually-hidden">Frozen</span>
+				</p>}
 			</div>
 		)}
 		{(isDeprecated || isRemoved) && hasReplacement ? (
-			<p class="rule__description">Replaced by <RuleList specifiers={replacedBy ?? []} /></p>
+			<p class="rule__description">
+				Replaced by <RuleList specifiers={replacedBy ?? []} />
+			</p>
 		) : descriptionHTML === undefined ? (
 			<p class="rule__description">{description}</p>
 		) : (
 			<p class="rule__description" set:html={descriptionHTML} />
 		)}
 	</div>
-	{(removed === undefined || removed === null) && (
-		<div class="rule__categories">
-			<span class="visually-hidden">Categories:</span>
-			{deprecated ? (
-				<p class="rule__categories__type">❌</p>
-			) : (
-				<p class="rule__categories__type" aria-hidden={categories?.recommended === false ? "true" : undefined}>
-					✅ <span class="visually-hidden">Extends</span>
-				</p>
-			)}
+	{(removed === undefined || removed === null) && <div
+		class="rule__categories"
+	>
+		<span class="visually-hidden">Categories:</span>
+		{deprecated ? (
+			<p class="rule__categories__type">❌</p>
+		) : (
+			<p
+				class="rule__categories__type"
+				aria-hidden={
+					categories?.recommended === false ? "true" : undefined
+				}
+			>
+				✅ <span class="visually-hidden">Extends</span>
+			</p>
+		)}
 
-			<p class="rule__categories__type" aria-hidden={categories?.fixable === false ? "true" : undefined}>
-				🔧 <span class="visually-hidden">Fix</span>
-			</p>
-			<p class="rule__categories__type" aria-hidden={categories?.hasSuggestions === false ? "true" : undefined}>
-				💡 <span class="visually-hidden">Suggestions</span>
-			</p>
-		</div>
-	)}
+		<p
+			class="rule__categories__type"
+			aria-hidden={categories?.fixable === false ? "true" : undefined}
+		>
+			🔧 <span class="visually-hidden">Fix</span>
+		</p>
+		<p
+			class="rule__categories__type"
+			aria-hidden={
+				categories?.hasSuggestions === false ? "true" : undefined
+			}
+		>
+			💡 <span class="visually-hidden">Suggestions</span>
+		</p>
+	</div>}
 </article>
