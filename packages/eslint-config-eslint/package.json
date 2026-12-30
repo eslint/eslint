@@ -64,7 +64,7 @@
   "dependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.7.1",
     "@eslint/js": "^10.0.1",
-    "eslint-plugin-jsdoc": "^62.7.0",
+    "eslint-plugin-jsdoc": "^65.10.4",
     "eslint-plugin-n": "^17.11.1",
     "eslint-plugin-regexp": "^3.1.0",
     "eslint-plugin-unicorn": "^63.0.0"
