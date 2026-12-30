@@ -1,6 +1,7 @@
 {
     "name": "docs-eslint",
     "private": true,
+    "type": "module",
     "version": "10.17.0",
     "description": "",
     "keywords": [],
@@ -17,13 +18,14 @@
     },
     "devDependencies": {
         "@astrojs/mdx": "^8.1.6",
+        "@types/js-yaml": "^4.0.9",
         "@types/markdown-it": "^14.1.2",
         "@types/node": "^24.19.4",
         "@typescript-eslint/parser": "^8.58.2",
         "algoliasearch": "^4.12.1",
         "astro": "^7.4.13",
         "autoprefixer": "^10.4.13",
-        "github-slugger": "^1.5.0",
+        "github-slugger": "^2.0.0",
         "js-yaml": "^4.1.1",
         "markdown-it": "^14.2.0",
         "markdown-it-anchor": "^9.2.0",
@@ -35,7 +37,7 @@
         "stylelint-config-html": "^2.0.0",
         "stylelint-config-standard": "^40.0.0",
         "stylelint-config-standard-scss": "^17.0.0",
-        "typescript": "^5.9.3"
+        "typescript": "^6.0.3"
     },
     "engines": {
         "node": ">=24"

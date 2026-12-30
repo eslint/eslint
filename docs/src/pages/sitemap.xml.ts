@@ -5,7 +5,7 @@
 
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { HAS_SITEMAP } from "@/lib/environment.mjs";
+import { HAS_SITEMAP } from "@/lib/environment.js";
 import { site, withBase } from "@/lib/site";
 
 // pages that aren't in a collection

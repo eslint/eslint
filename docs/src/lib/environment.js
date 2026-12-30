@@ -1,6 +1,6 @@
 /**
  * @fileoverview Details about where the site is being built, taken from the
- * environment variables that Netlify sets. Shared by `astro.config.mjs` and
+ * environment variables that Netlify sets. Shared by `astro.config.js` and
  * the site itself.
  * @author Nicholas C. Zakas
  */

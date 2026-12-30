@@ -1,6 +1,6 @@
 "use strict";
 
-const { docsExampleCodeToParsableCode } = require("./code-block-utils");
+const { docsExampleCodeToParsableCode } = require("./code-block-utils.cjs");
 
 /** @typedef {import("../../lib/types").Linter.LanguageOptions} JSLanguageOptions */
 

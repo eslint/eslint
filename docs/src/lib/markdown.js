@@ -40,13 +40,13 @@
 //-----------------------------------------------------------------------------
 
 import { createRequire } from "node:module";
-import GithubSlugger from "github-slugger";
+import { slug } from "github-slugger";
 import { load as loadYaml } from "js-yaml";
-import markdownIt from "markdown-it";
+import MarkdownIt from "markdown-it";
 import markdownItAnchor from "markdown-it-anchor";
 import markdownItContainer from "markdown-it-container";
-import { CONTEXT } from "./environment.mjs";
-import { flags } from "./flags.mjs";
+import { CONTEXT } from "./environment.js";
+import { flags } from "./flags.js";
 
 /*
  * These are CommonJS modules. The tools are shared with the scripts in the
@@ -57,15 +57,14 @@ const require = createRequire(import.meta.url);
 const Prism = require("prismjs");
 const loadLanguages = require("prismjs/components/");
 const typescriptESLintParser = require("@typescript-eslint/parser");
-const markdownItRuleExample = require("../../tools/markdown-it-rule-example");
-const prismESLintHook = require("../../tools/prism-eslint-hook");
+const markdownItRuleExample = require("../../tools/markdown-it-rule-example.cjs");
+const prismESLintHook = require("../../tools/prism-eslint-hook.cjs");
 const conversions = require("../_data/conversions.json");
 
 //-----------------------------------------------------------------------------
 // Type Definitions
 //-----------------------------------------------------------------------------
 
-/** @typedef {import("markdown-it").default} MarkdownIt */
 /** @typedef {import("markdown-it").Token} MarkdownItToken */
 
 /**
@@ -102,7 +101,7 @@ function highlight(md, str, lang) {
 			loadLanguages([lang]);
 			result = Prism.highlight(str, Prism.languages[lang], lang);
 		} catch (err) {
-			console.log(lang, err);
+			console.log(lang, err); // eslint-disable-line no-console -- Shown in the build log
 
 			// we still want to wrap the result later
 			result = md.utils.escapeHtml(str);
@@ -369,6 +368,7 @@ ${tabs}
 `;
 }
 
+/* eslint-disable camelcase -- These are the names of the code blocks in the Markdown files. */
 const generatedBlocks = {
 	/**
 	 * Shows a command of npm, such as `npm install`, for each package manager.
@@ -476,6 +476,7 @@ ${rows}
 `;
 	},
 };
+/* eslint-enable camelcase -- End of the code block names. */
 
 /**
  * Replaces the code blocks that are options for generated markup.
@@ -499,7 +500,8 @@ function generatedBlocksPlugin(md) {
 		 * @returns {string} The markup.
 		 */
 		function renderCode(code) {
-			const codeToken = new token.constructor("fence", "code", 0);
+			const Token = token.constructor;
+			const codeToken = new Token("fence", "code", 0);
 
 			codeToken.info = "shell";
 			codeToken.content = code;
@@ -515,14 +517,14 @@ function generatedBlocksPlugin(md) {
 // Renderer
 //-----------------------------------------------------------------------------
 
-const md = markdownIt({
+const md = new MarkdownIt({
 	html: true,
 	linkify: true,
 	typographer: true,
 	highlight: (str, lang) => highlight(md, str, lang),
 })
 	.use(markdownItAnchor, {
-		slugify: s => GithubSlugger.slug(s),
+		slugify: s => slug(s),
 	})
 	.use(markdownItContainer, "img-container", {})
 	.use(markdownItContainer, "rule-example", ruleExampleOptions)

@@ -3,7 +3,7 @@
  *
  * The pages are the Markdown files in `src/content/docs`. Each one is
  * published at the same path, so `rules/semi.md` becomes `/rules/semi`. Pages
- * are rendered with markdown-it (see `markdown.mjs`), and Astro processes the
+ * are rendered with markdown-it (see `markdown.js`), and Astro processes the
  * images that they link to with relative paths.
  * @author Nicholas C. Zakas
  */
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { load as loadYaml } from "js-yaml";
 import rulesMeta from "../_data/rules_meta.json";
-import { renderMarkdown } from "./markdown.mjs";
+import { renderMarkdown } from "./markdown.js";
 
 //-----------------------------------------------------------------------------
 // Data
@@ -68,14 +68,19 @@ export function docsLoader(): Loader {
 						path.join(sourceDir, relativePath),
 						"utf8",
 					);
-				} catch {
+				} catch (error) {
+					// other failures must not silently drop the page
+					if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+						throw error;
+					}
+
 					store.delete(id);
 					return;
 				}
 
 				const match = FRONT_MATTER.exec(source);
-				const frontmatter =
-					(match && loadYaml(match.groups!.yaml)) || {};
+				const frontmatter = ((match && loadYaml(match.groups!.yaml)) ||
+					{}) as { title: string };
 				const content = match ? source.slice(match[0].length) : source;
 
 				// index pages are published as directories: `use/index` -> `/use/`

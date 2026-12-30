@@ -18,7 +18,7 @@ import rules from "../_data/rules.json";
 import rulesMeta from "../_data/rules_meta.json";
 import localVersions from "../_data/versions.json";
 import packageJson from "../../package.json";
-import { CONTEXT, GIT_BRANCH, PATH_PREFIX } from "./environment.mjs";
+import { CONTEXT, GIT_BRANCH, PATH_PREFIX } from "./environment.js";
 
 //-----------------------------------------------------------------------------
 // Type Definitions

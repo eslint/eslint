@@ -8,13 +8,13 @@
 // Imports
 //-----------------------------------------------------------------------------
 
-import GithubSlugger from "github-slugger";
+import { slug } from "github-slugger";
 import { load as loadYaml } from "js-yaml";
 import markdownIt from "markdown-it";
 import config from "../_data/config.json";
 import languages from "../_data/languages.json";
 import links from "../_data/links.json";
-import { PATH_PREFIX, SITE_NAME } from "./environment.mjs";
+import { PATH_PREFIX, SITE_NAME } from "./environment.js";
 
 //-----------------------------------------------------------------------------
 // Helpers
@@ -33,7 +33,7 @@ const sites = import.meta.glob<string>("../_data/sites/*.yml", {
 // Exports
 //-----------------------------------------------------------------------------
 
-export { GIT_BRANCH, NOINDEX, isNumberVersion } from "./environment.mjs";
+export { GIT_BRANCH, NOINDEX, isNumberVersion } from "./environment.js";
 export { config, languages, links };
 
 /**
@@ -77,7 +77,7 @@ export function fill(
  * @returns The ID.
  */
 export function slugify(text: string): string {
-	return GithubSlugger.slug(text);
+	return slug(text);
 }
 
 /**

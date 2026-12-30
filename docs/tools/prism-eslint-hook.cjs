@@ -5,7 +5,7 @@
 "use strict";
 
 const Prism = require("prismjs");
-const { docsExampleCodeToParsableCode } = require("./code-block-utils");
+const { docsExampleCodeToParsableCode } = require("./code-block-utils.cjs");
 
 let isAvailable = false;
 let Linter = null;

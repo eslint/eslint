@@ -11,7 +11,7 @@ import fs from "node:fs";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import { load as loadYaml } from "js-yaml";
-import { PATH_PREFIX, SITE_NAME } from "./src/lib/environment.mjs";
+import { PATH_PREFIX, SITE_NAME } from "./src/lib/environment.js";
 
 //-----------------------------------------------------------------------------
 // Site Data
