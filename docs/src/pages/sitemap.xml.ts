@@ -21,7 +21,6 @@ export const GET: APIRoute = async () => {
 		return new Response(null, { status: 404 });
 	}
 
-	const lastmod = new Date().toISOString();
 	const pages = [
 		...(await getCollection("docs"))
 			.filter(entry => entry.data.title)
@@ -36,7 +35,6 @@ export const GET: APIRoute = async () => {
 			page => `
 	<url>
 		<loc>https://${site.hostname}${withBase(page)}</loc>
-		<lastmod>${lastmod}</lastmod>
 		<changefreq>weekly</changefreq>
 	</url>`,
 		)

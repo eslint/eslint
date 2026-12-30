@@ -17,7 +17,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Loader, LoaderContext } from "astro/loaders";
 import { load as loadYaml } from "js-yaml";
-import rulesMeta from "../_data/rules_meta.json";
 import { renderMarkdown } from "./markdown.js";
 
 //-----------------------------------------------------------------------------
@@ -25,6 +24,9 @@ import { renderMarkdown } from "./markdown.js";
 //-----------------------------------------------------------------------------
 
 const SOURCE_DIR = "src/content/docs";
+
+// decides whether the examples of a rule link to the Playground
+const RULES_META_FILE = "src/_data/rules_meta.json";
 
 const FRONT_MATTER = /^---\r?\n(?<yaml>[\s\S]*?)\r?\n---\r?\n?/u;
 
@@ -51,6 +53,10 @@ export function docsLoader(): Loader {
 			} = context;
 			const root = fileURLToPath(config.root);
 			const sourceDir = path.resolve(root, SOURCE_DIR);
+			const rulesMetaPath = path.resolve(root, RULES_META_FILE);
+			const readRulesMeta = async () =>
+				JSON.parse(await fs.readFile(rulesMetaPath, "utf8"));
+			let rulesMeta = await readRulesMeta();
 
 			/**
 			 * Loads one page into the store, or removes it if it was deleted.
@@ -104,7 +110,10 @@ export function docsLoader(): Loader {
 					data,
 					body: content,
 					filePath,
-					digest: generateDigest(source),
+
+					// the store ignores an entry whose digest is unchanged, and
+					// the HTML also depends on the metadata of the rules
+					digest: generateDigest(source + html),
 					rendered: { html, metadata: { imagePaths } },
 					assetImports: imagePaths,
 				});
@@ -124,7 +133,39 @@ export function docsLoader(): Loader {
 				// changes to a file are applied in order so that a slow load
 				// can never overwrite the result of a later change or deletion
 				const pending = new Map<string, Promise<void>>();
+				const queueSync = (relativePath: string) => {
+					pending.set(
+						relativePath,
+						(pending.get(relativePath) ?? Promise.resolve())
+							.then(() => syncFile(relativePath))
+							.catch(error => logger.error(String(error))),
+					);
+				};
+				const reloadRules = async () => {
+					const oldRulesMeta = rulesMeta;
+
+					rulesMeta = await readRulesMeta();
+
+					// pages only depend on whether their rule has metadata
+					for (const [id, { data }] of store.entries()) {
+						const title = String(data.title);
+
+						if (
+							Object.hasOwn(oldRulesMeta, title) !==
+							Object.hasOwn(rulesMeta, title)
+						) {
+							queueSync(`${id}.md`);
+						}
+					}
+				};
 				const onChange = (changedPath: string) => {
+					if (path.resolve(changedPath) === rulesMetaPath) {
+						reloadRules().catch(error =>
+							logger.error(String(error)),
+						);
+						return;
+					}
+
 					const relativePath = path
 						.relative(sourceDir, changedPath)
 						.replaceAll("\\", "/");
@@ -136,15 +177,10 @@ export function docsLoader(): Loader {
 						return;
 					}
 
-					pending.set(
-						relativePath,
-						(pending.get(relativePath) ?? Promise.resolve())
-							.then(() => syncFile(relativePath))
-							.catch(error => logger.error(String(error))),
-					);
+					queueSync(relativePath);
 				};
 
-				watcher.add(sourceDir);
+				watcher.add([sourceDir, rulesMetaPath]);
 				watcher.on("add", onChange);
 				watcher.on("change", onChange);
 				watcher.on("unlink", onChange);
