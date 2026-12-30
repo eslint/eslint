@@ -41,6 +41,16 @@ ruleTester.run("no-useless-return", rule, {
 		"function foo() { return 5; }",
 		"function foo() { return null; }",
 		"function foo() { return doSomething(); }",
+		"function foo() { switch (a) { case 1: return; case 2: bar(); } }",
+		"function foo() { switch (a) { case 1: return; break; case 2: bar(); } }",
+		"function foo() { switch (a) { case 1: return; break; default: } bar(); }",
+		"function foo() { try { bar(); } catch (err) { return; } finally { baz(); } }",
+		"function foo() { if (a) { return; } { { bar(); } } }",
+		"function foo() { if (a) { return; } return 1; }",
+		"function foo() { lbl: { if (a) { return; } break lbl; } bar(); }",
+		"function foo() { lbl: { try { bar(); } catch (err) { if (a) { return; } break lbl; } finally { baz(); } } }",
+		"function foo() { try { bar(); } catch (err) { return; } finally { { baz(); } } }",
+		"function foo() { try { bar(); } catch (err) { return; } finally { if (a) { return; } } }",
 		`
           function foo() {
             if (bar) {
@@ -604,6 +614,85 @@ ruleTester.run("no-useless-return", rule, {
 			output: "() => {  }",
 			languageOptions: { ecmaVersion: 6 },
 		},
+		{
+			code: "function foo() { switch (a) { case 1: if (b) { return; } break; case 2: bar(); } }",
+			output: "function foo() { switch (a) { case 1: if (b) {  } break; case 2: bar(); } }",
+		},
+		{
+			code: "function foo() { switch (a) { case 1: return; case 2: break; case 3: bar(); } }",
+			output: "function foo() { switch (a) { case 1:  case 2: break; case 3: bar(); } }",
+		},
+		{
+			code: "function foo() { if (a) { return; } {} function bar() {} }",
+			output: "function foo() { if (a) {  } {} function bar() {} }",
+		},
+
+		// a `break` leaves before the later statement
+		{
+			code: "function foo() { switch (a) { case 1: { if (b) { return; } break; bar(); } } }",
+			output: "function foo() { switch (a) { case 1: { if (b) {  } break; bar(); } } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 50 }],
+		},
+		{
+			code: "function foo() { lbl: { if (a) { return; } break lbl; bar(); } }",
+			output: "function foo() { lbl: { if (a) {  } break lbl; bar(); } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 34 }],
+		},
+		{
+			code: "function foo() { lbl: { if (a) { return; } { break lbl; } bar(); } }",
+			output: "function foo() { lbl: { if (a) {  } { break lbl; } bar(); } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 34 }],
+		},
+		{
+			code: "function foo() { lbl: { switch (a) { case 1: if (b) { return; } break lbl; } bar(); } }",
+			output: "function foo() { lbl: { switch (a) { case 1: if (b) {  } break lbl; } bar(); } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 55 }],
+		},
+		{
+			code: "function foo() { lbl: { try { if (a) { return; } break lbl; } catch (err) {} bar(); } }",
+			output: "function foo() { lbl: { try { if (a) {  } break lbl; } catch (err) {} bar(); } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 40 }],
+		},
+
+		// a `finally` block never completes, so later statements don't run
+		{
+			code: "function foo() { try { bar(); } catch (err) { return; } finally { return; } baz(); }",
+			output: "function foo() { try { bar(); } catch (err) {  } finally { return; } baz(); }",
+			errors: [{ messageId: "unnecessaryReturn", column: 47 }],
+		},
+		{
+			code: "function foo() { try { if (a) { return; } } finally { return 1; } bar(); }",
+			output: "function foo() { try { if (a) {  } } finally { return 1; } bar(); }",
+			errors: [{ messageId: "unnecessaryReturn", column: 33 }],
+		},
+		{
+			code: "function foo() { lbl: { try { if (a) { return; } } finally { break lbl; } bar(); } }",
+			output: "function foo() { lbl: { try { if (a) {  } } finally { break lbl; } bar(); } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 40 }],
+		},
+		{
+			code: "function foo() { lbl: { try { bar(); } catch (err) { return; } finally { break lbl; } baz(); } }",
+			output: "function foo() { lbl: { try { bar(); } catch (err) {  } finally { break lbl; } baz(); } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 54 }],
+		},
+		{
+			code: "function foo() { try { return; } finally { throw err; } bar(); }",
+			output: "function foo() { try {  } finally { throw err; } bar(); }",
+			errors: [{ messageId: "unnecessaryReturn", column: 24 }],
+		},
+
+		// statements in a `finally` block that can't run
+		{
+			code: "function foo() { try { bar(); } catch (err) { return; } finally { return; baz(); } }",
+			output: "function foo() { try { bar(); } catch (err) {  } finally { return; baz(); } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 47 }],
+		},
+		{
+			code: "function foo() { try { bar(); } catch (err) { return; } finally { { return; baz(); } } }",
+			output: "function foo() { try { bar(); } catch (err) {  } finally { { return; baz(); } } }",
+			errors: [{ messageId: "unnecessaryReturn", column: 47 }],
+		},
+
 		{
 			code: "function foo() { return; return; }",
 			output: "function foo() {  return; }",
