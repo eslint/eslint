@@ -11,7 +11,7 @@ This rule restricts what can be thrown as an exception.  When it was first creat
 
 ## Rule Details
 
-This rule is aimed at maintaining consistency when throwing exception by disallowing to throw literals and other expressions which cannot possibly be an `Error` object.
+This rule disallows throwing literals and other expressions that cannot possibly be an `Error` object, as well as the global `undefined` identifier.
 
 Examples of **incorrect** code for this rule:
 
@@ -28,13 +28,14 @@ throw undefined;
 
 throw null;
 
+throw {};
+
 const err = new Error();
 throw "an " + err;
 // err is recast to a string literal
 
-const er2 = new Error();
-throw `${err2}`
-
+const err2 = new Error();
+throw `${err2}`;
 ```
 
 :::
@@ -94,3 +95,7 @@ throw baz.bar;
 ```
 
 :::
+
+## When Not To Use It
+
+If you intentionally throw literals or other values that are not `Error` objects, you can disable this rule.
