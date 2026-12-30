@@ -28,6 +28,8 @@ Regardless of your targeted environment, these escape sequences shouldn't be use
 
 This rule disallows `\8` and `\9` escape sequences in string literals.
 
+If ESLint parses code in strict mode, the parser (instead of this rule) reports the error.
+
 Examples of **incorrect** code for this rule:
 
 ::: incorrect { "sourceType": "script" }
@@ -75,3 +77,7 @@ const quux = "\0\u0038";
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If your codebase exclusively uses strict mode (such as ES modules), `\8` and `\9` escape sequences in string literals are already a syntax error reported by the parser, so you can disable this rule.
