@@ -7,9 +7,11 @@ related_rules:
 
 
 
+Generator functions (`function*`) are designed to produce a sequence of values using the `yield` keyword. A generator function that does not contain any `yield` expression usually does not need to be a generator function and may indicate a mistake.
+
 ## Rule Details
 
-This rule generates warnings for generator functions that do not have the `yield` keyword.
+This rule requires non-empty generator functions to contain at least one `yield` expression. Empty generator functions are allowed.
 
 Examples of **incorrect** code for this rule:
 
@@ -20,6 +22,12 @@ Examples of **incorrect** code for this rule:
 
 function* foo() {
   return 10;
+}
+
+class A {
+  *bar() {
+    return 10;
+  }
 }
 ```
 
@@ -41,7 +49,7 @@ function bar() {
   return 10;
 }
 
-// This rule does not warn on empty generator functions.
+// Empty generator functions are allowed.
 function* baz() { }
 ```
 
@@ -53,4 +61,4 @@ This rule has no options.
 
 ## When Not To Use It
 
-If you don't want to notify generator functions that have no `yield` expression, then it's safe to disable this rule.
+If you intentionally write generator functions without a `yield` expression (for example, to satisfy an interface or return a generator object), you can disable this rule.
