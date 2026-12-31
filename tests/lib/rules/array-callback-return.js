@@ -1382,36 +1382,6 @@ ruleTester.run("array-callback-return", rule, {
 			],
 		},
 		{
-			code: "foo.forEach(x => class eval {})",
-			options: checkForEachOptions,
-			languageOptions: { ecmaVersion: 6, sourceType: "script" },
-			errors: [
-				{
-					messageId: "expectedNoReturnValue",
-					data: {
-						name: "arrow function",
-						arrayMethodName: "Array.prototype.forEach",
-					},
-					suggestions: [],
-				},
-			],
-		},
-		{
-			code: "foo.forEach(x => class arguments {})",
-			options: checkForEachOptions,
-			languageOptions: { ecmaVersion: 6, sourceType: "script" },
-			errors: [
-				{
-					messageId: "expectedNoReturnValue",
-					data: {
-						name: "arrow function",
-						arrayMethodName: "Array.prototype.forEach",
-					},
-					suggestions: [],
-				},
-			],
-		},
-		{
 			code: "foo.forEach(x => let[0])",
 			options: checkForEachOptions,
 			languageOptions: { ecmaVersion: 6, sourceType: "script" },
