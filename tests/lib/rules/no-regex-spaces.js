@@ -27,6 +27,7 @@ ruleTester.run("no-regex-spaces", rule, {
 		"var foo = Baz('  ')",
 		"var foo = Baz.RegExp('  ')",
 		"var foo = RegExp(bar)",
+		"var foo = RegExp()",
 		"var foo = / a b c d /;",
 		"var foo = /bar {3}baz/g;",
 		"var foo = RegExp('bar {3}baz', 'g')",
