@@ -14,6 +14,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { parse, stringify } = require("flatted");
+const sinon = require("sinon");
 const { FileEntryCache } = require("../../../lib/cli-engine/file-entry-cache");
 
 //-----------------------------------------------------------------------------
@@ -310,6 +311,22 @@ describe("FileEntryCache", () => {
 
 			cache.getFileDescriptor(filePath);
 			cache.reconcile();
+
+			assert.isTrue(fs.existsSync(cacheFilePath));
+		});
+
+		it("should not try to create the cache directory if it already exists", () => {
+			const cache = new FileEntryCache(cacheFilePath);
+			const mkdirSync = sinon.spy(fs, "mkdirSync");
+
+			try {
+				cache.getFileDescriptor(filePath);
+				cache.reconcile();
+
+				assert.isTrue(mkdirSync.notCalled);
+			} finally {
+				mkdirSync.restore();
+			}
 
 			assert.isTrue(fs.existsSync(cacheFilePath));
 		});
