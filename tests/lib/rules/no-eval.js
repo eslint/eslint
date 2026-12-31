@@ -139,6 +139,8 @@ ruleTester.run("no-eval", rule, {
 			code: "Array.fromAsync(values, async function (value) { return this.eval(await value); }, context);",
 			languageOptions: { ecmaVersion: 2017 },
 		},
+		"JSON.parse(text, function (key, value) { return this.eval.includes(key) ? value : null; });",
+		"JSON.stringify(obj, function (key, value) { return this.eval(value); });",
 
 		// Allows indirect eval
 		{ code: "(0, eval)('foo')", options: [{ allowIndirect: true }] },

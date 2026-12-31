@@ -34,6 +34,7 @@ And this rule allows `this` keywords in functions below:
 
 * The `call/apply/bind` method of the function is called directly.
 * The function is a callback of array methods (such as `.forEach()`) if `thisArg` is given.
+* The function is the reviver of `JSON.parse()` or the replacer of `JSON.stringify()`.
 * The function has `@this` tag in its JSDoc comment.
 
 And this rule always allows `this` keywords in the following contexts:
@@ -217,6 +218,16 @@ foo.forEach(function() {
     this.a = 0;
     baz(() => this);
 }, thisArg);
+
+JSON.parse(json, function(key, value) {
+    // OK, `this` is in a reviver of `JSON.parse()`.
+    return this.type === "date" && key === "value" ? new Date(value) : value;
+});
+
+JSON.stringify(data, function(key, value) {
+    // OK, `this` is in a replacer of `JSON.stringify()`.
+    return this[key] instanceof Date ? this[key].getTime() : value;
+});
 
 /** @this Foo */
 function foo() {

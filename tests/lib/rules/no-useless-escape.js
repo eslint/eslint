@@ -1221,10 +1221,6 @@ ruleTester.run("no-useless-escape", rule, {
 							messageId: "removeEscape",
 							output: String.raw`var foo = /[-ab]/`,
 						},
-						{
-							messageId: "escapeBackslash",
-							output: String.raw`var foo = /[\\-ab]/`,
-						},
 					],
 				},
 			],
@@ -1451,10 +1447,6 @@ ruleTester.run("no-useless-escape", rule, {
 						{
 							messageId: "removeEscape",
 							output: String.raw`var foo = /[a][-b]/`,
-						},
-						{
-							messageId: "escapeBackslash",
-							output: String.raw`var foo = /[a][\\-b]/`,
 						},
 					],
 				},
@@ -2489,6 +2481,197 @@ ruleTester.run("no-useless-escape", rule, {
 						{
 							messageId: "escapeBackslash",
 							output: String.raw`/[\\@\@]/v`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[\-0-9]/`,
+			errors: [
+				{
+					line: 1,
+					column: 3,
+					message: "Unnecessary escape character: \\-.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[-0-9]/`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[\-0-9]/u`,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [
+				{
+					line: 1,
+					column: 3,
+					message: "Unnecessary escape character: \\-.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[-0-9]/u`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[\-\w]/u`,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [
+				{
+					line: 1,
+					column: 3,
+					message: "Unnecessary escape character: \\-.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[-\w]/u`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[\--a]/`,
+			errors: [
+				{
+					line: 1,
+					column: 3,
+					message: "Unnecessary escape character: \\-.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[--a]/`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[0-9\-]/`,
+			errors: [
+				{
+					line: 1,
+					column: 6,
+					message: "Unnecessary escape character: \\-.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[0-9-]/`,
+						},
+						{
+							messageId: "escapeBackslash",
+							output: String.raw`/[0-9\\-]/`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`new RegExp("[\-0-9]")`,
+			errors: [
+				{
+					line: 1,
+					column: 14,
+					message: "Unnecessary escape character: \\-.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`new RegExp("[-0-9]")`,
+						},
+						{
+							messageId: "escapeBackslash",
+							output: String.raw`new RegExp("[\\-0-9]")`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[+-\-]/`,
+			errors: [
+				{
+					line: 1,
+					column: 5,
+					message: "Unnecessary escape character: \\-.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[+--]/`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[+-\.]/`,
+			errors: [
+				{
+					line: 1,
+					column: 5,
+					message: "Unnecessary escape character: \\..",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[+-.]/`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[a-\~]/`,
+			errors: [
+				{
+					line: 1,
+					column: 5,
+					message: "Unnecessary escape character: \\~.",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[a-~]/`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[\.-a]/`,
+			errors: [
+				{
+					line: 1,
+					column: 3,
+					message: "Unnecessary escape character: \\..",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[.-a]/`,
+						},
+						{
+							messageId: "escapeBackslash",
+							output: String.raw`/[\\.-a]/`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: String.raw`/[[+-\.]]/v`,
+			languageOptions: { ecmaVersion: 2024 },
+			errors: [
+				{
+					line: 1,
+					column: 6,
+					message: "Unnecessary escape character: \\..",
+					suggestions: [
+						{
+							messageId: "removeEscape",
+							output: String.raw`/[[+-.]]/v`,
 						},
 					],
 				},

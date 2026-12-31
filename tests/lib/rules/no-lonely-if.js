@@ -200,5 +200,184 @@ ruleTester.run("no-lonely-if", rule, {
 				"  }",
 			errors,
 		},
+		{
+			// Not fixed; the array would be interpreted as a property access on baz()
+			code:
+				"if (a) {\n" +
+				"  foo()\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"    bar()\n" +
+				"  } else baz()\n" +
+				"}\n" +
+				"[1, 2].forEach(qux)",
+			output: null,
+			errors,
+		},
+		{
+			// Not fixed; baz() would be interpreted as a function call
+			code:
+				"if (a) {\n" +
+				"  foo();\n" +
+				"} else {\n" +
+				"  if (b) bar();\n" +
+				"  else if (c) baz()\n" +
+				"}\n" +
+				"(function () {})()",
+			output: null,
+			errors,
+		},
+		{
+			// Not fixed; the next statement would be on the same line without a semicolon
+			code: "if (a) {} else { if (b) c(); else d() } e()",
+			output: null,
+			errors,
+		},
+		{
+			// Not fixed; (foo) would be interpreted as a call of the function expression
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else while (y) z = function () {}\n" +
+				"}\n" +
+				"(foo)",
+			output: null,
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else while (y) {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else while (y) {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else label: for (;;) {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else label: for (;;) {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else switch (y) {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else switch (y) {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else try {} catch {}\n" +
+				"}\n" +
+				"(foo)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else try {} catch {}\n" +
+				"(foo)",
+			errors,
+		},
+		{
+			code:
+				"if (a) x();\n" +
+				"else {\n" +
+				"  if (b) {} else do {} while (y)\n" +
+				"}\n" +
+				"[1, 2].forEach(f)",
+			output:
+				"if (a) x();\n" +
+				"else if (b) {} else do {} while (y)\n" +
+				"[1, 2].forEach(f)",
+			errors,
+		},
+		{
+			code:
+				"if (a) {\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"  } else do {} while (y);\n" +
+				"}\n" +
+				"e();",
+			output:
+				"if (a) {\n" +
+				"} else if (b) {\n" +
+				"  } else do {} while (y);\n" +
+				"e();",
+			languageOptions: { ecmaVersion: 5, sourceType: "script" },
+			errors,
+		},
+		{
+			// Not fixed; before ES2015, a semicolon is inserted after `do-while` only before a line break
+			code:
+				"if (a) {\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"  } else do {} while (y)\n" +
+				"} e();",
+			output: null,
+			languageOptions: { ecmaVersion: 5, sourceType: "script" },
+			errors,
+		},
+		{
+			code:
+				"if (a) {\n" +
+				"} else {\n" +
+				"  if (b) {\n" +
+				"  } else do {} while (y)\n" +
+				"} e();",
+			output:
+				"if (a) {\n" +
+				"} else if (b) {\n" +
+				"  } else do {} while (y) e();",
+			languageOptions: { ecmaVersion: 2015 },
+			errors,
+		},
+		{
+			// Not fixed; the next statement would be on the same line without a semicolon
+			code:
+				"if (a) {}\n" + "else {\n" + "  if (b) {} else c()\n" + "} d()",
+			output: null,
+			errors,
+		},
+		{
+			code:
+				"if (a) {\n" +
+				"  foo()\n" +
+				"} else {\n" +
+				"  if (b) bar()\n" +
+				"  else {\n" +
+				"    baz()\n" +
+				"  }\n" +
+				"}\n" +
+				"[1, 2].forEach(qux)",
+			output:
+				"if (a) {\n" +
+				"  foo()\n" +
+				"} else if (b) bar()\n" +
+				"  else {\n" +
+				"    baz()\n" +
+				"  }\n" +
+				"[1, 2].forEach(qux)",
+			errors,
+		},
 	],
 });

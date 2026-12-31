@@ -608,5 +608,84 @@ ruleTester.run("no-unneeded-ternary", rule, {
 				},
 			],
 		},
+
+		// Don't fix when the ternary has a comment outside `node.test` or `node.alternate`
+		{
+			code: "var a = x >= 500\n\t? true // the server may recover\n\t: false;",
+			output: null,
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = x === 1 ? false : /* c */ true;",
+			output: null,
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = foo ? true /* c */ : true;",
+			output: null,
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = x === 2 /* c */ ? true : false;",
+			output: null,
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = (x === 2 /* c */) ? true : false;",
+			output: null,
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = x /* c1 */ === 2 ? true /* c2 */ : false;",
+			output: null,
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = foo ? foo /* c */ : bar;",
+			output: null,
+			options: [{ defaultAssignment: false }],
+			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
+		},
+		{
+			code: "var a = foo ? foo : /* c */ bar;",
+			output: null,
+			options: [{ defaultAssignment: false }],
+			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
+		},
+		{
+			code: "var a = foo ? foo : (/* c */ bar);",
+			output: null,
+			options: [{ defaultAssignment: false }],
+			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
+		},
+
+		// Fix when every comment is inside `node.test` or `node.alternate`, or outside the ternary
+		{
+			code: "var a = x /* c */ === 2 ? true : false;",
+			output: "var a = x /* c */ === 2;",
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = x /* c */ === 2 ? false : true;",
+			output: "var a = x /* c */ !== 2;",
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = /* c1 */ x ? true : false /* c2 */;",
+			output: "var a = /* c1 */ !!x /* c2 */;",
+			errors: [{ messageId: "unnecessaryConditionalExpression" }],
+		},
+		{
+			code: "var a = foo ? foo : bar(/* c */);",
+			output: "var a = foo || bar(/* c */);",
+			options: [{ defaultAssignment: false }],
+			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
+		},
+		{
+			code: "var a = /* c1 */ foo ? foo : bar /* c2 */;",
+			output: "var a = /* c1 */ foo || bar /* c2 */;",
+			options: [{ defaultAssignment: false }],
+			errors: [{ messageId: "unnecessaryConditionalAssignment" }],
+		},
 	],
 });

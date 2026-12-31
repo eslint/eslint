@@ -15,7 +15,7 @@ Because the leading zero which identifies an octal literal has been a source of 
 
 ## Rule Details
 
-The rule disallows octal literals.
+This rule disallows numeric literals that begin with a leading zero followed by another digit (legacy octal literals such as `071`, as well as non-octal decimal literals such as `08`). ES6 octal literals using the `0o` or `0O` prefix are allowed.
 
 If ESLint parses code in strict mode, the parser (instead of this rule) reports the error.
 
@@ -28,6 +28,7 @@ Examples of **incorrect** code for this rule:
 
 const num = 071;
 const result = 5 + 07;
+const num2 = 08;
 ```
 
 :::
@@ -39,7 +40,8 @@ Examples of **correct** code for this rule:
 ```js
 /*eslint no-octal: "error"*/
 
-const num  = "071";
+const num = "071";
+const octal = 0o71;
 ```
 
 :::
@@ -47,6 +49,10 @@ const num  = "071";
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If your codebase exclusively uses strict mode (such as ES modules), legacy octal literals and leading-zero decimal literals are already a syntax error reported by the parser, so you can disable this rule.
 
 ## Compatibility
 

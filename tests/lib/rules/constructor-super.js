@@ -154,6 +154,29 @@ ruleTester.run("constructor-super", rule, {
                 }
             }
         `,
+
+		"class A extends B { constructor(handler) { return new Proxy(super(), handler); } }",
+		"class A extends B { constructor() { return super(); } }",
+		"class A extends B { constructor() { try { return {}; } finally { super(); } } }",
+		"class A extends B { constructor() { try { return {}; } finally {} } }",
+		"class A extends B { constructor() { try { return foo(); } catch (e) { super(); } } }",
+		"class A extends B { constructor() { try { return super(); } catch (e) { super(); } } }",
+		"class A extends B { constructor() { try { return super(); } finally { cleanup(); } } }",
+		"class A extends B { constructor() { try { return foo(); } finally { cleanup(); } } }",
+		"class A extends B { constructor() { try { return foo(); } catch (e) { super(); } finally { cleanup(); } } }",
+		"class A extends B { constructor() { while (a) { return super(); } super(); } }",
+		"class A extends B { constructor() { super(); do { foo(); } while (a); } }",
+		"class A extends B { constructor() { if (a) super(); else super(); do foo(); while (b); } }",
+		"class A extends B { constructor() { super(); if (a) { do foo(); while (b); } } }",
+		"class A extends B { constructor() { super(); do foo(); while (a || b); } }",
+
+		// Await expression
+		"async function foo() { class A extends (await B) { constructor() { super(); } } }",
+		"async function foo() { class A extends (await (a || B)) { constructor() { super(); } } }",
+		{
+			code: "class A extends (await getBaseClass()) { constructor() { super(); } }",
+			languageOptions: { ecmaVersion: 2022, sourceType: "module" },
+		},
 	],
 	invalid: [
 		// inherit from non constructors.
@@ -492,6 +515,22 @@ ruleTester.run("constructor-super", rule, {
 			],
 		},
 		{
+			code: "class A extends B { constructor() { if (a) super(); do foo(); while (b); } }",
+			errors: [
+				{
+					messageId: "missingSome",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { do { super(); do foo(); while (b); } while (a); } }",
+			errors: [
+				{
+					messageId: "duplicate",
+				},
+			],
+		},
+		{
 			code: `class C extends D {
 
                 constructor() {
@@ -541,6 +580,108 @@ ruleTester.run("constructor-super", rule, {
 			errors: [
 				{
 					messageId: "missingSome",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { return super(super()); } }",
+			errors: [
+				{
+					messageId: "duplicate",
+					column: 44,
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { super(); return super(); } }",
+			errors: [
+				{
+					messageId: "duplicate",
+					column: 53,
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { return super() || super(); } }",
+			errors: [
+				{
+					messageId: "duplicate",
+					column: 55,
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { try { return {}; } finally { super(); super(); } } }",
+			errors: [
+				{
+					messageId: "duplicate",
+					column: 75,
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { try { return super(); } finally { super(); } } }",
+			errors: [
+				{
+					messageId: "duplicate",
+					column: 71,
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { while (a) { try { return {}; } finally { if (b) { super(); break; } } } super(); } }",
+			errors: [
+				{
+					messageId: "duplicate",
+					column: 109,
+				},
+			],
+		},
+		{
+			code: "class A extends null { constructor() { return super(); } }",
+			errors: [
+				{
+					messageId: "badSuper",
+				},
+			],
+		},
+		{
+			code: "class A extends null { constructor() { try { return {}; } finally { super(); } } }",
+			errors: [
+				{
+					messageId: "badSuper",
+				},
+			],
+		},
+		{
+			code: "class A extends B { constructor() { try { return {}; } finally { return; } } }",
+			errors: [
+				{
+					messageId: "missingSome",
+				},
+			],
+		},
+		{
+			code: "async function foo() { class A extends (await B) { constructor() { } } }",
+			errors: [
+				{
+					messageId: "missingAll",
+				},
+			],
+		},
+		{
+			code: "async function foo() { class A extends (await null) { constructor() { super(); } } }",
+			errors: [
+				{
+					messageId: "badSuper",
+				},
+			],
+		},
+		{
+			code: "async function foo() { class A extends (await 100) { constructor() { super(); } } }",
+			errors: [
+				{
+					messageId: "badSuper",
 				},
 			],
 		},

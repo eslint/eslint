@@ -53,3 +53,7 @@ const bar = function (a, b, c) {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If your codebase exclusively uses strict mode (such as ES modules), duplicate parameter names are already a syntax error reported by the parser, so you can disable this rule.

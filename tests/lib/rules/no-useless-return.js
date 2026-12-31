@@ -12,6 +12,20 @@ const rule = require("../../../lib/rules/no-useless-return"),
 	RuleTester = require("../../../lib/rule-tester/rule-tester");
 
 //------------------------------------------------------------------------------
+// Helpers
+//------------------------------------------------------------------------------
+
+/*
+ * Many consecutive branches. Each one doubles the number of code paths through
+ * the enclosing block, so placing them in a `catch` or `finally` block that
+ * follows a `return` in `try` used to crash the rule with a stack overflow.
+ */
+const manyBranches = Array.from(
+	{ length: 25 },
+	(_, i) => `if (err.code === ${i}) { log(${i}); }`,
+).join(" ");
+
+//------------------------------------------------------------------------------
 // Tests
 //------------------------------------------------------------------------------
 
@@ -215,6 +229,7 @@ ruleTester.run("no-useless-return", rule, {
           qux();
         }
         `,
+		`function foo() { try { bar(); return; } catch (err) { ${manyBranches} } qux(); }`,
 	],
 
 	invalid: [
@@ -597,6 +612,22 @@ ruleTester.run("no-useless-return", rule, {
 					messageId: "unnecessaryReturn",
 					column: 18,
 				},
+			],
+		},
+		{
+			code: `function foo() { try { bar(); return; } catch (err) { ${manyBranches} } }`,
+			output: `function foo() { try { bar();  } catch (err) { ${manyBranches} } }`,
+		},
+		{
+			code: `function foo() { try { bar(); return; } finally { ${manyBranches} } }`,
+			output: `function foo() { try { bar();  } finally { ${manyBranches} } }`,
+		},
+		{
+			code: `function foo() { try { if (a) return; return; } catch (err) { baz(${Array(25).fill("a && b").join(", ")}); } }`,
+			output: `function foo() { try { if (a) return;  } catch (err) { baz(${Array(25).fill("a && b").join(", ")}); } }`,
+			errors: [
+				{ messageId: "unnecessaryReturn", column: 31 },
+				{ messageId: "unnecessaryReturn", column: 39 },
 			],
 		},
 	].map(invalidCase =>

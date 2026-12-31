@@ -3159,6 +3159,121 @@ ruleTesterTypeScript.run("no-shadow", rule, {
 				},
 			],
 		},
+		{
+			code: `
+type T = string;
+
+class Foo {
+	static bar<T>(x: T): T {
+		return x;
+	}
+}
+`,
+			errors: [
+				{
+					data: {
+						name: "T",
+						shadowedLine: 2,
+						shadowedColumn: 6,
+					},
+					line: 5,
+					column: 13,
+					messageId: "noShadow",
+				},
+			],
+		},
+		{
+			code: `
+function outer<T>() {
+	class Foo {
+		static bar<T>(x: T): T {
+			return x;
+		}
+	}
+}
+`,
+			errors: [
+				{
+					data: {
+						name: "T",
+						shadowedLine: 2,
+						shadowedColumn: 16,
+					},
+					line: 4,
+					column: 14,
+					messageId: "noShadow",
+				},
+			],
+		},
+		{
+			code: `
+const T = 1;
+
+class Foo {
+	static bar<T>(x: T): T {
+		return x;
+	}
+}
+`,
+			options: [{ ignoreTypeValueShadow: false }],
+			errors: [
+				{
+					data: {
+						name: "T",
+						shadowedLine: 2,
+						shadowedColumn: 7,
+					},
+					line: 5,
+					column: 13,
+					messageId: "noShadow",
+				},
+			],
+		},
+		{
+			code: `
+class Foo {
+	static bar<Object>(x: Object): Object {
+		return x;
+	}
+}
+`,
+			options: [{ builtinGlobals: true, ignoreTypeValueShadow: false }],
+			errors: [
+				{
+					data: {
+						name: "Object",
+					},
+					line: 3,
+					column: 13,
+					messageId: "noShadowGlobal",
+				},
+			],
+		},
+		{
+			code: `
+class Outer<T> {
+	foo() {
+		class Inner {
+			static bar<T>(x: T): T {
+				return x;
+			}
+		}
+	}
+}
+`,
+			errors: [
+				{
+					data: {
+						name: "T",
+						shadowedLine: 2,
+						shadowedColumn: 13,
+					},
+					line: 5,
+					column: 15,
+					messageId: "noShadow",
+				},
+			],
+		},
 	],
 	valid: [
 		"function foo<T = (arg: any) => any>(arg: T) {}",

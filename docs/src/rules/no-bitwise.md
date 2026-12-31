@@ -12,7 +12,7 @@ const x = y | z;
 
 ## Rule Details
 
-This rule disallows bitwise operators.
+This rule disallows bitwise operators: `&`, `|`, `^`, `~`, `<<`, `>>`, and `>>>`, as well as the corresponding assignment operators (`&=`, `|=`, `^=`, `<<=`, `>>=`, and `>>>=`). Specific operators can be allowed with the `allow` option, and the `|0` integer-casting pattern can be allowed with the `int32Hint` option (see Options below).
 
 Examples of **incorrect** code for this rule:
 
@@ -46,6 +46,8 @@ x <<= y;
 x >>= y;
 
 x >>>= y;
+
+const x7 = y | 0;
 ```
 
 :::
@@ -66,6 +68,10 @@ const x2 = y > z;
 const x3 = y < z;
 
 x += y;
+
+x ||= y;
+
+x &&= y;
 ```
 
 :::
@@ -104,3 +110,7 @@ const b = a|0;
 ```
 
 :::
+
+## When Not To Use It
+
+If your code intentionally uses bitwise operators, such as when working with bit flags, binary data, or low-level protocols, you can disable this rule. If only some operators are needed, consider using the `allow` option to permit just those operators instead of disabling the rule entirely.

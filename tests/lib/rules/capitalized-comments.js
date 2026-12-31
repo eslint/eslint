@@ -1075,5 +1075,43 @@ ruleTester.run("capitalized-comments", rule, {
 				},
 			],
 		},
+
+		// HTML-like comments
+		{
+			code: "var x = 1; <!-- hello\n--> world",
+			output: "var x = 1; <!-- Hello\n--> World",
+			options: ["always"],
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unexpectedLowercaseComment",
+					line: 1,
+					column: 12,
+				},
+				{
+					messageId: "unexpectedLowercaseComment",
+					line: 2,
+					column: 1,
+				},
+			],
+		},
+		{
+			code: "var x = 1; <!-- Hello\n--> World",
+			output: "var x = 1; <!-- hello\n--> world",
+			options: ["never"],
+			languageOptions: { sourceType: "script" },
+			errors: [
+				{
+					messageId: "unexpectedUppercaseComment",
+					line: 1,
+					column: 12,
+				},
+				{
+					messageId: "unexpectedUppercaseComment",
+					line: 2,
+					column: 1,
+				},
+			],
+		},
 	],
 });

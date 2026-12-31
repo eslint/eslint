@@ -26,7 +26,7 @@ Note that simply checking `foo.hasOwnProperty(key)` is likely to cause an error 
 
 ## Rule Details
 
-This rule is aimed at preventing unexpected behavior that could arise from using a `for in` loop without filtering the results in the loop. As such, it will warn when `for in` loops do not filter their results with an `if` statement.
+This rule requires non-empty `for-in` loop bodies to be wrapped in an `if` statement, or to begin with an `if` statement whose body contains only a `continue` statement. This assumes that such loop bodies process only the object's own properties while skipping inherited ones.
 
 Examples of **incorrect** code for this rule:
 
@@ -37,6 +37,13 @@ Examples of **incorrect** code for this rule:
 
 for (key in foo) {
     doSomething(key);
+}
+
+for (key in foo) {
+    if (Object.hasOwn(foo, key)) {
+        doSomething(key);
+    }
+    doSomethingElse(key);
 }
 ```
 
@@ -53,6 +60,13 @@ for (key in foo) {
     if (Object.hasOwn(foo, key)) {
         doSomething(key);
     }
+}
+
+for (key in foo) {
+    if (!Object.hasOwn(foo, key)) {
+        continue;
+    }
+    doSomething(key);
 }
 
 for (key in foo) {
@@ -73,3 +87,7 @@ for (key in foo) {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If you intentionally want to iterate over inherited properties in `for-in` loops, or you only use `for-in` on objects without a prototype (such as `Object.create(null)`), you can disable this rule.
