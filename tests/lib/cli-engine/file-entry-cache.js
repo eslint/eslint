@@ -385,6 +385,67 @@ describe("FileEntryCache", () => {
 			);
 		});
 
+		it("should not overwrite an existing cache file that could not be read", () => {
+			const contents = stringify([
+				{ key: path.join(testDir, "b.js"), value: { size: 1 } },
+			]);
+
+			fs.writeFileSync(cacheFilePath, contents);
+
+			const readFileSync = sinon
+				.stub(fs, "readFileSync")
+				.throws(Object.assign(new Error("EIO"), { code: "EIO" }));
+			let cache;
+
+			try {
+				cache = new FileEntryCache(cacheFilePath);
+			} finally {
+				readFileSync.restore();
+			}
+
+			assert.isTrue(cache.getFileDescriptor(filePath).changed);
+			cache.reconcile();
+
+			assert.strictEqual(
+				fs.readFileSync(cacheFilePath, "utf8"),
+				contents,
+			);
+		});
+
+		it("should overwrite an existing cache file that could not be parsed", () => {
+			fs.writeFileSync(cacheFilePath, "not json");
+
+			const cache = new FileEntryCache(cacheFilePath);
+			const { meta } = cache.getFileDescriptor(filePath);
+
+			cache.reconcile();
+
+			assert.deepStrictEqual(
+				parse(fs.readFileSync(cacheFilePath, "utf8")),
+				[{ key: filePath, value: meta }],
+			);
+		});
+
+		it("should not throw if writing the cache file fails", () => {
+			const cache = new FileEntryCache(cacheFilePath);
+			const writeFileSync = sinon
+				.stub(fs, "writeFileSync")
+				.throws(Object.assign(new Error("EIO"), { code: "EIO" }));
+
+			try {
+				cache.getFileDescriptor(filePath);
+
+				// does not throw
+				cache.reconcile();
+
+				assert.isTrue(writeFileSync.calledOnce);
+			} finally {
+				writeFileSync.restore();
+			}
+
+			assert.isFalse(fs.existsSync(cacheFilePath));
+		});
+
 		it("should not throw if the cache file cannot be written", () => {
 			cacheFilePath = path.join(filePath, ".eslintcache");
 
