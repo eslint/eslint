@@ -7,15 +7,15 @@ further_reading:
 ---
 
 
-The `block-scoped-var` rule generates warnings when variables are used outside of the block in which they were defined. This emulates C-style block scope.
+In JavaScript, `var` declarations are not block-scoped. Variables declared with `var` inside a block are hoisted out of that block, which can lead to unexpected behavior and bugs.
 
 ## Rule Details
 
-This rule aims to reduce the usage of variables outside of their binding context and emulate traditional block scope from other languages. This is to help newcomers to the language avoid difficult bugs with variable hoisting.
+This rule enforces the use of `var`-declared variables within the block or statement scope in which they are defined (such as `{ ... }` blocks, `for` loops, and `switch` statements), emulating C-style block scope. References to a `var`-declared variable outside its defining scope are reported.
 
 Examples of **incorrect** code for this rule:
 
-:::incorrect
+::: incorrect
 
 ```js
 /*eslint block-scoped-var: "error"*/
@@ -65,7 +65,7 @@ class C {
 
 Examples of **correct** code for this rule:
 
-:::correct
+::: correct
 
 ```js
 /*eslint block-scoped-var: "error"*/
@@ -123,3 +123,7 @@ class C {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If your codebase already disallows `var` (for example, by enabling the [`no-var`](no-var) rule), you don't need this rule because `let` and `const` are already block-scoped. You can also disable this rule if you intentionally rely on `var` hoisting to access variables outside the block in which they are defined.
