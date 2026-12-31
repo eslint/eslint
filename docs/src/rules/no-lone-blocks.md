@@ -16,7 +16,7 @@ In ES6, code blocks may create a new scope if a block-level binding (`let` and `
 
 ## Rule Details
 
-This rule disallows unnecessary blocks at the top level of a script or module, or nested inside another block. A block is not reported if it contains a block-level binding (`let`, `const`, or `class`), or a function declaration in strict mode, because such a block creates a new scope. A block that is the only statement in a `switch` case is also not reported, so cases can use a block to group their statements; a block without a block-level binding alongside other statements in a case is still reported.
+This rule disallows unnecessary blocks at the top level of a script or module, or nested inside another block. A block is generally not reported if it contains a block-level binding (`let`, `const`, or `class`), or a function declaration in strict mode, because such a block creates a new scope. However, such a block can still be reported when it is the only statement in its parent block. A block that is the only statement in a `switch` case is also not reported, so cases can use a block to group their statements; a block without a block-level binding alongside other statements in a case is still reported.
 
 Examples of **incorrect** code for this rule:
 
@@ -151,4 +151,4 @@ This rule has no options.
 
 ## When Not To Use It
 
-If you intentionally use standalone blocks to visually group statements, you can disable this rule. Blocks that declare `let`, `const`, or `class` bindings are already allowed, since they create a new scope.
+If you intentionally use standalone blocks to visually group statements, you can disable this rule. Blocks that declare `let`, `const`, or `class` bindings are generally already allowed, since they create a new scope, although such a block can still be reported when it is the only statement in its parent block.
