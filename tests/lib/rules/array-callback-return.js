@@ -1397,6 +1397,26 @@ ruleTester.run("array-callback-return", rule, {
 			],
 		},
 		{
+			code: "foo.forEach(x => l\\u0065t[0])",
+			options: checkForEachOptions,
+			languageOptions: { ecmaVersion: 6, sourceType: "script" },
+			errors: [
+				{
+					messageId: "expectedNoReturnValue",
+					data: {
+						name: "arrow function",
+						arrayMethodName: "Array.prototype.forEach",
+					},
+					suggestions: [
+						{
+							output: "foo.forEach(x => {l\\u0065t[0]})",
+							messageId: "wrapBraces",
+						},
+					],
+				},
+			],
+		},
+		{
 			code: "foo.forEach(x => async function() {})",
 			options: checkForEachOptions,
 			languageOptions: { ecmaVersion: 2017 },
