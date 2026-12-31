@@ -266,6 +266,34 @@ describe("FileEntryCache", () => {
 			});
 		});
 
+		it("should discard a stored hash when not using checksums", () => {
+			let cache = new FileEntryCache(cacheFilePath, {
+				useChecksum: true,
+			});
+
+			cache.getFileDescriptor(filePath);
+			cache.reconcile();
+
+			// same size, different contents and mtime
+			fs.writeFileSync(filePath, "let b;");
+			setMtime(filePath, fs.statSync(filePath).mtimeMs + 10000);
+
+			cache = new FileEntryCache(cacheFilePath);
+
+			const descriptor = cache.getFileDescriptor(filePath);
+
+			assert.isTrue(descriptor.changed);
+			assert.notProperty(descriptor.meta, "hash");
+			cache.reconcile();
+
+			// back to the contents that the stored hash was computed from
+			fs.writeFileSync(filePath, "let a;");
+
+			cache = new FileEntryCache(cacheFilePath, { useChecksum: true });
+
+			assert.isTrue(cache.getFileDescriptor(filePath).changed);
+		});
+
 		it("should report a missing file as not found and remove its entry", () => {
 			let cache = new FileEntryCache(cacheFilePath);
 
