@@ -53,6 +53,34 @@ function getVariable(scope, name) {
 // Tests
 //------------------------------------------------------------------------------
 
+describe("Traversal order", () => {
+	it("should finish traversing before creating rules", () => {
+		const results = [];
+		const rule = {
+			create({ sourceCode }) {
+				const last = sourceCode.ast.body.at(-1);
+
+				results.push(last.parent, sourceCode.isReachable(last));
+
+				return {
+					Program() {
+						results.push(sourceCode.isReachable(last));
+					},
+				};
+			},
+		};
+		const linter = new Linter();
+
+		linter.verify("while (true) {} foo();", {
+			plugins: { test: { rules: { rule } } },
+			rules: { "test/rule": "error" },
+		});
+
+		assert.strictEqual(results[0].type, "Program");
+		assert.deepStrictEqual(results.slice(1), [false, false]);
+	});
+});
+
 describe("Linter with FlatConfigArray", () => {
 	let linter;
 	let warningService;

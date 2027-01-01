@@ -5154,6 +5154,108 @@ describe("SourceCode", () => {
 		});
 	});
 
+	describe("walk()", () => {
+		/**
+		 * Parses code and records the callbacks made by `walk()`.
+		 * @param {string} code The code to parse.
+		 * @returns {{sourceCode: SourceCode, calls: Array<Array<any>>}} The results.
+		 */
+		function walk(code) {
+			const sourceCode = new SourceCode(
+				code,
+				espree.parse(code, DEFAULT_CONFIG),
+			);
+			const calls = [];
+
+			sourceCode.walk({
+				enter: (...args) => calls.push(["enter", ...args]),
+				exit: (...args) => calls.push(["exit", ...args]),
+				call: (...args) => calls.push(["call", ...args]),
+			});
+
+			return { sourceCode, calls };
+		}
+
+		it("should call back for each step in order", () => {
+			assert.deepStrictEqual(
+				walk("foo;").calls.map(
+					([method, target]) => `${method} ${target.type ?? target}`,
+				),
+				[
+					"call onCodePathStart",
+					"call onCodePathSegmentStart",
+					"enter Program",
+					"enter ExpressionStatement",
+					"enter Identifier",
+					"exit Identifier",
+					"exit ExpressionStatement",
+					"exit Program",
+					"call onCodePathSegmentEnd",
+					"call onCodePathEnd",
+				],
+			);
+		});
+
+		it("should pass only the node to enter() and exit()", () => {
+			walk("foo;")
+				.calls.filter(([method]) => method !== "call")
+				.forEach(call => assert.lengthOf(call, 2));
+		});
+
+		it("should set the parent before calling enter()", () => {
+			const code = "foo;";
+			const sourceCode = new SourceCode(
+				code,
+				espree.parse(code, DEFAULT_CONFIG),
+			);
+			const parents = [];
+
+			sourceCode.walk({
+				enter: node => parents.push(node.parent),
+				exit() {},
+				call() {},
+			});
+
+			assert.deepStrictEqual(parents, [
+				null,
+				sourceCode.ast,
+				sourceCode.ast.body[0],
+			]);
+		});
+
+		it("should describe the same steps as traverse()", () => {
+			const { sourceCode, calls } = walk(
+				"function f(a) { while (a) { if (a.b) { return; } a = a || (() => a); } }",
+			);
+			const steps = sourceCode.traverse();
+
+			assert.strictEqual(calls.length, steps.length);
+			steps.forEach((step, i) => {
+				const [method, target, args] = calls[i];
+
+				if (step.kind === 1) {
+					assert.strictEqual(
+						method,
+						step.phase === 1 ? "enter" : "exit",
+					);
+					assert.strictEqual(target, step.target);
+				} else {
+					assert.strictEqual(method, "call");
+					assert.strictEqual(target, step.target);
+					assert.strictEqual(args.length, step.args.length);
+				}
+			});
+		});
+
+		it("should compute reachability", () => {
+			const { sourceCode } = walk("while (true) {} foo;");
+			const [loop, unreachable] = sourceCode.ast.body;
+
+			assert.isTrue(sourceCode.isReachable(loop));
+			assert.isFalse(sourceCode.isReachable(unreachable));
+		});
+	});
+
 	describe("traverse()", () => {
 		it("should return an array of steps", () => {
 			const code = "var foo = 1;";

@@ -15,6 +15,7 @@ const assert = require("node:assert"),
 	{ SourceCodeVisitor } = require("../../../lib/linter/source-code-visitor"),
 	{
 		SourceCodeTraverser,
+		collectSteps,
 	} = require("../../../lib/linter/source-code-traverser"),
 	jslang = require("../../../lib/languages/js");
 
@@ -115,6 +116,89 @@ function createMockSourceCode(ast) {
 //------------------------------------------------------------------------------
 
 describe("SourceCodeTraverser", () => {
+	describe("walk()", () => {
+		const child = { type: "Identifier" };
+		const root = { type: "Program", body: [child] };
+		const names = [
+			"Program",
+			"Program:exit",
+			"Program > Identifier",
+			"Identifier:exit",
+			"custom",
+		];
+		let calls, visitor, traverser, sourceCode;
+
+		beforeEach(() => {
+			const log = [];
+
+			calls = log;
+			visitor = new SourceCodeVisitor();
+			traverser = new SourceCodeTraverser(MOCK_LANGUAGE);
+			names.forEach(name =>
+				visitor.add(name, (...args) => log.push([name, ...args])),
+			);
+			sourceCode = {
+				walk: sinon.spy(callback => {
+					callback.enter(root);
+					callback.call("custom", ["a", "b"]);
+					callback.enter(child, root);
+					callback.exit(child, root);
+					callback.call("custom");
+					callback.exit(root);
+				}),
+				traverse: sinon.spy(),
+			};
+		});
+
+		// Parents are passed to visitor methods only when walk() provides them.
+		const expectedCalls = [
+			["Program", root],
+			["custom", "a", "b"],
+			["Program > Identifier", child, root],
+			["Identifier:exit", child, root],
+			["custom"],
+			["Program:exit", root],
+		];
+
+		it("should prefer walk() over traverse()", () => {
+			traverser.traverseSync(sourceCode, visitor);
+
+			assert.deepStrictEqual(calls, expectedCalls);
+			sinon.assert.calledOnce(sourceCode.walk);
+			sinon.assert.notCalled(sourceCode.traverse);
+		});
+
+		it("should replay collected steps", () => {
+			const steps = collectSteps(sourceCode);
+
+			assert.deepStrictEqual(calls, []);
+			traverser.traverseSync(sourceCode, visitor, { steps });
+
+			assert.deepStrictEqual(calls, expectedCalls);
+			sinon.assert.calledOnce(sourceCode.walk);
+			sinon.assert.notCalled(sourceCode.traverse);
+		});
+
+		it("should collect steps from traverse() when there is no walk()", () => {
+			const steps = [];
+
+			assert.strictEqual(collectSteps({ traverse: () => steps }), steps);
+		});
+
+		it("should set currentNode on errors", () => {
+			const error = new Error("oops");
+
+			visitor.add("Identifier", () => {
+				throw error;
+			});
+			assert.throws(
+				() => traverser.traverseSync(sourceCode, visitor),
+				error,
+			);
+			assert.strictEqual(error.currentNode, child);
+		});
+	});
+
 	describe("traverseSync", () => {
 		let visitor, traverser;
 

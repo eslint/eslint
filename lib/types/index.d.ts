@@ -356,7 +356,10 @@ export class SourceCode implements TextSourceCode<{
 
 	markVariableAsUsed(name: string, refNode?: ESTree.Node): boolean;
 
+	/** @deprecated Use `walk()` instead. */
 	traverse(): Iterable<TraversalStep>;
+
+	walk(callback: SourceCode.WalkCallback): void;
 }
 
 export namespace SourceCode {
@@ -370,6 +373,12 @@ export namespace SourceCode {
 	}
 
 	type ParserServices = any;
+
+	interface WalkCallback {
+		enter(node: ESTree.Node, parent?: ESTree.Node): void;
+		exit(node: ESTree.Node, parent?: ESTree.Node): void;
+		call(name: string, args?: unknown[]): void;
+	}
 
 	interface VisitorKeys {
 		[nodeType: string]: string[];
