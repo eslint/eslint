@@ -26,7 +26,7 @@ This rule does not enforce the existence of `default` clauses. See [default-case
 
 Examples of **incorrect** code for this rule:
 
-:::incorrect
+::: incorrect
 
 ```js
 /*eslint default-case-last: "error"*/
@@ -82,7 +82,7 @@ switch (foo) {
 
 Examples of **correct** code for this rule:
 
-:::correct
+::: correct
 
 ```js
 /*eslint default-case-last: "error"*/
@@ -136,3 +136,6 @@ doSomethingAnyway();
 
 This rule has no options.
 
+## When Not To Use It
+
+If you intentionally place `default` clauses before or between `case` clauses in `switch` statements (for example, to fall through from `default` to a subsequent `case` clause or to follow a convention where `default` appears first), you can disable this rule.
