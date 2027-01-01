@@ -1742,6 +1742,68 @@ describe("cli", () => {
 			});
 		});
 
+		describe("when passed --suppress-all or --suppress-rule and the suppressions file's directory does not exist", () => {
+			let localCLI;
+			let tmpDir;
+			let suppressionsFile;
+
+			beforeEach(() => {
+				tmpDir = fs.mkdtempSync(
+					path.join(os.tmpdir(), "eslint-cli-suppressions-"),
+				);
+				suppressionsFile = path.join(
+					tmpDir,
+					".eslint",
+					"suppressions.json",
+				);
+			});
+
+			afterEach(() => {
+				fs.rmSync(tmpDir, { recursive: true, force: true });
+			});
+
+			[["--suppress-all"], ["--suppress-rule=no-console"]].forEach(
+				flags => {
+					it(`should create the directory and write the suppressions file when ${flags[0]} is used`, async () => {
+						const fakeESLint = sinon.stub();
+
+						Object.defineProperties(
+							fakeESLint.prototype,
+							Object.getOwnPropertyDescriptors(ESLint.prototype),
+						);
+						sinon
+							.stub(fakeESLint.prototype, "lintFiles")
+							.returns([]);
+						sinon
+							.stub(fakeESLint.prototype, "loadFormatter")
+							.returns({ format: () => "done" });
+						fakeESLint.outputFixes = sinon.stub();
+
+						localCLI = proxyquire("../../lib/cli", {
+							"./eslint/eslint": { ESLint: fakeESLint },
+							"./shared/logging": log,
+						});
+
+						const exitCode = await localCLI.execute([
+							"argv0",
+							"argv1",
+							...flags,
+							`--suppressions-location=${suppressionsFile}`,
+							".",
+						]);
+
+						assert.strictEqual(exitCode, 0);
+						assert.deepStrictEqual(
+							JSON.parse(
+								fs.readFileSync(suppressionsFile, "utf8"),
+							),
+							{},
+						);
+					});
+				},
+			);
+		});
+
 		describe("when passed --fix or --fix-dry-run and a suppressions file exists", () => {
 			const suppressions = {
 				"foo.js": { "no-var": { count: 1 } },
