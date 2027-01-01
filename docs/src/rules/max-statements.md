@@ -25,7 +25,7 @@ function foo() {
 
 This rule enforces a maximum number of statements allowed in function blocks.
 
-Empty statements (`;`) and block statements (`{}`) themselves do not count as statements, but the statements inside a block do.
+Empty statements (`;`) and block statements (`{}`) themselves do not count as statements, but the statements inside a block do. Similarly, an `else if` does not count as a separate statement, but the statements in its body do.
 
 ## Options
 

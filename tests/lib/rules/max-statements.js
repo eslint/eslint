@@ -484,12 +484,40 @@ ruleTester.run("max-statements", rule, {
 			],
 		},
 		{
-			code: "function foo() { if (a) b(); else if (c) d(); }",
-			options: [3],
+			code: "function foo() { if (a) b(); else c(); }",
+			options: [2],
 			errors: [
 				{
 					messageId: "exceed",
-					data: { name: "Function 'foo'", count: 4, max: 3 },
+					data: { name: "Function 'foo'", count: 3, max: 2 },
+					line: 1,
+					column: 1,
+					endLine: 1,
+					endColumn: 13,
+				},
+			],
+		},
+		{
+			code: "function foo() { if (a) b(); else if (c) d(); }",
+			options: [2],
+			errors: [
+				{
+					messageId: "exceed",
+					data: { name: "Function 'foo'", count: 3, max: 2 },
+					line: 1,
+					column: 1,
+					endLine: 1,
+					endColumn: 13,
+				},
+			],
+		},
+		{
+			code: "function foo() { if (a) { b(); } else if (c) { d(); } else if (e) { f(); } else { g(); } }",
+			options: [4],
+			errors: [
+				{
+					messageId: "exceed",
+					data: { name: "Function 'foo'", count: 5, max: 4 },
 					line: 1,
 					column: 1,
 					endLine: 1,
