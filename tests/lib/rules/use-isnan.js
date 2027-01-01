@@ -1837,5 +1837,79 @@ ruleTester.run("use-isnan", rule, {
 				},
 			],
 		},
+		{
+			code: "function f(x) { return(x) === NaN; }",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "function f(x) { return Number.isNaN(x); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return+x === NaN; }",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "function f(x) { return Number.isNaN(+x); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return(x) == NaN; }",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "function f(x) { return Number.isNaN(x); }",
+						},
+						{
+							messageId: "replaceWithCastingAndIsNaN",
+							output: "function f(x) { return Number.isNaN(Number(x)); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return(x) !== NaN; }",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "function f(x) { return!Number.isNaN(x); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return (x) === NaN; }",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "function f(x) { return Number.isNaN(x); }",
+						},
+					],
+				},
+			],
+		},
 	],
 });
