@@ -381,6 +381,116 @@ ruleTester.run("no-compare-neg-zero", rule, {
 			],
 		},
 
+		{
+			code: "function f(x) { return-0 === x; }",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "===" },
+					suggestions: [
+						{
+							messageId: "suggestRemoveMinus",
+							output: "function f(x) { return 0 === x; }",
+						},
+						{
+							messageId: "suggestObjectIs",
+							output: "function f(x) { return Object.is(-0, x); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return (-0 === x); }",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "===" },
+					suggestions: [
+						{
+							messageId: "suggestRemoveMinus",
+							output: "function f(x) { return (0 === x); }",
+						},
+						{
+							messageId: "suggestObjectIs",
+							output: "function f(x) { return (Object.is(-0, x)); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return-0 !== x; }",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "!==" },
+					suggestions: [
+						{
+							messageId: "suggestRemoveMinus",
+							output: "function f(x) { return 0 !== x; }",
+						},
+						{
+							messageId: "suggestNotObjectIs",
+							output: "function f(x) { return!Object.is(-0, x); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return(x) === -0; }",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "===" },
+					suggestions: [
+						{
+							messageId: "suggestRemoveMinus",
+							output: "function f(x) { return(x) === 0; }",
+						},
+						{
+							messageId: "suggestObjectIs",
+							output: "function f(x) { return Object.is(x, -0); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function f(x) { return -0 === x; }",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "===" },
+					suggestions: [
+						{
+							messageId: "suggestRemoveMinus",
+							output: "function f(x) { return 0 === x; }",
+						},
+						{
+							messageId: "suggestObjectIs",
+							output: "function f(x) { return Object.is(-0, x); }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "throw-0 < x;",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "<" },
+					suggestions: [
+						{
+							messageId: "suggestRemoveMinus",
+							output: "throw 0 < x;",
+						},
+					],
+				},
+			],
+		},
 		// the Object.is suggestion is skipped when the node has comments
 		{
 			code: "x === /* keep */ -0",

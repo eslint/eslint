@@ -6,20 +6,21 @@ related_rules:
 ---
 
 
-## Rule Details
-
-With the landing of ECMAScript 2018, named capture groups can be used in regular expressions, which can improve their readability.
-This rule is aimed at using named capture groups instead of numbered capture groups in regular expressions:
+With the landing of ECMAScript 2018, named capture groups can be used in regular expressions, which can improve their readability:
 
 ```js
 const regex = /(?<year>[0-9]{4})/;
 ```
 
-Alternatively, if your intention is not to _capture_ the results, but only express the alternative, use a non-capturing group:
+Alternatively, if your intention is not to _capture_ the results, but only to group alternatives or subpatterns, use a non-capturing group:
 
 ```js
 const regex = /(?:cauli|sun)flower/;
 ```
+
+## Rule Details
+
+This rule enforces using named capture groups (or non-capturing groups) instead of unnamed capture groups in regular expressions. It checks regular expression literals as well as `RegExp` and `new RegExp` calls with statically determinable string patterns.
 
 Examples of **incorrect** code for this rule:
 
@@ -60,4 +61,4 @@ This rule has no options.
 
 ## When Not To Use It
 
-If you are targeting ECMAScript 2017 and/or older environments, you should not use this rule, because this ECMAScript feature is only supported in ECMAScript 2018 and/or newer environments.
+If you are targeting ECMAScript 2017 or older environments, you should not use this rule, because named capture groups are only supported in ECMAScript 2018 and newer environments.
