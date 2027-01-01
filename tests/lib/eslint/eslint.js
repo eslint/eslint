@@ -13244,6 +13244,60 @@ describe("ESLint", () => {
 			assert.strictEqual(actualWorkerCount, 0);
 		});
 
+		/**
+		 * Defines a worker count test for a partially or fully cached run.
+		 * @param {number} changed The number of files changed since the last run.
+		 * @param {number} expected The expected number of workers.
+		 * @returns {Mocha.TestFunction} A Mocha test function.
+		 */
+		function testCachedWorkerCount(changed, expected) {
+			return it(`should use ${expected} workers with concurrency 4 and ${changed} changed files`, async () => {
+				const cwd = await fsp.mkdtemp(
+					path.join(os.tmpdir(), "eslint-cache-"),
+				);
+
+				try {
+					const filePaths = Array.from({ length: 5 }, (_, index) =>
+						path.join(cwd, `file-${index}.js`),
+					);
+					const options = {
+						cache: true,
+						cwd,
+						overrideConfigFile: true,
+					};
+
+					for (const filePath of filePaths) {
+						fs.writeFileSync(filePath, "");
+					}
+					await new ESLint(options).lintFiles(filePaths);
+
+					// Keep cache hits first so the worker count must skip them.
+					for (const filePath of filePaths.slice(
+						filePaths.length - changed,
+					)) {
+						fs.writeFileSync(filePath, "void 0;");
+					}
+
+					const eslint = new ESLint({ ...options, concurrency: 4 });
+
+					await eslint.lintText("");
+					assert.strictEqual(
+						calculateWorkerCount(eslint, filePaths),
+						expected,
+					);
+				} finally {
+					await fsp.rm(cwd, { recursive: true, force: true });
+				}
+			});
+		}
+
+		testCachedWorkerCount(0, 0);
+		testCachedWorkerCount(1, 0);
+		testCachedWorkerCount(2, 2);
+		testCachedWorkerCount(3, 3);
+		testCachedWorkerCount(4, 4);
+		testCachedWorkerCount(5, 4);
+
 		describe('when `concurrency` is "auto" with caching enabled', () => {
 			let cacheLocation;
 
