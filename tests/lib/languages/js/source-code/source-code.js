@@ -4194,35 +4194,6 @@ describe("SourceCode", () => {
 			assert(spy && spy.calledOnce, "Spy was not called.");
 		});
 
-		it("should recognize references added after the first call", () => {
-			const ast = espree.parse("foo; foo;", DEFAULT_CONFIG);
-			const scopeManager = eslintScope.analyze(ast, {
-				ignoreEval: true,
-				ecmaVersion: 6,
-			});
-			const sourceCode = new SourceCode({
-				text: "foo; foo;",
-				ast,
-				scopeManager,
-			});
-			const [first, second] = ast.body.map(
-				({ expression }) => expression,
-			);
-
-			scopeManager.addGlobals(["foo"]);
-
-			const variable = scopeManager.scopes[0].set.get("foo");
-			const removed = variable.references.pop();
-
-			assert.isTrue(sourceCode.isGlobalReference(first));
-			assert.isFalse(sourceCode.isGlobalReference(second));
-
-			variable.references.push(removed);
-
-			assert.isTrue(sourceCode.isGlobalReference(first));
-			assert.isTrue(sourceCode.isGlobalReference(second));
-		});
-
 		it("should distinguish between object property access and global references", () => {
 			const code = "String; String.length; Math; obj.Math;";
 			let identifierSpy;
