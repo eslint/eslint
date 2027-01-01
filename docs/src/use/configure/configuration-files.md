@@ -794,7 +794,7 @@ In this case, ESLint does not search for configuration files and instead uses `s
 
 ## TypeScript Configuration Files
 
-For Deno and Bun, TypeScript configuration files are natively supported; for Node.js, you must install the optional dev dependency [`jiti`](https://github.com/unjs/jiti) in version 2.2.0 or later in your project (this dependency is not automatically installed by ESLint):
+For Node.js >= 22.18.0, Deno and Bun, TypeScript configuration files are natively supported, as long as they [do not have TypeScript-specific syntax with runtime behavior](https://www.typescriptlang.org/tsconfig/#erasableSyntaxOnly) like `enum`; for earlier Node.js versions, or if you do have such syntax, you must install the optional dev dependency [`jiti`](https://github.com/unjs/jiti) version 2.2.0 or later in your project (this dependency is not automatically installed by ESLint):
 
 {{ npm_tabs({
     command: "install",
