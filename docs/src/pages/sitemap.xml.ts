@@ -25,7 +25,7 @@ export const GET: APIRoute = async () => {
 		...(await getCollection("docs"))
 			.filter(entry => entry.data.title)
 			.map(entry => entry.data.url),
-		...(await getCollection("library")).map(
+		...(await getCollection("component-library")).map(
 			entry => `/component-library/${entry.id}`,
 		),
 		...OTHER_PAGES,

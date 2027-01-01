@@ -21,7 +21,7 @@ interface Props {
 }
 
 const { title, pageUrl } = Astro.props;
-const items = (await getCollection("library"))
+const items = (await getCollection("component-library"))
 	.sort((a, b) => a.id.localeCompare(b.id))
 	.map(item => ({
 		title: item.data.title,

@@ -755,7 +755,7 @@ target.checkRuleFiles = function () {
 
 	RULE_FILES.forEach(filename => {
 		const basename = path.basename(filename, ".js");
-		const docFilename = `docs/src/content/docs/rules/${basename}.md`;
+		const docFilename = `docs/src/content/rules/${basename}.md`;
 		const docText = cat(docFilename);
 		const docTextWithoutFrontmatter = matter(String(docText)).content;
 		const docMarkdown = marked.lexer(docTextWithoutFrontmatter, {
@@ -929,10 +929,7 @@ target.checkRuleExamples = function () {
 	try {
 		childProcess.execFileSync(
 			process.execPath,
-			[
-				"tools/check-rule-examples.js",
-				"docs/src/content/docs/rules/*.md",
-			],
+			["tools/check-rule-examples.js", "docs/src/content/rules/*.md"],
 			{ stdio: "inherit" },
 		);
 	} catch {

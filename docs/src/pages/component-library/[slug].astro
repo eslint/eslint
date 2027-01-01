@@ -1,7 +1,7 @@
 ---
 /**
  * @fileoverview A page of the component library. The pages are the MDX
- * files in `src/content/library`.
+ * files in `src/content/component-library`.
  */
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
 import { getCollection, render } from "astro:content";
@@ -9,7 +9,7 @@ import CodeBlock from "@/components/CodeBlock.astro";
 import ComponentsLayout from "@/layouts/ComponentsLayout.astro";
 
 export const getStaticPaths = (async () => {
-	const entries = await getCollection("library");
+	const entries = await getCollection("component-library");
 
 	return entries.map(entry => ({
 		params: { slug: entry.id },

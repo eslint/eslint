@@ -1,6 +1,6 @@
 /**
  * @fileoverview Generates documentation files for formatters:
- *    - docs/src/content/docs/use/formatters/index.md
+ *    - docs/src/content/use/formatters/index.md
  *    - docs/public/use/formatters/html-formatter-example.html
  * @author Milos Djermanovic
  */
@@ -30,7 +30,7 @@ const formattersMetadata = require("../lib/cli-engine/formatters/formatters-meta
 const DOCS_DIR = path.join(__dirname, "../docs");
 const INDEX_FILENAME = path.resolve(
 	DOCS_DIR,
-	"src/content/docs/use/formatters/index.md",
+	"src/content/use/formatters/index.md",
 );
 const HTML_FORMATTER_FILENAME = path.resolve(
 	DOCS_DIR,

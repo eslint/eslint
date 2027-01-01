@@ -2,7 +2,7 @@
  * @fileoverview Content collections for the site.
  *
  * - `docs` contains the documentation pages.
- * - `library` contains the pages of the component library.
+ * - `component-library` contains the pages of the component library.
  * @author Nicholas C. Zakas
  */
 
@@ -54,8 +54,8 @@ const docs = defineCollection({
 	}),
 });
 
-const library = defineCollection({
-	loader: glob({ pattern: "*.mdx", base: "./src/content/library" }),
+const componentLibrary = defineCollection({
+	loader: glob({ pattern: "*.mdx", base: "./src/content/component-library" }),
 	schema: z.object({
 		title: z.string(),
 	}),
@@ -65,4 +65,7 @@ const library = defineCollection({
 // Exports
 //-----------------------------------------------------------------------------
 
-export const collections = { docs, library };
+export const collections = {
+	docs,
+	"component-library": componentLibrary,
+};

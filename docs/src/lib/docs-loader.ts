@@ -1,7 +1,7 @@
 /**
  * @fileoverview Content loader for the documentation pages.
  *
- * The pages are the Markdown files in `src/content/docs`. Each one is
+ * The pages are the Markdown files in `src/content`. Each one is
  * published at the same path, so `rules/semi.md` becomes `/rules/semi`. Pages
  * are rendered with markdown-it (see `markdown.js`), and Astro processes the
  * images that they link to with relative paths.
@@ -23,7 +23,7 @@ import { renderMarkdown } from "./markdown.js";
 // Data
 //-----------------------------------------------------------------------------
 
-const SOURCE_DIR = "src/content/docs";
+const SOURCE_DIR = "src/content";
 
 // decides whether the examples of a rule link to the Playground
 const RULES_META_FILE = "src/_data/rules_meta.json";
