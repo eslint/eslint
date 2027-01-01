@@ -90,6 +90,24 @@ if (incrementUnlessReachedMaximum() === incrementUnlessReachedMaximum()) {
 
 :::
 
+It also doesn't account for unnecessary parentheses, which don't affect expression evaluation. As a result, it can have false negatives in some cases, such as:
+
+::: correct
+
+```js
+/*eslint no-self-compare: "error"*/
+
+if (a + (b * c) === a + b * c) {
+  // do something
+}
+
+if ((a.b).c < a.b.c) {
+  // do something
+}
+```
+
+:::
+
 ## When Not To Use It
 
 If you intentionally compare a variable to itself to check for `NaN` or frequently compare calls to functions with side effects using the same arguments, you can disable this rule.
