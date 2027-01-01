@@ -1478,11 +1478,52 @@ ruleTesterTypeScript.run("no-unused-private-class-members", rule, {
 		`class Foo {
     accessor publicAccessor = 42;
 }`,
+		`class Foo {
+    #usedInAccessorInit = 1;
+    accessor #accessor = this.#usedInAccessorInit;
+    method() {
+        return this.#accessor;
+    }
+}`,
+		`class Foo {
+    accessor #usedInAccessorInit = 1;
+    accessor #accessor = this.#usedInAccessorInit;
+    method() {
+        return this.#accessor;
+    }
+}`,
 	],
 	invalid: [
 		{
 			code: `class Foo {
     accessor #unusedAccessor = 5;
+}`,
+			errors: [
+				{
+					messageId: "unusedPrivateClassMember",
+					data: {
+						classMemberName: "#unusedAccessor",
+					},
+					line: 2,
+					column: 14,
+					endLine: 2,
+					endColumn: 29,
+					suggestions: [
+						{
+							messageId: "removeUnusedPrivateClassMember",
+							data: {
+								classMemberName: "#unusedAccessor",
+							},
+							output: `class Foo {
+}`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: `class Foo {
+    accessor #unusedAccessor;
 }`,
 			errors: [
 				{

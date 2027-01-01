@@ -85,6 +85,44 @@ class C {
 
 :::
 
+Examples of **incorrect** TypeScript code for this rule:
+
+::: incorrect
+
+```ts
+/*eslint no-unused-private-class-members: "error"*/
+
+class A {
+    accessor #unusedAccessor = 5;
+}
+```
+
+:::
+
+Examples of **correct** TypeScript code for this rule:
+
+::: correct
+
+```ts
+/*eslint no-unused-private-class-members: "error"*/
+
+class A {
+    accessor #usedAccessor = 42;
+    method() {
+        return this.#usedAccessor;
+    }
+}
+
+class B {
+    accessor #usedAccessor = 42;
+    method() {
+        this.#usedAccessor = 42;
+    }
+}
+```
+
+:::
+
 ## Options
 
 This rule has no options.
