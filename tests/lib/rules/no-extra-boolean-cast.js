@@ -7125,5 +7125,81 @@ function * generator() {
 			languageOptions: { ecmaVersion: 2015 },
 			errors: [{ messageId: "unexpectedNegation" }],
 		},
+		{
+			code: "for (let i = Boolean('k' in o) ? 0 : 1; i < 3; i++);",
+			output: null,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "for (let i = !!('k' in o) ? 0 : 1; i < 3; i++);",
+			output: null,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "for (Boolean(a in b) ? p : q;;);",
+			output: null,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "for (!!(a in b) ? p : q;;);",
+			output: null,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedNegation" }],
+		},
+		{
+			code: "for (let i = () => Boolean(a in b) ? 0 : 1;;);",
+			output: null,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "for (f(Boolean(a in b) ? p : q);;);",
+			output: null,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "for (; Boolean(a in b) ? p : q;);",
+			output: "for (; a in b ? p : q;);",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "for (;; Boolean(a in b) ? p : q);",
+			output: "for (;; a in b ? p : q);",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "for (let i = Boolean(a instanceof b) ? 0 : 1;;);",
+			output: "for (let i = a instanceof b ? 0 : 1;;);",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: "Boolean(a in b) ? p : q;",
+			output: "a in b ? p : q;",
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
+		{
+			code: `
+function visitItems(items, options) {
+    for (
+        let i = Boolean("start" in options) ? options.start : 0;
+        i < items.length;
+        i++
+    ) {
+        visit(items[i]);
+    }
+}
+`,
+			output: null,
+			languageOptions: { ecmaVersion: 2015 },
+			errors: [{ messageId: "unexpectedCall" }],
+		},
 	],
 });
