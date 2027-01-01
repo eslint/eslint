@@ -112,9 +112,9 @@ This rule has an object option:
 
 ### disallowRedundantWrapping
 
-By default, this rule doesn’t check when a regex literal is unnecessarily wrapped in a `RegExp` constructor call. When the option `disallowRedundantWrapping` is set to `true`, the rule will also disallow such unnecessary patterns.
+By default, this rule doesn't check when a regex literal is unnecessarily wrapped in a `RegExp` constructor call. When the option `disallowRedundantWrapping` is set to `true`, the rule will also disallow such unnecessary patterns.
 
-Examples of `incorrect` code for `{ "disallowRedundantWrapping": true }`
+Examples of **incorrect** code for this rule with the `{ "disallowRedundantWrapping": true }` option:
 
 ::: incorrect
 
@@ -128,7 +128,7 @@ new RegExp(/abc/, 'u');
 
 :::
 
-Examples of `correct` code for `{ "disallowRedundantWrapping": true }`
+Examples of **correct** code for this rule with the `{ "disallowRedundantWrapping": true }` option:
 
 ::: correct
 
@@ -143,3 +143,7 @@ new RegExp(/abc/, flags);
 ```
 
 :::
+
+## When Not To Use It
+
+You can disable this rule if you prefer using the `RegExp` constructor for readability (for example, to avoid escaping `/` characters in patterns containing many slashes), or if you intentionally pass static strings to `RegExp` to guard newer regular expression syntax or flags behind runtime feature detection without causing parse-time syntax errors in older environments.
