@@ -56,10 +56,20 @@ ruleTester.run("no-array-constructor", rule, {
 		},
 	],
 	invalid: [
-		// A `var` in the function body isn't visible in parameter defaults
+		// A variable declared in the function body isn't visible in parameter defaults
 		{
 			code: "function f(a = Array()) { var Array; }",
 			output: "function f(a = []) { var Array; }",
+			errors: [{ messageId: "preferLiteral" }],
+		},
+		{
+			code: "function f(a = Array()) { let Array; }",
+			output: "function f(a = []) { let Array; }",
+			errors: [{ messageId: "preferLiteral" }],
+		},
+		{
+			code: "class C { m(a = Array()) { var Array; } }",
+			output: "class C { m(a = []) { var Array; } }",
 			errors: [{ messageId: "preferLiteral" }],
 		},
 		{
