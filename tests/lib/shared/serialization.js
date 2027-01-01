@@ -62,6 +62,26 @@ describe("serialization", () => {
 				assert.isTrue(isSerializable({ a: { b: 456 } }));
 			});
 
+			it("null-prototype objects", () => {
+				const nullProto = Object.assign(Object.create(null), {
+					a: 123,
+				});
+
+				assert.isTrue(isSerializable(nullProto));
+				assert.isTrue(isSerializable({ a: nullProto }));
+				assert.isTrue(isSerializable([nullProto]));
+				assert.isFalse(
+					isSerializable(
+						Object.assign(Object.create(null), { a() {} }),
+					),
+				);
+				assert.isFalse(
+					isSerializable(
+						Object.assign(Object.create(null), { a: /abc/u }),
+					),
+				);
+			});
+
 			it("object with function", () => {
 				assert.isFalse(isSerializable({ a() {} }));
 				assert.isFalse(isSerializable({ a: { b() {} } }));

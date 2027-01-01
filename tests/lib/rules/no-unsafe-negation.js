@@ -274,5 +274,143 @@ ruleTester.run("no-unsafe-negation", rule, {
 				},
 			],
 		},
+
+		// The added `(` must not continue the previous statement
+		{
+			code: "foo\n!a in b",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "in" },
+					suggestions: [
+						{
+							messageId: "suggestNegatedExpression",
+							output: "foo\n!(a in b)",
+						},
+						{
+							messageId: "suggestParenthesisedNegation",
+							output: "foo\n;(!a) in b",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "foo()\n!a instanceof b && bar()",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "instanceof" },
+					suggestions: [
+						{
+							messageId: "suggestNegatedExpression",
+							output: "foo()\n!(a instanceof b) && bar()",
+						},
+						{
+							messageId: "suggestParenthesisedNegation",
+							output: "foo()\n;(!a) instanceof b && bar()",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "const foo = bar\n!a < b ? c() : d()",
+			options: [{ enforceForOrderingRelations: true }],
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "<" },
+					suggestions: [
+						{
+							messageId: "suggestNegatedExpression",
+							output: "const foo = bar\n!(a < b) ? c() : d()",
+						},
+						{
+							messageId: "suggestParenthesisedNegation",
+							output: "const foo = bar\n;(!a) < b ? c() : d()",
+						},
+					],
+				},
+			],
+		},
+
+		// No semicolon needed
+		{
+			code: "foo;\n!a in b",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "in" },
+					suggestions: [
+						{
+							messageId: "suggestNegatedExpression",
+							output: "foo;\n!(a in b)",
+						},
+						{
+							messageId: "suggestParenthesisedNegation",
+							output: "foo;\n(!a) in b",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "if (foo) {}\n!a in b",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "in" },
+					suggestions: [
+						{
+							messageId: "suggestNegatedExpression",
+							output: "if (foo) {}\n!(a in b)",
+						},
+						{
+							messageId: "suggestParenthesisedNegation",
+							output: "if (foo) {}\n(!a) in b",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "if (foo)\n!a in b",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "in" },
+					suggestions: [
+						{
+							messageId: "suggestNegatedExpression",
+							output: "if (foo)\n!(a in b)",
+						},
+						{
+							messageId: "suggestParenthesisedNegation",
+							output: "if (foo)\n(!a) in b",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "foo ||\n!a in b",
+			errors: [
+				{
+					messageId: "unexpected",
+					data: { operator: "in" },
+					suggestions: [
+						{
+							messageId: "suggestNegatedExpression",
+							output: "foo ||\n!(a in b)",
+						},
+						{
+							messageId: "suggestParenthesisedNegation",
+							output: "foo ||\n(!a) in b",
+						},
+					],
+				},
+			],
+		},
 	],
 });
