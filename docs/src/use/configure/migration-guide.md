@@ -28,7 +28,7 @@ To get started, use the [configuration migrator](https://npmjs.com/package/@esli
 This will create a starting point for your `eslint.config.js` file but is not guaranteed to work immediately without further modification. It will, however, do most of the conversion work mentioned in this guide automatically.
 
 ::: important
-The configuration migrator doesn't yet work well for `.eslintrc.js` files. If you are using `.eslintrc.js`, the migration results in a config file that matches the evaluated output of your configuration and won't include any functions, conditionals, or anything other than the raw data represented in your configuration.
+For JavaScript configuration files (`.eslintrc.js`, `.eslintrc.cjs`, and `.eslintrc.mjs`), the migrator transforms the source code and can preserve expressions, such as conditionals in rule settings. It expects the file to export an object literal directly; exporting a variable or a function call causes the migration to fail. Comments are removed, and logic outside of rule settings might not be preserved. Review the generated configuration and test it in each environment where you run ESLint.
 :::
 
 ## Start Using Flat Config Files
