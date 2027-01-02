@@ -32,6 +32,7 @@ For JavaScript configuration files (`.eslintrc.js`, `.eslintrc.cjs`, and `.eslin
 :::
 
 ## Start Using Flat Config Files
+
 The flat config file format has been the default configuration file format since ESLint v9.0.0. You can start using the flat config file format without any additional configuration.
 
 To use flat config with ESLint v8, place a `eslint.config.js` file in the root of your project **or** set the `ESLINT_USE_FLAT_CONFIG` environment variable to `true`.
