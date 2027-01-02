@@ -575,7 +575,7 @@ module.exports = {
 Once you have an instance of `SourceCode`, you can use the following methods on it to work with the code:
 
 - `getText(node, beforeCount, afterCount)`: Returns the source code for the given node, token, or comment, and optionally, a specified number of characters before and after its range. If `node` is omitted or `undefined`, the entire source text is returned (see the [dedicated section](#accessing-the-source-text)).
-- `getAllComments()`: Returns an array of all comments in the source (see the [dedicated section](#accessing-comments)).
+- `getAllComments()`: (**Deprecated** Use the `comments` property instead.) Returns an array of all comments in the source (see the [dedicated section](#accessing-comments)).
 - `getCommentsBefore(nodeOrToken)`: Returns an array of comment tokens that occur directly before the given node or token (see the [dedicated section](#accessing-comments)).
 - `getCommentsAfter(nodeOrToken)`: Returns an array of comment tokens that occur directly after the given node or token (see the [dedicated section](#accessing-comments)).
 - `getCommentsInside(node)`: Returns an array of all comment tokens inside a given node (see the [dedicated section](#accessing-comments)).
@@ -637,6 +637,7 @@ There are also some properties you can access:
 - `hasBOM`: (`boolean`) The flag to indicate whether the source code has Unicode BOM.
 - `text`: (`string`) The full text of the code being linted. Unicode BOM has been stripped from this text.
 - `ast`: (`object`) `Program` node of the AST for the code being linted.
+- `comments`: (`array`) Array of all comments in the code being linted (see the [dedicated section](#accessing-comments)).
 - `scopeManager`: [ScopeManager](./scope-manager-interface#scopemanager-interface) object of the code.
 - `visitorKeys`: (`object`) Visitor keys to traverse this AST.
 - `parserServices`: (`object`) Contains parser-provided services for rules. The default parser does not provide any services. However, if a rule is intended to be used with a custom parser, it could use `parserServices` to access anything provided by that parser. (For example, a TypeScript parser could provide the ability to get the computed type of a given node.)
@@ -672,7 +673,9 @@ In this way, you can look for patterns in the JavaScript text itself when the AS
 
 #### Accessing Comments
 
-While comments are not technically part of the AST, ESLint provides the `sourceCode.getAllComments()`, `sourceCode.getCommentsBefore()`, `sourceCode.getCommentsAfter()`, and `sourceCode.getCommentsInside()` to access them.
+While comments are not technically part of the AST, ESLint provides the `sourceCode.comments` property and the `sourceCode.getCommentsBefore()`, `sourceCode.getCommentsAfter()`, and `sourceCode.getCommentsInside()` methods to access them.
+
+`sourceCode.comments` is an array of all comments in the source code.
 
 `sourceCode.getCommentsBefore()`, `sourceCode.getCommentsAfter()`, and `sourceCode.getCommentsInside()` are useful for rules that need to check comments in relation to a given node or token.
 
@@ -901,7 +904,7 @@ ESLint may disable Ajv's `useDefaults` in a future major version.
 
 ### Accessing Shebangs
 
-[Shebangs (#!)](<https://en.wikipedia.org/wiki/Shebang_(Unix)>) are represented by the unique tokens of type `"Shebang"`. They are treated as comments and can be accessed by the methods outlined in the [Accessing Comments](#accessing-comments) section, such as `sourceCode.getAllComments()`.
+[Shebangs (#!)](<https://en.wikipedia.org/wiki/Shebang_(Unix)>) are represented by the unique tokens of type `"Shebang"`. They are treated as comments and can be accessed by the property and methods outlined in the [Accessing Comments](#accessing-comments) section, such as `sourceCode.comments`.
 
 ### Accessing Variable Scopes
 

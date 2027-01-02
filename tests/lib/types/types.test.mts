@@ -179,6 +179,8 @@ findParent(AST, sourceCode.getParent);
 
 sourceCode.getLines();
 
+sourceCode.comments; // $ExpectType Comment[]
+
 sourceCode.getAllComments();
 
 sourceCode.getNodeByRangeIndex(0);

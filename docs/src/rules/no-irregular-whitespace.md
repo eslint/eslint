@@ -62,17 +62,22 @@ This rule disallows the following characters except where the options allow:
 \uFEFF - Zero Width No-Break Space - <BOM>
 ```
 
+This rule can be used with any language you lint using ESLint, such as CSS, JSON, and Markdown. The `skipStrings`, `skipRegExps`, `skipTemplates`, and `skipJSXText` options are specific to JavaScript, so use the [`skipNodes`](#skipnodes) option to allow irregular whitespace in strings and other syntax of these languages.
+
 ## Options
 
 This rule has an object option for exceptions:
 
-* `"skipStrings": true` (default) allows any whitespace characters in string literals
+* `"skipStrings": true` (default, deprecated) allows any whitespace characters in string literals
 * `"skipComments": true` allows any whitespace characters in comments
-* `"skipRegExps": true` allows any whitespace characters in regular expression literals
-* `"skipTemplates": true` allows any whitespace characters in template literals
-* `"skipJSXText": true` allows any whitespace characters in JSX text
+* `"skipNodes"` (default `[]`) allows any whitespace characters in AST nodes that match any of the given [selectors](../extend/selectors)
+* `"skipRegExps": true` (deprecated) allows any whitespace characters in regular expression literals
+* `"skipTemplates": true` (deprecated) allows any whitespace characters in template literals
+* `"skipJSXText": true` (deprecated) allows any whitespace characters in JSX text
 
 ### skipStrings
+
+**Deprecated:** The object property `skipStrings` is deprecated; use [`skipNodes`](#skipnodes) with the `Literal[value=type(string)]` selector instead.
 
 Examples of **incorrect** code for this rule with the default `{ "skipStrings": true }` option:
 
@@ -166,7 +171,33 @@ Description <NBSP>: some descriptive text
 
 :::
 
+### skipNodes
+
+This option accepts an array of [ESQuery selectors](../extend/selectors) and allows irregular whitespace inside AST nodes that match any of them.
+
+Examples of additional **correct** code for this rule with the `{ "skipNodes": ["Literal[regex]", "TemplateElement"] }` option:
+
+::: correct
+
+```js
+/*eslint no-irregular-whitespace: ["error", { "skipNodes": ["Literal[regex]", "TemplateElement"] }]*/
+
+function thing() {
+    return / <NBSP>regexp/;
+}
+
+function foo() {
+    return `template <NBSP>string`;
+}
+```
+
+:::
+
+Node types are different in each language. For example, `{ "skipNodes": ["String"] }` allows irregular whitespace in CSS strings.
+
 ### skipRegExps
+
+**Deprecated:** The object property `skipRegExps` is deprecated; use [`skipNodes`](#skipnodes) with the `Literal[regex]` selector instead.
 
 Examples of additional **correct** code for this rule with the `{ "skipRegExps": true }` option:
 
@@ -184,6 +215,8 @@ function thing() {
 
 ### skipTemplates
 
+**Deprecated:** The object property `skipTemplates` is deprecated; use [`skipNodes`](#skipnodes) with the `TemplateElement` selector instead.
+
 Examples of additional **correct** code for this rule with the `{ "skipTemplates": true }` option:
 
 ::: correct
@@ -199,6 +232,8 @@ function thing() {
 :::
 
 ### skipJSXText
+
+**Deprecated:** The object property `skipJSXText` is deprecated; use [`skipNodes`](#skipnodes) with the `JSXText` selector instead.
 
 Examples of additional **correct** code for this rule with the `{ "skipJSXText": true }` option:
 
