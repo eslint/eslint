@@ -13,7 +13,7 @@ This rule forbids `for` loops where the counter variable changes in such a way t
 
 Examples of **incorrect** code for this rule:
 
-:::incorrect
+::: incorrect
 
 ```js
 /*eslint for-direction: "error"*/
@@ -47,7 +47,7 @@ for (let i = 0; i < 10; i += n) {
 
 Examples of **correct** code for this rule:
 
-:::correct
+::: correct
 
 ```js
 /*eslint for-direction: "error"*/
@@ -79,3 +79,7 @@ for (let i = 0; 0 > i; i++) {
 ## Options
 
 This rule has no options.
+
+## When Not To Use It
+
+If you intentionally write `for` loops whose stop condition is never reached by the update clause (for example, infinite `for` loops terminated with `break` or `return`, or loops where the counter is adjusted inside the loop body), you can disable this rule.
