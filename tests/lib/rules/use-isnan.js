@@ -1911,5 +1911,33 @@ ruleTester.run("use-isnan", rule, {
 				},
 			],
 		},
+		{
+			code: "switch (true) { case+x === NaN: {} }",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "switch (true) { case Number.isNaN(+x): {} }",
+						},
+					],
+				},
+			],
+		},
+		{
+			code: "function fn(x) { return/* Between */+x === NaN; }",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "function fn(x) { return/* Between */Number.isNaN(+x); }",
+						},
+					],
+				},
+			],
+		},
 	],
 });
