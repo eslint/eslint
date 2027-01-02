@@ -547,6 +547,117 @@ ruleTester.run("no-use-before-define", rule, {
 			code: "const a = (async () => { a; })();",
 			languageOptions: { ecmaVersion: 2022 },
 		},
+
+		// callbacks passed as arguments that are not synchronously invoked
+		{
+			code: "(fn => () => fn())(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function defer(fn) { setTimeout(fn, 0); } defer(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function defer(fn) { return () => fn(); } defer(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { fn = () => {}; fn(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { var fn = () => {}; fn(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { { const fn = () => {}; fn(); } } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn, fn) { fn(); } run(() => a, () => {}); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "let run = fn => fn(); run = () => {}; run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "async function run(fn) { await 0; fn(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function* run(fn) { fn(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { fn(); } run(function* () { a; }); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { fn(); } run(async () => { a; }); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(x, fn) { fn(); } run(...args, () => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(...fns) { fns[0](); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { return fn; } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { fn(); } run(() => {}, () => b); let b;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { return run(fn); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function f(fn) { g(fn); } function g(fn) { f(fn); } f(() => a); let a;",
+			options: [{ functions: false, variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { fn(); } obj.run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "const obj = { run(fn) { fn(); } }; obj.run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "const run = 1; run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+		},
+		{
+			code: "function run(fn) { fn(); } const a = run(() => () => a);",
+			languageOptions: { ecmaVersion: 2022 },
+		},
 	],
 	invalid: [
 		{
@@ -1880,6 +1991,204 @@ ruleTester.run("no-use-before-define", rule, {
 		// IIFEs in an initializer are evaluated during the initialization
 		{
 			code: "const a = (() => a)();",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+
+		// callbacks passed as arguments and synchronously invoked by the callee
+		{
+			code: "(fn => fn())(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "(function (fn) { fn(); })(function () { a; }); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn) { fn(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "run(() => a); let a; function run(fn) { fn(); }",
+			options: [{ functions: false, variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const run = fn => fn(); run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "const run = function (fn) { fn(); }; run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn = () => {}) { fn(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(x, fn) { fn?.(); } run(1, () => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn) { (() => fn())(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function inner(g) { g(); } function outer(fn) { inner(fn); } outer(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "(fn => (g => g())(fn))(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn) { fn(); } run(() => { run(() => a); }); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn) { fn(); } run(() => new C()); class C {}",
+			options: [{ classes: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "C" },
+				},
+			],
+		},
+		{
+			code: "const a = (fn => fn())(() => a);",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn) { return fn(); } const a = run(() => a);",
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn) { return run(fn); fn(); } run(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function inner(g) { g(); } function outer(fn) { inner(() => fn()); } outer(() => a); let a;",
+			options: [{ variables: false }],
+			languageOptions: { ecmaVersion: 2022 },
+			errors: [
+				{
+					messageId: "usedBeforeDefined",
+					data: { name: "a" },
+				},
+			],
+		},
+		{
+			code: "function run(fn) { fn(); } class C { static x = run(() => a); } let a;",
+			options: [{ variables: false }],
 			languageOptions: { ecmaVersion: 2022 },
 			errors: [
 				{
@@ -3657,6 +3966,22 @@ type StringOrNumber = string | number;
 				},
 				{
 					data: { name: "key" },
+					messageId: "usedBeforeDefined",
+				},
+			],
+		},
+		{
+			code: `
+	function run(this: unknown, fn: () => void) {
+		fn();
+	}
+	run(() => a);
+	const a = 1;
+			`,
+			options: [{ variables: false }],
+			errors: [
+				{
+					data: { name: "a" },
 					messageId: "usedBeforeDefined",
 				},
 			],
