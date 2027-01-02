@@ -209,6 +209,21 @@ describe("SourceCodeFixer", () => {
 				assert.isFalse(result.fixed);
 			});
 
+			it("should not report fixed if all fixes have inverted ranges", () => {
+				const result = SourceCodeFixer.applyFixes(TEST_CODE, [
+					{
+						ruleId: "test",
+						line: 1,
+						column: 1,
+						fix: { range: [5, 2], text: "y" },
+					},
+				]);
+
+				assert.isFalse(result.fixed);
+				assert.strictEqual(result.output, TEST_CODE);
+				assert.lengthOf(result.messages, 1);
+			});
+
 			it("should return original text as output if 'shouldFix' function prevents all fixes", () => {
 				const shouldFixSpy = sinon.spy(() => false);
 				const result = SourceCodeFixer.applyFixes(
