@@ -1918,6 +1918,52 @@ describe("cli", () => {
 			});
 		});
 
+		describe("when passed --suppressions-location with a non-existent directory", () => {
+			const filePath = "tests/fixtures/single-quoted.js";
+			const nested = path.join(".eslint", "suppressions.json");
+			const expected = { [filePath]: { "no-console": { count: 1 } } };
+			let tmpDir;
+
+			beforeEach(() => {
+				tmpDir = fs.mkdtempSync(
+					path.join(os.tmpdir(), "eslint-suppressions-"),
+				);
+			});
+
+			afterEach(() => {
+				fs.rmSync(tmpDir, { recursive: true, force: true });
+			});
+
+			[
+				["--suppress-all", nested],
+				["--suppress-rule=no-console", nested],
+				["--suppress-all", `.eslint-suppressions${path.sep}`],
+			].forEach(([flag, relLocation]) => {
+				it(`should create missing directories for ${flag} (${relLocation})`, async () => {
+					const location = path.join(tmpDir, relLocation);
+					const exitCode = await cli.execute([
+						"argv0",
+						"argv1",
+						"--no-config-lookup",
+						"--no-ignore",
+						"--rule=no-console: error",
+						flag,
+						`--suppressions-location=${location}`,
+						filePath,
+					]);
+					const writtenFile = relLocation.endsWith(path.sep)
+						? path.join(location, fs.readdirSync(location)[0])
+						: location;
+
+					assert.strictEqual(exitCode, 0);
+					assert.deepStrictEqual(
+						JSON.parse(fs.readFileSync(writtenFile, "utf8")),
+						expected,
+					);
+				});
+			});
+		});
+
 		describe("when passing --print-config", () => {
 			const originalCwd = process.cwd;
 
