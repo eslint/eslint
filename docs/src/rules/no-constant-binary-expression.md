@@ -134,7 +134,3 @@ const hasStreak = (profile.streak ?? 0) > 1;
 ```
 
 :::
-
-## When Not To Use It
-
-If you lint generated code that intentionally contains constant expressions, you can disable this rule for those files.
