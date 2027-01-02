@@ -521,6 +521,8 @@ ruleTesterTypeScript.run("no-dupe-class-members", rule, {
 		  foo(a: any): any {}
 		}
 	  `,
+		"class A { accessor foo = 1; static accessor foo = 2; }",
+		"class A { get foo() { return 1; } set foo(v) {} }",
 	],
 	invalid: [
 		{
@@ -709,6 +711,60 @@ ruleTesterTypeScript.run("no-dupe-class-members", rule, {
 					column: 4,
 					endLine: 4,
 					endColumn: 7,
+				},
+			],
+		},
+		{
+			code: "class A { accessor foo = 1; accessor foo = 2; }",
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
+				},
+			],
+		},
+		{
+			code: "class A { accessor foo = 1; foo() {} }",
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
+				},
+			],
+		},
+		{
+			code: "class A { accessor foo = 1; get foo() { return 1; } }",
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
+				},
+			],
+		},
+		{
+			code: "class A { set foo(v) {} accessor foo = 1; }",
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
+				},
+			],
+		},
+		{
+			code: "class A { static accessor foo = 1; static accessor foo = 2; }",
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
+				},
+			],
+		},
+		{
+			code: 'class A { accessor ["foo"] = 1; accessor foo = 2; }',
+			errors: [
+				{
+					data: { name: "foo" },
+					messageId: "unexpected",
 				},
 			],
 		},
