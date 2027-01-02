@@ -19,7 +19,7 @@ const obj = { x: "foo" },
 
 ## Rule Details
 
-This rule is aimed at preventing potentially dangerous, unnecessary, and slow code by disallowing the use of the `eval()` function. As such, it will warn whenever the `eval()` function is used.
+This rule is aimed at preventing potentially dangerous, unnecessary, and slow code by disallowing the use of the `eval()` function. As such, it will report whenever the `eval()` function is used, including direct calls, indirect calls, and references to `eval` (including via `window`, `global`, `globalThis`, or global `this`).
 
 Examples of **incorrect** code for this rule:
 
@@ -39,11 +39,13 @@ foo("const a = 0");
 
 // This `this` is the global object.
 this.eval("const a = 0");
+
+globalThis.eval("const a = 0");
 ```
 
 :::
 
-Example of additional **incorrect** code for this rule with `window` global variable:
+Example of additional **incorrect** code for this rule with the `window` global variable:
 
 ::: incorrect
 
@@ -56,7 +58,7 @@ window.eval("const a = 0");
 
 :::
 
-Example of additional **incorrect** code for this rule with `global` global variable:
+Example of additional **incorrect** code for this rule with the `global` global variable:
 
 ::: incorrect
 
@@ -103,23 +105,21 @@ class A {
 
 ## Options
 
+This rule has an object option:
+
+* `"allowIndirect": false` (default) disallows both direct and indirect calls to `eval()`.
+* `"allowIndirect": true` allows [indirect `eval()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval#direct_and_indirect_eval) calls and only disallows direct calls.
+
 ### allowIndirect
 
-This rule has an option to allow ["indirect eval"](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval#direct_and_indirect_eval).
-Indirect calls to `eval` are less dangerous than direct calls to `eval` because they cannot dynamically change the scope. Because of this, they also will not negatively impact performance to the degree of direct `eval`.
+Indirect calls to `eval()` are less dangerous than direct calls to `eval()` because they execute in the global scope rather than the local scope and cannot dynamically modify local variables. Because of this, they also do not negatively impact performance to the same degree as direct `eval()`.
 
-```js
-{
-    "no-eval": ["error", {"allowIndirect": true}] // default is false
-}
-```
-
-Example of **incorrect** code for this rule with the `{"allowIndirect": true}` option:
+Example of **incorrect** code for this rule with the `{ "allowIndirect": true }` option:
 
 ::: incorrect
 
 ```js
-/*eslint no-eval: ["error", {"allowIndirect": true} ]*/
+/*eslint no-eval: ["error", { "allowIndirect": true }]*/
 
 const obj = { x: "foo" },
     key = "x",
@@ -128,12 +128,12 @@ const obj = { x: "foo" },
 
 :::
 
-Examples of **correct** code for this rule with the `{"allowIndirect": true}` option:
+Examples of **correct** code for this rule with the `{ "allowIndirect": true }` option:
 
 ::: correct { "sourceType": "script" }
 
 ```js
-/*eslint no-eval: ["error", {"allowIndirect": true} ]*/
+/*eslint no-eval: ["error", { "allowIndirect": true }]*/
 
 (0, eval)("const a = 0");
 
@@ -141,6 +141,10 @@ const foo = eval;
 foo("const a = 0");
 
 this.eval("const a = 0");
+
+globalThis.eval("const a = 0");
+
+eval?.("const a = 0");
 ```
 
 :::
@@ -148,7 +152,7 @@ this.eval("const a = 0");
 ::: correct
 
 ```js
-/*eslint no-eval: ["error", {"allowIndirect": true} ]*/
+/*eslint no-eval: ["error", { "allowIndirect": true }]*/
 /*global window*/
 
 window.eval("const a = 0");
@@ -159,7 +163,7 @@ window.eval("const a = 0");
 ::: correct
 
 ```js
-/*eslint no-eval: ["error", {"allowIndirect": true} ]*/
+/*eslint no-eval: ["error", { "allowIndirect": true }]*/
 /*global global*/
 
 global.eval("const a = 0");
@@ -169,20 +173,23 @@ global.eval("const a = 0");
 
 ## Known Limitations
 
-* This rule is warning every `eval()` even if the `eval` is not global's.
-  This behavior is in order to detect calls of direct `eval`. Such as:
+* This rule reports every `eval()` call even if `eval` is shadowed by a local variable or parameter, because the shadowed binding could still hold a reference to the built-in `eval` function, resulting in a direct `eval`:
 
   ```js
   module.exports = function(eval) {
-      // If the value of this `eval` is built-in `eval` function, this is a
-      // call of direct `eval`.
+      // If the value of this `eval` is the built-in `eval` function,
+      // this is a direct `eval` call.
       eval("const a = 0");
   };
   ```
 
-* This rule cannot catch renaming the global object. Such as:
+* This rule cannot detect indirect `eval` when the global object is aliased to another variable:
 
   ```js
   const foo = window;
   foo.eval("const a = 0");
   ```
+
+## When Not To Use It
+
+If your codebase intentionally relies on `eval()` to dynamically evaluate code (for example, in a REPL or interactive code playground), you can disable this rule. If you only use indirect `eval()`, consider enabling the `allowIndirect` option instead of disabling the rule completely.
