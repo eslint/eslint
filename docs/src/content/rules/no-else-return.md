@@ -200,3 +200,7 @@ function foo() {
 ```
 
 :::
+
+## When Not To Use It
+
+If you prefer to keep `else` blocks after `return` statements, for example for symmetry between branches, you can disable this rule.
