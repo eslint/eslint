@@ -60,6 +60,12 @@ function createMessage(ruleId, severityLabel = "error") {
 //------------------------------------------------------------------------------
 
 describe("SuppressionsService", () => {
+	let mkdirStub;
+
+	beforeEach(() => {
+		mkdirStub = sinon.stub(fs.promises, "mkdir").resolves();
+	});
+
 	afterEach(() => {
 		sinon.restore();
 	});
@@ -226,6 +232,23 @@ describe("SuppressionsService", () => {
 	});
 
 	describe("save()", () => {
+		it("should create missing parent directories before writing", async () => {
+			const service = new SuppressionsService({
+				filePath: "/project/nested/eslint-suppressions.json",
+				cwd: "/project",
+			});
+			const writeStub = sinon.stub(fs.promises, "writeFile").resolves();
+
+			await service.save({});
+
+			assert.ok(
+				mkdirStub.calledOnceWithExactly("/project/nested", {
+					recursive: true,
+				}),
+			);
+			assert.ok(mkdirStub.calledBefore(writeStub));
+		});
+
 		it("should write valid JSON to filePath", async () => {
 			const suppressionsService = new SuppressionsService({
 				filePath: "/project/eslint-suppressions.json",
