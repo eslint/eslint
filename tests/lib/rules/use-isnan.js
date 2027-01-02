@@ -1939,5 +1939,23 @@ ruleTester.run("use-isnan", rule, {
 				},
 			],
 		},
+		{
+			code: "x||y == NaN",
+			errors: [
+				{
+					messageId: "comparisonWithNaN",
+					suggestions: [
+						{
+							messageId: "replaceWithIsNaN",
+							output: "x||Number.isNaN(y)",
+						},
+						{
+							messageId: "replaceWithCastingAndIsNaN",
+							output: "x||Number.isNaN(Number(y))",
+						},
+					],
+				},
+			],
+		},
 	],
 });
