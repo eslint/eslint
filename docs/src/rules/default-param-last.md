@@ -17,7 +17,7 @@ createUser(undefined, "tabby")
 
 ## Rule Details
 
-This rule enforces default parameters to be the last of parameters.
+This rule enforces default parameters to be the last of parameters. It checks function declarations, function expressions, and arrow functions. Rest parameters and TypeScript optional parameters may follow default parameters.
 
 Examples of **incorrect** code for this rule:
 
@@ -29,6 +29,8 @@ Examples of **incorrect** code for this rule:
 function f(a = 0, b) {}
 
 function g(a, b = 0, c) {}
+
+const h = (a = 0, b) => {};
 ```
 
 :::
@@ -43,6 +45,8 @@ Examples of **correct** code for this rule:
 function f(a, b = 0) {}
 
 function g(a, b = 0, c = 0) {}
+
+function h(a = 0, ...rest) {}
 ```
 
 :::
@@ -77,3 +81,6 @@ function h(a = 0, b?: number) {}
 
 This rule has no options.
 
+## When Not To Use It
+
+If you intentionally place default parameters before required parameters (for example, to preserve an existing function signature or to order parameters by importance and pass `undefined` for earlier defaults), you can disable this rule.
