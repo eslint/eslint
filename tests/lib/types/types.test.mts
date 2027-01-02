@@ -57,6 +57,7 @@ import type {
 import type {
 	Language,
 	LanguageOptions,
+	RuleConfig,
 	RuleDefinition,
 	SettingsConfig,
 } from "@eslint/core";
@@ -2451,6 +2452,44 @@ interface CustomParserServices {
 	},
 });
 
+(): Linter.Config<{ foo?: Linter.RuleEntry<["always" | "never"]> }> => ({
+	rules: {
+		foo: ["error"],
+	},
+});
+
+// ensure Linter.Config is using RulesConfig
+declare module "@eslint/core" {
+	interface RulesConfig {
+		testExtensionRule?: RuleConfig<["always" | "never"]>;
+	}
+}
+
+(): Linter.Config => ({
+	rules: {
+		testExtensionRule: ["error"],
+	},
+});
+
+(): Linter.Config => ({
+	rules: {
+		testExtensionRule: ["error", "always"],
+	},
+});
+
+(): Linter.Config => ({
+	rules: {
+		// @ts-expect-error // wrong value
+		testExtensionRule: ["error", "foo"],
+	},
+});
+
+(): Linter.Config => ({
+	rules: {
+		// @ts-expect-error // extra item
+		testExtensionRule: ["error", "always", "never"],
+	},
+});
 (): Linter.Config<{
 	foo: Linter.RuleEntry<[1 | 2]>;
 	[x: string]: Linter.RuleEntry;
