@@ -201,6 +201,18 @@ ruleTester.run("no-unreachable-loop", rule, {
 		"while(true); while(true);",
 		"while(true); while(true) break;",
 
+		// `continue` in a `finally` block overrides the exit from the loop
+		"while (a) { try { break; } finally { continue; } }",
+		"for (a of b) { try { throw err; } finally { continue; } }",
+		"function foo() { while (a) { try { return; } finally { if (b) continue; } } }",
+
+		// a `finally` block that can complete doesn't override `continue`
+		"while (a) { try { continue; } finally { if (b) break; } }",
+
+		// labels
+		"lbl: while (a) { while (b) { if (c) continue lbl; bar(); } break; }",
+		"foo: bar: while (a) { if (b) continue foo; break; }",
+
 		// "ignore"
 		{
 			code: "while (a) break;",
@@ -308,6 +320,26 @@ ruleTester.run("no-unreachable-loop", rule, {
 					messageId: "invalid",
 				},
 			],
+		},
+
+		{
+			code: "lbl: for (a in b) { for (c of d) continue lbl; }",
+			errors: [{ messageId: "invalid", column: 21 }],
+		},
+		{
+			code: "lbl: while (a) for (b in c) continue lbl;",
+			errors: [{ messageId: "invalid", column: 16 }],
+		},
+
+		// `finally` block overrides `continue`
+		{
+			code: "while (a) { try { continue; } finally { break; } }",
+			errors: [{ messageId: "invalid" }],
+		},
+		{
+			code: "while (a) { try { foo(); } catch { continue; } finally { throw err; } }",
+			languageOptions: { ecmaVersion: 2019 },
+			errors: [{ messageId: "invalid" }],
 		},
 
 		// edge cases - inner loop has only one exit path, but at the same time it exits the outer loop in the first iteration
