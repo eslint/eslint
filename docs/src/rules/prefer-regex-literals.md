@@ -146,4 +146,4 @@ new RegExp(/abc/, flags);
 
 ## When Not To Use It
 
-You can disable this rule if you prefer using the `RegExp` constructor for readability (for example, to avoid escaping `/` characters in patterns containing many slashes), or if you intentionally pass static strings to `RegExp` to guard newer regular expression syntax or flags behind runtime feature detection without causing parse-time syntax errors in older environments.
+If you intentionally use the `RegExp` constructor with static strings so that code using newer regular expression syntax or flags can still be parsed in older environments (for example, inside a `try...catch` block or conditional fallback), you can disable this rule. Unlike regular expression literals, `RegExp` constructor calls validate the pattern and flags at runtime rather than parse time.
