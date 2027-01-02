@@ -108,3 +108,7 @@ data["foo_bar"] = 42;
 ```
 
 :::
+
+## When Not To Use It
+
+If you prefer square-bracket notation for property access (for example, to keep a uniform style when some property names are not valid identifiers), you can disable this rule.
