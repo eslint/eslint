@@ -1441,3 +1441,139 @@ class Second {}`,
 		},
 	],
 });
+
+const ruleTesterTypeScript = new RuleTester({
+	languageOptions: {
+		parser: require("@typescript-eslint/parser"),
+	},
+});
+
+ruleTesterTypeScript.run("no-unused-private-class-members", rule, {
+	valid: [
+		`class Foo {
+    accessor #usedAccessor = 42;
+    method() {
+        return this.#usedAccessor;
+    }
+}`,
+		// A private accessor is used if it is accessed, including write-only access.
+		`class Foo {
+    accessor #usedAccessor = 42;
+    method() {
+        this.#usedAccessor = 42;
+    }
+}`,
+		`class Foo {
+    static accessor #usedAccessor = 42;
+    static method() {
+        return Foo.#usedAccessor;
+    }
+}`,
+		`class Foo {
+    accessor #usedAccessor = 42;
+    method(other) {
+        return #usedAccessor in other;
+    }
+}`,
+		`class Foo {
+    accessor publicAccessor = 42;
+}`,
+		`class Foo {
+    #usedInAccessorInit = 1;
+    accessor #accessor = this.#usedInAccessorInit;
+    method() {
+        return this.#accessor;
+    }
+}`,
+		`class Foo {
+    accessor #usedInAccessorInit = 1;
+    accessor #accessor = this.#usedInAccessorInit;
+    method() {
+        return this.#accessor;
+    }
+}`,
+	],
+	invalid: [
+		{
+			code: `class Foo {
+    accessor #unusedAccessor = 5;
+}`,
+			errors: [
+				{
+					messageId: "unusedPrivateClassMember",
+					data: {
+						classMemberName: "#unusedAccessor",
+					},
+					line: 2,
+					column: 14,
+					endLine: 2,
+					endColumn: 29,
+					suggestions: [
+						{
+							messageId: "removeUnusedPrivateClassMember",
+							data: {
+								classMemberName: "#unusedAccessor",
+							},
+							output: `class Foo {
+}`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: `class Foo {
+    accessor #unusedAccessor;
+}`,
+			errors: [
+				{
+					messageId: "unusedPrivateClassMember",
+					data: {
+						classMemberName: "#unusedAccessor",
+					},
+					line: 2,
+					column: 14,
+					endLine: 2,
+					endColumn: 29,
+					suggestions: [
+						{
+							messageId: "removeUnusedPrivateClassMember",
+							data: {
+								classMemberName: "#unusedAccessor",
+							},
+							output: `class Foo {
+}`,
+						},
+					],
+				},
+			],
+		},
+		{
+			code: `class Foo {
+    static accessor #unusedAccessor = 5;
+}`,
+			errors: [
+				{
+					messageId: "unusedPrivateClassMember",
+					data: {
+						classMemberName: "#unusedAccessor",
+					},
+					line: 2,
+					column: 21,
+					endLine: 2,
+					endColumn: 36,
+					suggestions: [
+						{
+							messageId: "removeUnusedPrivateClassMember",
+							data: {
+								classMemberName: "#unusedAccessor",
+							},
+							output: `class Foo {
+}`,
+						},
+					],
+				},
+			],
+		},
+	],
+});
