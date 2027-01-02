@@ -4559,7 +4559,7 @@ describe("SourceCode", () => {
 			assert(spy && spy.called, "Spy was not called.");
 		});
 
-		it("should cache the result of isGlobalReference for the same node", () => {
+		it("should scan the references of a global only once", () => {
 			const code = "Math; Math;";
 			let firstNode, secondNode, sourceCodeInstance;
 
@@ -4600,42 +4600,29 @@ describe("SourceCode", () => {
 					)
 				].get("isGlobalReference");
 
-			// Clear cache for firstNode and count calls
-			cache.delete(firstNode);
-			let computeCount = 0;
-			const original =
-				sourceCodeInstance.scopeManager.scopes[0].set.get("Math")
-					.references.some;
-			sourceCodeInstance.scopeManager.scopes[0].set.get(
-				"Math",
-			).references.some = function (...args) {
-				computeCount++;
-				return original.apply(this, args);
-			};
+			const variable =
+				sourceCodeInstance.scopeManager.scopes[0].set.get("Math");
 
-			// Call twice, should only compute once
-			sourceCodeInstance.isGlobalReference(firstNode);
-			sourceCodeInstance.isGlobalReference(firstNode);
+			// Clear the cached index for the variable and count scans of its references
+			cache.delete(variable);
+			const spy = sinon.spy(variable.references, "map");
 
+			// Call twice, should only scan once
+			assert.isTrue(sourceCodeInstance.isGlobalReference(firstNode));
+			assert.isTrue(sourceCodeInstance.isGlobalReference(firstNode));
 			assert.strictEqual(
-				computeCount,
+				spy.callCount,
 				1,
-				"isGlobalReference should compute only once per node",
+				"isGlobalReference should scan only once for the same node",
 			);
 
-			// Second node should compute
-			sourceCodeInstance.isGlobalReference(secondNode);
-			sourceCodeInstance.isGlobalReference(secondNode);
+			// Second node should reuse the same index
+			assert.isTrue(sourceCodeInstance.isGlobalReference(secondNode));
 			assert.strictEqual(
-				computeCount,
-				2,
-				"isGlobalReference should compute only once per node",
+				spy.callCount,
+				1,
+				"isGlobalReference should scan only once per variable",
 			);
-
-			// Restore
-			sourceCodeInstance.scopeManager.scopes[0].set.get(
-				"Math",
-			).references.some = original;
 		});
 	});
 
