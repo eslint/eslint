@@ -2872,6 +2872,7 @@ export interface ESLintRules extends Linter.RulesRecord {
 		[
 			Partial<{
 				/**
+				 * @deprecated Replaced with `skipNodes: ["Literal[value=type(string)]"]`
 				 * @default true
 				 */
 				skipStrings: boolean;
@@ -2880,17 +2881,24 @@ export interface ESLintRules extends Linter.RulesRecord {
 				 */
 				skipComments: boolean;
 				/**
+				 * @deprecated Replaced with `skipNodes: ["Literal[regex]"]`
 				 * @default false
 				 */
 				skipRegExps: boolean;
 				/**
+				 * @deprecated Replaced with `skipNodes: ["TemplateElement"]`
 				 * @default false
 				 */
 				skipTemplates: boolean;
 				/**
+				 * @deprecated Replaced with `skipNodes: ["JSXText"]`
 				 * @default false
 				 */
 				skipJSXText: boolean;
+				/**
+				 * @default []
+				 */
+				skipNodes: string[];
 			}>,
 		]
 	>;

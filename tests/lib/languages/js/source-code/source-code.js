@@ -84,6 +84,14 @@ describe("SourceCode", () => {
 			assert.strictEqual(sourceCode.visitorKeys, visitorKeys);
 		});
 
+		it("should expose the comments of the AST in the `comments` property", () => {
+			const ast = espree.parse(COMMENT_TEST_CODE, DEFAULT_CONFIG);
+			const sourceCode = new SourceCode(COMMENT_TEST_CODE, ast);
+
+			assert.strictEqual(sourceCode.comments.length, 1);
+			assert.strictEqual(sourceCode.comments[0].value, " comment");
+		});
+
 		it("should split text into lines when called with valid data", () => {
 			const ast = { comments: [], tokens: [], loc: {}, range: [] };
 			const sourceCode = new SourceCode("foo;\nbar;", ast);

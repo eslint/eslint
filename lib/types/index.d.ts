@@ -247,6 +247,7 @@ export class SourceCode implements TextSourceCode<{
 }> {
 	text: string;
 	ast: AST.Program;
+	comments: ESTree.Comment[];
 	lines: string[];
 	hasBOM: boolean;
 	parserServices: SourceCode.ParserServices;
@@ -273,6 +274,7 @@ export class SourceCode implements TextSourceCode<{
 
 	getLines(): string[];
 
+	/** @deprecated Use `comments` instead. */
 	getAllComments(): ESTree.Comment[];
 
 	getAncestors(node: ESTree.Node): ESTree.Node[];

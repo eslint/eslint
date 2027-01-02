@@ -9,7 +9,8 @@
 // Requirements
 //------------------------------------------------------------------------------
 
-const rule = require("../../../lib/rules/no-irregular-whitespace"),
+const jsonPlugin = require("@eslint/json").default,
+	rule = require("../../../lib/rules/no-irregular-whitespace"),
 	RuleTester = require("../../../lib/rule-tester/rule-tester");
 
 //------------------------------------------------------------------------------
@@ -385,6 +386,40 @@ ruleTester.run("no-irregular-whitespace", rule, {
 			code: "<div>\u3000</div>;",
 			options: [{ skipJSXText: true }],
 			languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+		},
+		{
+			code: "'\u00A0';",
+			options: [
+				{
+					skipStrings: false,
+					skipNodes: ["Literal[value=type(string)]"],
+				},
+			],
+		},
+		{
+			code: "/\u00A0/;",
+			options: [{ skipNodes: ["Literal[regex]"] }],
+		},
+		{
+			code: "`\u00A0${foo}\u2028`;",
+			options: [{ skipNodes: ["TemplateElement"] }],
+		},
+		{
+			code: "<div>\u00A0</div>;",
+			options: [{ skipNodes: ["JSXText"] }],
+			languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+		},
+		{
+			code: "'\u00A0'; /\u00A0/; `\u00A0`;",
+			options: [{ skipNodes: ["Literal[regex]", "TemplateElement"] }],
+		},
+		{
+			code: "\u00A0foo;\u2028bar;\u00A0",
+			options: [{ skipNodes: ["Program"] }],
+		},
+		{
+			code: "\u00A0foo;\u2028bar;\u00A0",
+			options: [{ skipNodes: ["*"] }],
 		},
 
 		// Unicode BOM.
@@ -1532,6 +1567,136 @@ ruleTester.run("no-irregular-whitespace", rule, {
 					column: 6,
 				},
 			],
+		},
+		{
+			code: "'\u00A0';\u00A0foo('\u00A0');",
+			options: [
+				{
+					skipStrings: false,
+					skipNodes: ["CallExpression > Literal"],
+				},
+			],
+			errors: [
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 2,
+					endLine: 1,
+					endColumn: 3,
+				},
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 5,
+					endLine: 1,
+					endColumn: 6,
+				},
+			],
+		},
+		{
+			code: "/* \u00A0 */ `\u00A0${\u00A0foo}\u00A0`;",
+			options: [{ skipNodes: ["TemplateElement"] }],
+			errors: [
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 4,
+					endLine: 1,
+					endColumn: 5,
+				},
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 13,
+					endLine: 1,
+					endColumn: 14,
+				},
+			],
+		},
+	],
+});
+
+const ruleTesterJSON = new RuleTester({
+	plugins: { json: jsonPlugin },
+	language: "json/json",
+});
+
+ruleTesterJSON.run("no-irregular-whitespace", rule, {
+	valid: [
+		'{"foo": "bar"}',
+		{
+			code: '{"\u00A0": "\u2028"}',
+			options: [{ skipNodes: ["String"] }],
+		},
+		{
+			code: "// \u00A0\n{} /* \u00A0 */",
+			options: [{ skipComments: true }],
+			language: "json/jsonc",
+		},
+		{
+			code: "\u00A0{}\u2028",
+			options: [{ skipNodes: ["Document"] }],
+			language: "json/json5",
+		},
+	],
+	invalid: [
+		{
+			code: '{\n\t"foo": "\u00A0"\n}',
+			errors: [
+				{
+					messageId: "noIrregularWhitespace",
+					line: 2,
+					column: 10,
+					endLine: 2,
+					endColumn: 11,
+				},
+			],
+		},
+		{
+			code: '{"foo": "\u2028\u2029"}',
+			errors: [
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 10,
+					endLine: 1,
+					endColumn: 11,
+				},
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 11,
+					endLine: 1,
+					endColumn: 12,
+				},
+			],
+		},
+		{
+			code: "// \u00A0\n{}",
+			errors: [
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 4,
+					endLine: 1,
+					endColumn: 5,
+				},
+			],
+			language: "json/jsonc",
+		},
+		{
+			code: '\u00A0{ foo: "\u00A0" } // \u00A0',
+			options: [{ skipComments: true, skipNodes: ["String"] }],
+			errors: [
+				{
+					messageId: "noIrregularWhitespace",
+					line: 1,
+					column: 1,
+					endLine: 1,
+					endColumn: 2,
+				},
+			],
+			language: "json/json5",
 		},
 	],
 });
