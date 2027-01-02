@@ -158,4 +158,125 @@ describe("ParserService", () => {
 			);
 		});
 	});
+
+	describe("parse()", () => {
+		it("should return ok: true with sourceCode when parse returns a promise that succeeds", async () => {
+			const fakeFile = { path: "test.js", body: "const x = 1;" };
+			const fakeParseResult = {
+				ok: true,
+				ast: { type: "Program", body: [] },
+			};
+			const fakeSourceCode = { text: fakeFile.body };
+			const languageOptions = { ecmaVersion: 2022 };
+			const fakeLanguage = {
+				parse: sinon.spy(() => Promise.resolve(fakeParseResult)),
+				createSourceCode: sinon.spy(() => fakeSourceCode),
+			};
+
+			const result = await parserService.parse(fakeFile, {
+				language: fakeLanguage,
+				languageOptions,
+			});
+
+			assert.strictEqual(result.ok, true);
+			assert.strictEqual(result.sourceCode, fakeSourceCode);
+			assert.ok(
+				fakeLanguage.parse.calledOnceWithExactly(fakeFile, {
+					languageOptions,
+				}),
+			);
+			assert.ok(
+				fakeLanguage.createSourceCode.calledOnceWithExactly(
+					fakeFile,
+					fakeParseResult,
+					{ languageOptions },
+				),
+			);
+		});
+
+		it("should accept a parse result that isn't a promise", async () => {
+			const fakeSourceCode = {};
+			const fakeLanguage = {
+				parse: () => ({ ok: true, ast: {} }),
+				createSourceCode: () => fakeSourceCode,
+			};
+
+			const result = await parserService.parse(
+				{ path: "test.js", body: "" },
+				{ language: fakeLanguage, languageOptions: {} },
+			);
+
+			assert.strictEqual(result.ok, true);
+			assert.strictEqual(result.sourceCode, fakeSourceCode);
+		});
+
+		it("should accept a thenable that isn't a native promise", async () => {
+			const fakeSourceCode = {};
+			const fakeLanguage = {
+				parse: () => ({
+					then(resolve) {
+						resolve({ ok: true, ast: {} });
+					},
+				}),
+				createSourceCode: () => fakeSourceCode,
+			};
+
+			const result = await parserService.parse(
+				{ path: "test.js", body: "" },
+				{ language: fakeLanguage, languageOptions: {} },
+			);
+
+			assert.strictEqual(result.ok, true);
+			assert.strictEqual(result.sourceCode, fakeSourceCode);
+		});
+
+		it("should return ok: false with errors when the promise resolves to a failed parse", async () => {
+			const fakeLanguage = {
+				parse: () =>
+					Promise.resolve({
+						ok: false,
+						errors: [
+							{
+								message: "Unexpected token",
+								line: 5,
+								column: 10,
+							},
+						],
+					}),
+			};
+
+			const result = await parserService.parse(
+				{ path: "test.js", body: "const x =" },
+				{ language: fakeLanguage, languageOptions: {} },
+			);
+
+			assert.deepStrictEqual(result, {
+				ok: false,
+				errors: [
+					{
+						ruleId: null,
+						fatal: true,
+						severity: 2,
+						message: "Parsing error: Unexpected token",
+						line: 5,
+						column: 10,
+					},
+				],
+			});
+		});
+
+		it("should reject when the parse promise rejects", async () => {
+			const fakeLanguage = {
+				parse: () => Promise.reject(new Error("Parser crashed")),
+			};
+
+			await assert.rejects(
+				parserService.parse(
+					{ path: "test.js", body: "" },
+					{ language: fakeLanguage, languageOptions: {} },
+				),
+				/Parser crashed/u,
+			);
+		});
+	});
 });

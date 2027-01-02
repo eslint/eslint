@@ -332,4 +332,184 @@ describe("SourceCodeVisitor", () => {
 			);
 		});
 	});
+
+	describe("call()", () => {
+		/**
+		 * Creates a promise that is fulfilled after a macrotask so that
+		 * ordering problems would be visible.
+		 * @returns {Promise<void>} The promise.
+		 */
+		function tick() {
+			return new Promise(resolve => {
+				setImmediate(resolve);
+			});
+		}
+
+		it("should return undefined when no functions exist for a name", () => {
+			assert.strictEqual(visitor.call("nonexistent", {}), void 0);
+		});
+
+		it("should return undefined when no function returns a promise", () => {
+			const spyFunc1 = sinon.spy();
+			const spyFunc2 = sinon.spy(() => 42);
+			const arg1 = {};
+
+			visitor.add("test", spyFunc1);
+			visitor.add("test", spyFunc2);
+
+			assert.strictEqual(visitor.call("test", arg1, "x"), void 0);
+			assert(spyFunc1.calledOnceWithExactly(arg1, "x"));
+			assert(spyFunc2.calledOnceWithExactly(arg1, "x"));
+		});
+
+		it("should wait for each function that returns a promise before calling the next one", async () => {
+			const calls = [];
+
+			visitor.add("test", async arg => {
+				calls.push(`start 1 ${arg}`);
+				await tick();
+				calls.push("end 1");
+			});
+			visitor.add("test", arg => {
+				calls.push(`sync 2 ${arg}`);
+			});
+			visitor.add("test", async () => {
+				calls.push("start 3");
+				await tick();
+				calls.push("end 3");
+			});
+
+			const result = visitor.call("test", "a");
+
+			assert(result instanceof Promise);
+			assert.deepStrictEqual(calls, ["start 1 a"]);
+
+			await result;
+
+			assert.deepStrictEqual(calls, [
+				"start 1 a",
+				"end 1",
+				"sync 2 a",
+				"start 3",
+				"end 3",
+			]);
+		});
+
+		it("should call functions with multiple arguments after a promise", async () => {
+			const spyFunc = sinon.spy();
+
+			visitor.add("test", () => Promise.resolve());
+			visitor.add("test", spyFunc);
+
+			await visitor.call("test", 1, 2);
+
+			assert(spyFunc.calledOnceWithExactly(1, 2));
+		});
+
+		it("should accept thenables that aren't native promises", async () => {
+			const calls = [];
+
+			visitor.add("test", () => ({
+				then(resolve) {
+					calls.push("then");
+					resolve();
+				},
+			}));
+			visitor.add("test", () => calls.push("next"));
+
+			await visitor.call("test");
+
+			assert.deepStrictEqual(calls, ["then", "next"]);
+		});
+
+		it("should attribute a synchronous error to the rule that tagged the function", () => {
+			const error = new Error("Boom");
+
+			/**
+			 * Throws the error.
+			 * @returns {void}
+			 * @throws {Error} Always.
+			 */
+			function thrower() {
+				throw error;
+			}
+
+			setListenerRuleId(thrower, "test/some-rule");
+			visitor.add("test", thrower);
+
+			assert.throws(
+				() => visitor.call("test", {}),
+				thrown => {
+					assert.strictEqual(thrown, error);
+					assert.strictEqual(thrown.ruleId, "test/some-rule");
+					return true;
+				},
+			);
+		});
+
+		it("should attribute a rejection to the rule that tagged the function and skip the remaining functions", async () => {
+			const error = new Error("Boom");
+			const spyFunc = sinon.spy();
+
+			/**
+			 * Rejects with the error.
+			 * @returns {Promise<void>} A rejected promise.
+			 */
+			async function rejecter() {
+				await tick();
+				throw error;
+			}
+
+			setListenerRuleId(rejecter, "test/some-rule");
+			visitor.add("test", rejecter);
+			visitor.add("test", spyFunc);
+
+			await assert.rejects(visitor.call("test", {}), thrown => {
+				assert.strictEqual(thrown, error);
+				assert.strictEqual(thrown.ruleId, "test/some-rule");
+				return true;
+			});
+			assert(spyFunc.notCalled);
+		});
+
+		it("should attribute an error from a function called after a promise", async () => {
+			const error = new Error("Boom");
+
+			/**
+			 * Throws the error.
+			 * @returns {void}
+			 * @throws {Error} Always.
+			 */
+			function thrower() {
+				throw error;
+			}
+
+			setListenerRuleId(thrower, "test/later-rule");
+			visitor.add("test", () => Promise.resolve());
+			visitor.add("test", thrower);
+
+			await assert.rejects(visitor.call("test", {}), thrown => {
+				assert.strictEqual(thrown.ruleId, "test/later-rule");
+				return true;
+			});
+		});
+
+		it("should reject with a primitive unchanged", async () => {
+			/**
+			 * Rejects with a primitive.
+			 * @returns {Promise<void>} A rejected promise.
+			 */
+			function rejecter() {
+				return Promise.reject("boom"); // eslint-disable-line prefer-promise-reject-errors -- Testing primitives
+			}
+
+			setListenerRuleId(rejecter, "test/some-rule");
+			visitor.add("test", rejecter);
+
+			await assert.rejects(visitor.call("test", {}), thrown => {
+				assert.strictEqual(thrown, "boom");
+				return true;
+			});
+		});
+	});
 });
