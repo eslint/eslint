@@ -14,6 +14,7 @@ const internalPlugin = require("./tools/internal-rules");
 const coreRules = require("./lib/rules");
 const eslintPluginESLint = require("eslint-plugin-eslint-plugin").default;
 const globals = require("globals");
+const eslintConfigESLint = require("eslint-config-eslint");
 const eslintConfigESLintCJS = require("eslint-config-eslint/cjs");
 const eslintPluginYml = require("eslint-plugin-yml");
 const json = require("@eslint/json").default;
@@ -43,6 +44,7 @@ const INTERNAL_FILES = Object.fromEntries(
 );
 
 const ALL_JS_FILES = "**/*.js";
+const DOCS_JS_FILES = ["docs/**/*.js", "docs/**/*.cjs"];
 const ALL_YAML_FILES = "**/*.y?(a)ml";
 const DEPRECATED_CORE_RULE_FILES = Array.from(coreRules.entries())
 	.filter(([, rule]) => rule.meta.deprecated)
@@ -83,7 +85,14 @@ module.exports = defineConfig([
 	{
 		name: "eslint/cjs",
 		files: [ALL_JS_FILES],
+		ignores: ["docs/**"],
 		extends: [eslintConfigESLintCJS],
+	},
+	{
+		// `.js` files in `docs` are ES modules, and `.cjs` files are CommonJS
+		name: "eslint/docs",
+		files: DOCS_JS_FILES,
+		extends: [eslintConfigESLint],
 	},
 	includeIgnoreFile(path.join(__dirname, ".gitignore"), {
 		gitignoreResolution: true,
@@ -91,7 +100,8 @@ module.exports = defineConfig([
 	globalIgnores(
 		[
 			"docs/!(src|tools)/",
-			"docs/src/!(_data)",
+			"docs/src/!(_data|lib)",
+			"docs/src/**/*.ts",
 			"lib/types/**/*.ts",
 			"templates/**",
 			"tests/bench/**",
@@ -102,7 +112,7 @@ module.exports = defineConfig([
 	),
 	{
 		name: "eslint/internal-rules",
-		files: [ALL_JS_FILES],
+		files: [ALL_JS_FILES, ...DOCS_JS_FILES],
 		plugins: {
 			"internal-rules": internalPlugin,
 		},
@@ -116,7 +126,7 @@ module.exports = defineConfig([
 	},
 	{
 		name: "eslint/tools",
-		files: ["tools/*.js", "docs/tools/*.js"],
+		files: ["tools/*.js", "docs/tools/*.cjs"],
 		rules: {
 			"no-console": "off",
 			"n/no-process-exit": "off",

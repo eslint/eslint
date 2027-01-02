@@ -1,0 +1,20 @@
+---
+/**
+ * @fileoverview A set of tabs that each show a code block, such as the same
+ * command for different package managers. Put one `CodeTab` inside of it
+ * for each of the tabs. The tabs are wired up by `/assets/js/tabs.js`.
+ */
+interface Props {
+	/** The labels of the tabs, in the same order as the `CodeTab`s. */
+	tabs: string[];
+}
+
+const { tabs } = Astro.props;
+---
+
+<div class="c-tabs" data-tabs>
+	<div class="c-tabs__tablist" data-tablist hidden>
+		{tabs.map(tab => <button class="c-tabs__tab" data-tab>{tab}</button>)}
+	</div>
+	<slot />
+</div>

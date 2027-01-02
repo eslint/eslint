@@ -1,0 +1,42 @@
+---
+title: Rule categories
+---
+
+import RuleCategories from "@/components/RuleCategories.astro";
+import RuleCategory from "@/components/RuleCategory.astro";
+
+## Rule categories
+
+The rule categories—namely “recommended”, “fixable”, and “hasSuggestions”—are shown in the [rules page](../rules/). They are rendered using the `RuleCategories` component. There is also a `RuleCategory` component to render an individual category.
+
+```astro
+---
+import RuleCategories from "@/components/RuleCategories.astro";
+---
+
+<RuleCategories recommended={true} fixable={true} hasSuggestions={true} />
+```
+
+### Example
+
+<RuleCategories recommended={true} fixable={true} hasSuggestions={true} />
+
+## A rule category
+
+For every rule, you can render the category it belongs to using the `RuleCategory` component with the corresponding type:
+
+```astro
+---
+import RuleCategory from "@/components/RuleCategory.astro";
+---
+
+<RuleCategory type="recommended" />
+<RuleCategory type="fixable" />
+<RuleCategory type="hasSuggestions" />
+```
+
+## Examples
+
+<RuleCategory type="recommended" />
+<RuleCategory type="fixable" />
+<RuleCategory type="hasSuggestions" />

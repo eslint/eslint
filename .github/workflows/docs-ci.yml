@@ -34,6 +34,10 @@ jobs:
               working-directory: docs
               run: npm run lint:scss
 
+            - name: Type Check Docs
+              working-directory: docs
+              run: npm run lint:types
+
             - name: Build Docs Website
               working-directory: docs
               run: npm run build
@@ -45,6 +49,6 @@ jobs:
               uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
               with:
                   workingDirectory: docs
-                  args: _site
+                  args: dist
                   lycheeVersion: v0.24.2
                   fail: true

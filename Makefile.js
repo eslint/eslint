@@ -189,14 +189,7 @@ function generateRuleIndexPage() {
 			const basename = pair[1];
 			const rule = require(path.resolve(filename));
 
-			/*
-			 * Eleventy interprets the {{ }} in messages as being variables,
-			 * which can cause an error if there's syntax it doesn't expect.
-			 * Because we don't use this info in the website anyway, it's safer
-			 * to just remove it.
-			 *
-			 * Also removing the schema because we don't need it.
-			 */
+			// The website doesn't use the messages or the schema, so they are removed.
 			meta[basename] = {
 				...rule.meta,
 				schema: void 0,
@@ -762,7 +755,7 @@ target.checkRuleFiles = function () {
 
 	RULE_FILES.forEach(filename => {
 		const basename = path.basename(filename, ".js");
-		const docFilename = `docs/src/rules/${basename}.md`;
+		const docFilename = `docs/src/content/rules/${basename}.md`;
 		const docText = cat(docFilename);
 		const docTextWithoutFrontmatter = matter(String(docText)).content;
 		const docMarkdown = marked.lexer(docTextWithoutFrontmatter, {
@@ -936,7 +929,7 @@ target.checkRuleExamples = function () {
 	try {
 		childProcess.execFileSync(
 			process.execPath,
-			["tools/check-rule-examples.js", "docs/src/rules/*.md"],
+			["tools/check-rule-examples.js", "docs/src/content/rules/*.md"],
 			{ stdio: "inherit" },
 		);
 	} catch {

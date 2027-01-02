@@ -1,6 +1,5 @@
-"use strict";
+import autoprefixer from "autoprefixer";
 
-module.exports = {
-	plugins: [require("autoprefixer"), require("cssnano")],
-	map: false,
+export default {
+	plugins: [autoprefixer],
 };

@@ -1,0 +1,23 @@
+---
+title: Link Card
+---
+
+import LinkCard from "@/components/LinkCard.astro";
+
+Links can be rendered as cards by using the `LinkCard` component. The only required parameter is the URL you wish to link to. The metadata of that URL (title, domain, and logo) must be in `src/_data/further_reading_links.json`.
+
+```astro
+---
+import LinkCard from "@/components/LinkCard.astro";
+---
+
+<LinkCard url="https://thesiteurl.com" />
+```
+
+Rule pages don't use the component directly. The URLs listed under `further_reading` in the front matter of a rule page are rendered as link cards.
+
+## Examples
+
+<LinkCard url="https://blog.izs.me/2010/12/an-open-letter-to-javascript-leaders-regarding/" />
+
+<LinkCard url="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/get" />

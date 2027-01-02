@@ -1,0 +1,50 @@
+/**
+ * @fileoverview The sitemap, which is only published when search engines
+ * should find the pages of this build (see `HAS_SITEMAP`).
+ */
+
+import type { APIRoute } from "astro";
+import { getCollection } from "astro:content";
+import { HAS_SITEMAP } from "@/lib/environment.js";
+import { site, withBase } from "@/lib/site";
+
+// pages that aren't in a collection
+const OTHER_PAGES = [
+	"/rules/",
+	"/versions",
+	"/languages",
+	"/component-library/",
+];
+
+export const GET: APIRoute = async () => {
+	if (!HAS_SITEMAP) {
+		return new Response(null, { status: 404 });
+	}
+
+	const pages = [
+		...(await getCollection("docs"))
+			.filter(entry => entry.data.title)
+			.map(entry => entry.data.url),
+		...(await getCollection("component-library")).map(
+			entry => `/component-library/${entry.id}`,
+		),
+		...OTHER_PAGES,
+	].sort();
+	const urls = pages
+		.map(
+			page => `
+	<url>
+		<loc>https://${site.hostname}${withBase(page)}</loc>
+		<changefreq>weekly</changefreq>
+	</url>`,
+		)
+		.join("");
+
+	return new Response(
+		`<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}
+</urlset>
+`,
+		{ headers: { "Content-Type": "application/xml" } },
+	);
+};

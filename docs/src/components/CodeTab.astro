@@ -1,0 +1,17 @@
+---
+/**
+ * @fileoverview The content of one of the tabs in a `CodeTabs`: a title
+ * followed by whatever is placed inside of it, usually a code block.
+ */
+interface Props {
+	/** The title of the panel, which is the label of its tab. */
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="c-tabs__tabpanel" data-tabpanel>
+	<h3 class="h6 c-tabs__tabpanel__title">{title}</h3>
+	<slot />
+</div>
