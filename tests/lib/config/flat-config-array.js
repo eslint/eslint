@@ -2673,7 +2673,7 @@ describe("FlatConfigArray", () => {
 							},
 						},
 					],
-					"Error while processing options validation schema of rule 'foo/bar': minItems must be number",
+					"Error while processing options validation schema of rule 'foo/bar': minItems value must be [\"number\"]",
 				);
 			});
 
