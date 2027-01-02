@@ -114,6 +114,16 @@ ruleTester.run("no-var", rule, {
 			],
 		},
 		{
+			code: "function foo() { for (var a = 0 in b) { console.log(a); } }",
+			output: null,
+			languageOptions: { ecmaVersion: 2017 },
+			errors: [
+				{
+					messageId: "unexpectedVar",
+				},
+			],
+		},
+		{
 			code: "for (let a of b) { var c = 1; console.log(c); }",
 			output: "for (let a of b) { let c = 1; console.log(c); }",
 			languageOptions: {
