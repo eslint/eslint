@@ -31,7 +31,7 @@ const isEmpty = x === [];
 
 ## Rule Details
 
-This rule identifies `==` and `===` comparisons which, based on the semantics of the JavaScript language, will always evaluate to `true` or `false`.
+This rule reports equality and inequality comparisons (`==`, `!=`, `===`, and `!==`) that always evaluate to `true` or always evaluate to `false`.
 
 It also identifies `||`, `&&` and `??` logical expressions which will either always or never short-circuit. Additionally, when configured with the `checkRelationalComparisons` option, it can identify constant relational comparisons (such as `<` or `>=`).
 
@@ -53,6 +53,10 @@ const value4 = new Boolean(foo) === true;
 const objIsEmpty = someObj === {};
 
 const arrIsEmpty = someArr === [];
+
+const hasValue = typeof value != null;
+
+const hasItems = someArr !== [];
 
 const shortCircuit1 = condition1 && false && condition2;
 
@@ -81,6 +85,10 @@ const value4 = Boolean(foo) === true;
 const objIsEmpty = Object.keys(someObj).length === 0;
 
 const arrIsEmpty = someArr.length === 0;
+
+const hasValue = value != null;
+
+const hasItems = someArr.length !== 0;
 ```
 
 :::
